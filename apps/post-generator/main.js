@@ -1,0 +1,326 @@
+import { $, studio, roles, orientation, picture, editCrop, download, walk, withColors, minimumScale } from "../../packages/shared/studio.js";
+import {store} from "./drafts.js";
+
+let app,photo,file,crop,slides=[],current=0,preferred,request=0;
+const active=new Set(["logo","foto",...Object.keys(roles)]);
+const steps=[...document.querySelectorAll(".steps button")];
+let step=0;
+const settings=new Map();
+const carousel=$("carousel");
+function note(text="",error=false){
+  $("message").textContent=text;
+  $("message").classList.toggle("error",error);
+}
+function report(e){note(e.message,true);}
+function input(){
+  const data={logo:active.has("logo")};
+  for(const key of Object.keys(roles)){
+    if(key==="ueberschrift"||active.has(key)) data[key]=$(key).value.trim();
+  }
+  if(active.has("foto") && photo) data.foto={crop};
+  return data;
+}
+
+const toggles=$("elements").querySelectorAll("[data-field]");
+for(const toggle of toggles){
+  toggle.onchange=()=>{
+    const key=toggle.dataset.field;
+    if(toggle.checked) active.add(key); else active.delete(key);
+    updateInput();
+    note();
+  };
+}
+function updateInput(){
+  for(const toggle of toggles){
+    const key=toggle.dataset.field;
+    toggle.checked=active.has(key);
+    if(roles[key]) $(key).hidden=!toggle.checked;
+  }
+  $("upload").hidden=!active.has("foto");
+  $("thumb").hidden=!photo;
+  if(photo){
+    const mini=$("mini");
+    const {x,y,width,height}=crop;
+    const w=photo.naturalWidth,h=photo.naturalHeight;
+    const scale=300/Math.max(w*width,h*height);
+    mini.width=Math.max(1,Math.round(w*width*scale));
+    mini.height=Math.max(1,Math.round(h*height*scale));
+    mini.getContext("2d").drawImage(photo,x*w,y*h,width*w,height*h,0,0,mini.width,mini.height);
+    $("cropAgain").title="Ausschnitt ändern · "+({square:"Quadratisch",portrait:"Hochformat",landscape:"Querformat"})[orientation(photo,crop)];
+  }
+}
+$("removePhoto").onclick=()=>{
+  request++;photo=file=crop=undefined;
+  active.delete("foto");
+  updateInput();note();
+};
+$("pick").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const selected=e.target.files[0];
+  e.target.value="";
+  if(!selected) return;
+  const id=++request;
+  try{
+    const img=await picture(selected);
+    if(id!==request) return;
+    editCrop(img,null,rect=>{
+      photo=img;file=selected;crop=rect;
+      updateInput();note();
+    },()=>{});
+  }catch(e){report(e);}
+};
+$("cropAgain").onclick=$("recrop").onclick=()=>editCrop(photo,crop,rect=>{
+  crop=rect;
+  updateInput();
+  if(step===2) choose(2);
+},()=>{});
+
+function menu(open){
+  $("menu").setAttribute("aria-expanded",String(open));
+  $("actions").hidden=!open;
+}
+$("menu").onclick=()=>menu($("actions").hidden);
+document.addEventListener("click",e=>{if(!e.target.closest("#menu")) menu(false);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape") menu(false);});
+
+function preview(){
+  const {canvas}=slides[current], target=$("preview");
+  target.width=canvas.width;target.height=canvas.height;
+  target.getContext("2d").drawImage(canvas,0,0);
+}
+function page(next){
+  step=next;
+  note();
+  steps.forEach((b,i)=>{
+    b.disabled=i>step;
+    b.classList.toggle("done",i<step);
+    if(i===step) b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+  $("entry").hidden=$("choose").hidden=step!==0;
+  $("choice").hidden=$("adjust").hidden=step!==1;
+  $("finish").hidden=step<2;
+  $("adjustments").hidden=$("toExport").hidden=step!==2;
+  $("png").hidden=step!==3;
+  $("back").hidden=step===0;
+  $("share").hidden=step!==3 || !(navigator.share && navigator.canShare?.({files:[new File(["png"],"post.png",{type:"image/png"})]}));
+  if(step===1) go(current);
+  if(step>=2){
+    const t=slides[current].t;
+    $("finishTitle").textContent=step===2?"Passe deinen Post an":"Dein Post ist fertig!";
+    $("description").textContent=t.name+" · "+t.canvas.width+" × "+t.canvas.height+" px";
+    $("noOptions").hidden=!$("recrop").hidden || [...$("options").children].some(el=>!el.hidden);
+    preview();
+  }
+  window.scrollTo(0,0);
+}
+steps.forEach((b,i)=>b.onclick=()=>{if(i<step) page(i);});
+$("back").onclick=()=>page(step-1);
+$("adjust").onclick=()=>page(2);
+$("toExport").onclick=()=>page(3);
+function matches(t,data){
+  for(const [key,s] of Object.entries(t.slots)){
+    if(s.required && !data[key]) return false;
+  }
+  for(const [key,value] of Object.entries(data)) if(value && !t.slots[key]) return false;
+  const formats=t.slots.foto?.formats;
+  return !data.foto || !formats?.length || formats.includes(orientation(photo,crop));
+}
+function makeSlide(t,data){
+  const canvas=document.createElement("canvas");
+  const article=document.createElement("button");
+  article.setAttribute("aria-label",t.name);
+  article.onclick=()=>go(slides.findIndex(s=>s.article===article));
+  article.append(canvas);
+  canvas.setAttribute("aria-label",t.name);
+  let imageNode;
+  walk(t.root,n=>{if(n.type==="image") imageNode=n;});
+  const options=t.editable?.[imageNode?.id]?.decoration ?? [];
+  const key=t.id+"@"+t.version;
+  const state=settings.get(key) ?? {decoration:imageNode?.decoration??"none",backdrop:false,variant:"",scale:100};
+  const draw=()=>{
+    const recipe=structuredClone(withColors(t,state.variant));
+    if(options.includes(state.decoration)) walk(recipe.root,n=>{
+      if(n.id===imageNode.id) n.decoration=state.decoration;
+    });
+    app.render(recipe,{...data,logoBackground:state.backdrop},photo,canvas,(state.scale??100)/100);
+  };
+  try{draw();}
+  catch(e){
+    if(!settings.has(key)) throw e;
+    settings.delete(key);
+    return makeSlide(t,data);
+  }
+  settings.set(key,state);
+  return {canvas,article,t,state,draw,options,key};
+}
+
+function choose(target=1){
+  note();
+  const data=input();
+  if(!data.ueberschrift){
+    note("Gib eine Überschrift ein.",true);
+    $("ueberschrift").focus();return;
+  }
+  if(active.has("foto")&&!photo){
+    note("Wähle ein Foto aus oder schalte „Foto“ für einen Textpost aus.",true);return;
+  }
+  const rejected=[];
+  slides=[];
+  for(const t of app.templates){
+    try{if(matches(t,data)) slides.push(makeSlide(t,data));}
+    catch(e){rejected.push(e.message);}
+  }
+  if(!slides.length){
+    page(0);
+    note(rejected.length ? "Kein passendes Layout. "+rejected[0]+" Kürze deinen Text oder ändere den Ausschnitt."
+      : !data.ueberschrift ? "Gib eine Überschrift ein." : "Für diese Kombination gibt es kein Layout. Ändere das Bildformat oder die ausgewählten Elemente.",true);
+    return;
+  }
+
+  carousel.replaceChildren(...slides.map(s=>s.article));
+  $("recrop").hidden=!data.foto;
+  $("hint").textContent=slides.length===1?"Dieses Layout passt zu deinen Inhalten.":"Scrolle durch die Vorschläge und wähle dein Layout aus.";
+  const match=slides.findIndex(s=>s.key===preferred);
+  current=Math.max(0,match);
+  show(current);
+  page(target===2 && match>=0 ? 2 : 1);
+  if(target===2 && match<0) note("Der neue Ausschnitt braucht ein anderes Layout.");
+}
+$("choose").onclick=()=>choose();
+function show(i){
+  current=i;
+  const {t,state,options,key}=slides[i];
+  preferred=key;
+  $("layoutName").textContent=t.name;
+  $("position").textContent=(i+1)+" von "+slides.length+" · "+t.canvas.width+" × "+t.canvas.height+" px";
+  $("prev").disabled=i===0;
+  $("next").disabled=i===slides.length-1;
+  $("decoration").parentElement.hidden=!options.length;
+  for(const o of $("decoration").options) o.disabled=!options.includes(o.value);
+  $("decoration").value=state.decoration;
+  $("backdrop").parentElement.hidden=!active.has("logo")||!t.root.children[0]?.optionalBackground;
+  $("backdrop").checked=state.backdrop;
+  $("scale").parentElement.hidden=!t.editable?.textScale;
+  $("scale").min=Math.ceil(minimumScale(t)*100);
+  $("scale").value=state.scale??100;
+  $("percent").textContent=$("scale").value+" %";
+  $("variant").parentElement.hidden=!t.variants?.length;
+  $("variant").replaceChildren(new Option("Standard",""),...(t.variants??[]).map(v=>new Option(v.name,v.name)));
+  $("variant").value=state.variant;
+  slides.forEach((s,j)=>s.article.setAttribute("aria-pressed",i===j));
+}
+function center(article){
+  return article.offsetLeft+(article.offsetWidth-carousel.clientWidth)/2;
+}
+function go(i){
+  if(!slides[i]) return;
+  show(i);
+  carousel.scrollLeft=center(slides[i].article);
+}
+$("prev").onclick=()=>go(current-1);
+$("next").onclick=()=>go(current+1);
+carousel.onscroll=()=>{
+  if(step!==1 || slides.length<2) return;
+  const distance=s=>Math.abs(center(s.article)-carousel.scrollLeft);
+  const i=slides.reduce((best,s,j)=>distance(s)<distance(slides[best])?j:best,0);
+  if(i!==current) show(i);
+};
+// Touch und Trackpad scrollen nativ. Mit der Maus lässt sich die Leiste frei ziehen.
+let drag;
+carousel.onpointerdown=e=>{
+  if(e.pointerType!=="mouse" || e.button!==0) return;
+  drag={id:e.pointerId,x:e.clientX,scroll:carousel.scrollLeft,moving:false};
+};
+carousel.onpointermove=e=>{
+  if(drag?.id!==e.pointerId || !(e.buttons&1)) return;
+  const delta=e.clientX-drag.x;
+  if(!drag.moving && Math.abs(delta)<5) return;
+  if(!drag.moving){
+    drag.moving=true;
+    carousel.setPointerCapture(e.pointerId);
+    carousel.classList.add("dragging");
+  }
+  carousel.scrollLeft=drag.scroll-delta;
+};
+carousel.onpointercancel=carousel.onpointerup=carousel.onlostpointercapture=e=>{
+  if(e.pointerId!==drag?.id) return;
+  drag=null;
+  carousel.classList.remove("dragging");
+};
+carousel.onwheel=e=>{
+  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||e.ctrlKey) return;
+  const old=carousel.scrollLeft;
+  carousel.scrollLeft+=e.deltaY*(e.deltaMode===1?20:1);
+  if(old!==carousel.scrollLeft) e.preventDefault();
+};
+window.addEventListener("resize",()=>{if(step===1) go(current);});
+$("options").onchange=()=>{
+  const slide=slides[current], old={...slide.state};
+  Object.assign(slide.state,{decoration:$("decoration").value,backdrop:$("backdrop").checked,variant:$("variant").value,scale:Number($("scale").value)});
+  try{slide.draw();preview();$("percent").textContent=$("scale").value+" %";note();}
+  catch(e){Object.assign(slide.state,old);slide.draw();show(current);report(e);}
+};
+async function exportPost(share){
+  try{
+    const {canvas,t}=slides[current];
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    if(!blob) throw Error("PNG konnte nicht erstellt werden.");
+    const name="frackwürdig-"+t.id+".png";
+    if(share) await navigator.share({files:[new File([blob],name,{type:blob.type})]});
+    else download(blob,name);
+  }catch(e){if(e.name!=="AbortError") report(e);}
+}
+$("png").onclick=()=>exportPost(false);
+$("share").onclick=()=>exportPost(true);
+
+$("saveDraft").onclick=async()=>{
+  try{
+    const saved=await store("add",{date:Date.now(),fields:Object.fromEntries(Object.keys(roles).map(k=>[k,$(k).value])),
+      selected:[...active],file,crop,preferred,settings:[...settings]});
+    $("saveDraft").dataset.saved=saved;
+    note("Entwurf auf diesem Gerät gesichert.");
+  }catch{note("Entwurf konnte nicht gespeichert werden. Prüfe den lokalen Speicher.",true);}
+};
+async function listDrafts(){
+  const list=$("list");
+  const entries=await store("getAll");
+  list.textContent=entries.length?"":"Noch keine Entwürfe.";
+  for(const d of entries.reverse()){
+    const row=document.createElement("div"),load=document.createElement("button"),remove=document.createElement("button");
+    row.className="bar";
+    load.textContent=(d.fields.ueberschrift||"Ohne Titel")+" · "+new Date(d.date).toLocaleString("de-DE");
+    load.onclick=async()=>{
+      try{
+        const img=d.file?await picture(d.file):null;
+        request++;
+        photo=img;file=d.file;crop=d.crop;preferred=d.preferred;
+        settings.clear();for(const [key,s] of d.settings) settings.set(key,s);
+        active.clear();active.add("ueberschrift");for(const key of d.selected) active.add(key);
+        for(const [key,value] of Object.entries(d.fields)) $(key).value=value;
+        $("drafts").close();page(0);updateInput();note("Entwurf geladen.");
+      }catch(e){$("drafts").close();report(e);}
+    };
+    remove.textContent="Löschen";
+    remove.onclick=async()=>{
+      if(confirm("Diesen Entwurf löschen?")) {await store("delete",d.id);await listDrafts();}
+    };
+    row.append(load,remove);list.append(row);
+  }
+}
+$("open").onclick=async()=>{
+  try{await listDrafts();$("drafts").showModal();}
+  catch{note("Lokaler Entwurfsspeicher nicht verfügbar.",true);}
+};
+$("close").onclick=()=>$("drafts").close();
+updateInput();
+studio().then(value=>{
+  app=value;
+  $("choose").disabled=$("saveDraft").disabled=false;
+  note();
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready)
+      .then(()=>{$("offline").textContent="Offline verfügbar";})
+      .catch(()=>{$("offline").textContent="Offline-Speicherung nicht verfügbar";});
+  }
+}).catch(report);

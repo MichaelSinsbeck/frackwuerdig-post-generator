@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#292f33">
+<title>Postgenerator · frackwürdig</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../../packages/shared/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="top">
+<div class="brand" role="img" aria-label="frackwürdig Improvisationstheater"><span></span><span></span></div>
+<button id="menu" aria-label="Menü" aria-expanded="false" aria-controls="actions"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+<div id="actions" hidden><button id="saveDraft" disabled>Entwurf sichern</button><button id="open">Entwürfe öffnen</button><small id="offline"></small></div>
+</div></header>
+<main>
+<nav class="steps" aria-label="Post erstellen">
+<button aria-current="step"><span>1</span>Inhalte</button>
+<button disabled><span>2</span>Layout</button>
+<button disabled><span>3</span>Anpassen</button>
+<button disabled><span>4</span>Export</button>
+</nav>
+<section id="entry">
+<h1>Was soll in deinen Post?</h1>
+<p>Wähle die gewünschten Elemente aus und gib die Texte ein.</p>
+<div id="elements">
+<label><input type="checkbox" data-field="logo" checked><span>Logo <em>(frackwürdig)</em></span></label>
+<label><input type="checkbox" data-field="ueberschrift" checked disabled><span>Überschrift *</span></label>
+<textarea aria-label="Überschrift" id="ueberschrift" rows="1" placeholder="Unser nächster Auftritt!" required></textarea>
+<label><input type="checkbox" data-field="unterueberschrift" checked><span>Unterüberschrift</span></label>
+<textarea aria-label="Unterüberschrift" id="unterueberschrift" rows="1" placeholder="Improvisationstheater"></textarea>
+<label><input type="checkbox" data-field="kommentar" checked><span>Fließtext</span></label>
+<textarea aria-label="Fließtext" id="kommentar" rows="4" placeholder="Kommt vorbei und erlebt einen Abend voller spontaner Geschichten, humorvoller Szenen und überraschender Wendungen."></textarea>
+<label class="photoLabel"><input type="checkbox" data-field="foto" checked><span>Foto</span></label>
+<div id="upload">
+<input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
+<div id="thumb" hidden>
+<button id="cropAgain" aria-label="Ausschnitt ändern"><canvas id="mini"></canvas></button>
+<button id="removePhoto" aria-label="Foto entfernen">×</button></div>
+<button id="pick"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1"/><circle cx="8" cy="8" r="1.5"/><path d="m3 19 5-6 3 3 4-6 7 9"/></svg> Foto auswählen</button>
+</div></div>
+</section>
+<section id="choice" hidden>
+<h1>Wähle dein Layout</h1>
+<p id="hint">Scrolle durch die Vorschläge und wähle dein Layout aus.</p>
+<div id="carousel" aria-label="Layoutvorschläge" tabindex="0"></div>
+<div class="bar pager"><button id="prev" aria-label="Vorheriges Layout">‹</button><div><h2 id="layoutName"></h2><small id="position"></small></div><button id="next" aria-label="Nächstes Layout">›</button></div>
+</section>
+<section id="finish" hidden>
+<h1 id="finishTitle"></h1>
+<p id="description"></p>
+<canvas id="preview" aria-label="Ausgewählter Post"></canvas>
+<div id="adjustments"><button id="recrop">Bildausschnitt ändern</button>
+<div id="options">
+<label hidden>Fotodekoration<select id="decoration"><option value="none">Keine</option><option value="tape">Tape</option><option value="polaroid">Polaroid</option></select></label>
+<label hidden><input type="checkbox" id="backdrop">Logo mit Frackschwarz hinterlegen</label>
+<label hidden>Schriftgröße <output id="percent"></output><input type="range" min="85" max="100" id="scale"></label>
+<label hidden>Farbvariante<select id="variant"></select></label>
+</div>
+<p id="noOptions" hidden>Für dieses Layout sind keine weiteren Anpassungen vorgesehen.</p>
+</div>
+</section>
+<p id="message" role="status">Vorlagen werden geladen …</p>
+<footer>
+<button id="back" aria-label="Zurück" hidden>‹</button>
+<button class="primary forward" id="choose" disabled>Weiter zur Layoutauswahl</button>
+<button class="primary forward" id="adjust" hidden>Weiter zum Anpassen</button>
+<button class="primary forward" id="toExport" hidden>Weiter zum Export</button>
+<button id="png" class="primary" hidden>PNG speichern</button><button id="share" hidden>Teilen</button>
+</footer>
+</main>
+<dialog id="drafts"><div class="bar"><h2>Lokale Entwürfe</h2><button id="close">Schließen</button></div><p>Gesichert in diesem Browser, einschließlich Foto.</p><div id="list"></div></dialog>
+<script type="module" src="main.js"></script>
+</body></html>

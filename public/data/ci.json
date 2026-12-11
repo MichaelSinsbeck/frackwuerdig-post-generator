@@ -1,0 +1,10 @@
+{
+  "assets": { "logo": "logo_header.svg", "tape": "tape.svg" },
+  "colors": {
+    "frackschwarz": "#292f33",
+    "bauchweiss": "#F4F1EA",
+    "schnabelgold": "#f0c151",
+    "rostrot": "#e55c2a"
+  },
+  "defaultBackgroundColor": "frackschwarz"
+}

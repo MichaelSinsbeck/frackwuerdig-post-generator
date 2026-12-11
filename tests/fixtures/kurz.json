@@ -1,0 +1,10 @@
+{
+  "content": {
+    "logo": false,
+    "ueberschrift": "Vorhang auf!",
+    "foto": {
+      "src": "./testbild.svg",
+      "crop": { "x": 0, "y": 0, "width": 1, "height": 1 }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<dialog id="crop">
+<h2>Bildausschnitt</h2>
+<small>Ziehe an den Kanten oder Ecken. In der Mitte verschiebst du den Ausschnitt. Das Original bleibt erhalten.</small>
+<canvas id="selection" aria-label="Ausschnitt im Originalfoto"></canvas>
+<label>Seitenverhältnis<select id="ratio">
+<option value="0">Frei</option><option>1:1</option><option>4:3</option><option>3:4</option><option>4:5</option><option>16:9</option>
+</select></label>
+<div class="pair">
+<label>Breite<input type="range" id="cw" min="1" max="1000"></label>
+<label>Höhe<input type="range" id="ch" min="1" max="1000"></label>
+<label>Horizontal<input type="range" id="cx" min="0" max="1000"></label>
+<label>Vertikal<input type="range" id="cy" min="0" max="1000"></label>
+</div>
+<div class="bar"><button id="whole">Ganzes Bild</button><button id="cancel">Abbrechen</button><button id="apply">Übernehmen</button></div>
+</dialog>

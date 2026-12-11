@@ -1,0 +1,76 @@
+:root{--surface:#fcfaf8;--edge:clamp(16px,4.6vw,28px);--indent:36px;background:#eeeae6;color:#202122}
+body{max-width:580px;min-height:100dvh;margin:auto;background:var(--surface);box-shadow:0 0 28px #292f3310}
+header{background:linear-gradient(115deg,#2c2d2e,#1e1f20);color:white;padding-top:env(safe-area-inset-top)}
+.top{height:61px;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge)}
+.brand{display:flex;align-items:center;gap:8px}
+.brand span{background:url('../../public/assets/logos/logo_header.svg') no-repeat;background-size:324px 78px;width:40px;height:44px;background-position:-26px -15px}
+.brand span+span{background-position:-190px -17px;width:108px;height:42px}
+button{min-height:42px;font-weight:400;border-color:#989898}
+button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#menu{padding:0;width:44px;margin-right:-10px;border:0}
+#menu svg{width:25px;height:25px}
+#actions{position:absolute;z-index:5;right:12px;top:calc(100% - 4px);border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 26px #0002;padding:8px;color:var(--ink);background:white}
+#actions>*{display:block;width:100%;border:0;text-align:left;padding:10px}
+#actions button:hover{background:#f4f1ea}
+#actions small{color:#626262}
+main{min-height:calc(100dvh - 61px - env(safe-area-inset-top));display:flex;flex-direction:column}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 2.5% 15px;box-shadow:0 6px 12px #292f3305}
+.steps button{display:flex;position:relative;flex-direction:column;gap:2px;border:0;padding:0;line-height:1.35;font-size:clamp(13px,3.55vw,16px);color:#4b4c4e}
+.steps button:disabled{opacity:1}
+.steps span{border:1.5px solid #a6a6a6;border-radius:50%;display:grid;place-items:center;width:29px;height:29px;font-size:15px}
+.steps button+button:before{content:"";position:absolute;top:14px;left:calc(-50% + 20px);width:calc(100% - 40px);height:1.5px;background:#c5c2bf}
+.steps [aria-current]{color:#111}
+.steps [aria-current] span,.primary{background:linear-gradient(107deg,#fac444,#f8c341 55%,#f6bd35);border-color:#f6bc2b;color:#131313}
+.steps .done span{border-color:var(--gold)}
+section{padding:12px var(--edge) 14px}
+h1{font-size:clamp(21px,6.1vw,30px);letter-spacing:-.04em;line-height:1.24;margin:0 0 6px}
+section>p,#noOptions{color:#49494c;font-size:clamp(14px,3.8vw,16px);line-height:1.32}
+#elements{margin-top:14px}
+#elements label{min-height:39px;display:flex;align-items:center;font-size:clamp(16px,4.25vw,19px);font-weight:bold;cursor:pointer;letter-spacing:-.025em}
+#elements label span{margin-left:calc(var(--indent) - 23px)}
+#elements em{font-weight:400;color:#414244;font-style:normal}
+#elements input[type=checkbox]{appearance:none;display:grid;place-items:center;margin:0;width:23px;height:22px;border:1px solid #999;border-radius:5px;background:white;flex:none;cursor:pointer}
+#elements input:checked{background:linear-gradient(125deg,#ffda70,#f6bd36);border-color:#f7bd33}
+#elements input:checked:after{content:"";width:12px;height:6px;border:solid #161616;border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+#elements input:disabled{opacity:1;cursor:default}
+#elements textarea{width:calc(100% - var(--indent));margin:0 0 5px var(--indent);border:1px solid #959595;background:transparent;font:400 16px/1.26 Lexend,sans-serif;letter-spacing:-.025em;padding:6px 9px;border-radius:8px;resize:none;field-sizing:content;min-height:35px}
+#elements textarea::placeholder{color:#686868;opacity:1}
+#elements #kommentar{min-height:90px}
+.photoLabel{margin-top:18px;border-top:1px solid #c5c5c5;padding:12px 0}
+#upload{margin-left:var(--indent);display:flex;align-items:center;justify-content:space-between;gap:12px}
+#pick{padding:9px 12px;font-size:14px;white-space:nowrap;gap:9px}
+#thumb{position:relative;width:39%;max-width:168px}
+#cropAgain{padding:0;border:none;width:100%;display:block}
+#mini{display:block;width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:9px}
+#removePhoto{position:absolute;right:-5px;top:-8px;background:#505050;color:white;border:1px solid #fff9;border-radius:50%;font:24px/1 Arial;width:26px;height:26px;min-height:0;padding:0}
+#message{font-size:14px;margin:0 var(--edge) 12px}
+#message:empty{display:none}
+footer{margin-top:auto;display:flex;gap:8px;border-top:1px solid #0001;padding:13px 3.5% max(14px,env(safe-area-inset-bottom))}
+footer button{border-radius:11px;min-height:46px;font-size:clamp(15px,4.1vw,18px);padding:8px 12px}
+footer .primary{flex:1}
+.forward:after{content:"";border:solid currentColor;border-width:2px 2px 0 0;width:10px;height:10px;transform:rotate(45deg);margin-left:10px}
+#back,.pager button{font:30px/1 Arial;width:46px;padding:0}
+#list .bar{border-top:1px solid var(--line);padding-top:10px}
+#list button{font-size:14px}
+#list button:first-child{flex:1;text-align:left;overflow-wrap:anywhere;justify-content:flex-start}
+#drafts p{margin:12px 0}
+#carousel{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;margin:20px calc(-1 * var(--edge)) 12px;padding:6px max(11%,calc(50% - 20.5dvh)) 12px;scrollbar-width:thin;scrollbar-color:#b9b6b1 transparent;position:relative}
+#carousel button{padding:0;flex:0 0 100%;border:none;overflow:hidden;border-radius:7px;box-shadow:0 3px 9px #0002;margin-block:auto}
+#carousel button:first-child{margin-left:auto}
+#carousel button:last-child{margin-right:auto}
+#carousel [aria-pressed=true]{outline:3px solid #f5bb28;outline-offset:2px}
+#carousel canvas{width:100%;pointer-events:none}
+.pager{text-align:center}
+.pager h2{font-size:16px}
+.pager div{flex:1}
+#options label{display:block;margin-top:12px}
+#options select,#scale{display:block;width:100%;margin-top:5px}
+#preview{display:block;margin:16px auto;width:100%;max-height:47dvh;object-fit:contain}
+#recrop{width:100%}
+@media(max-width:365px){:root{--indent:31px}#pick{font-size:13px;padding:7px;gap:4px}#pick svg{width:17px}#upload{gap:9px}}
+
+#carousel button{cursor:grab}
+#carousel.dragging,#carousel.dragging button{cursor:grabbing}
+#carousel button:only-child{cursor:pointer}
+#carousel button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#removePhoto::before{content:"";position:absolute;inset:-8px}

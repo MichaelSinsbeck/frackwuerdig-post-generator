@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <title>Testbild für Bildausschnitt und Seitenverhältnis</title>
+  <defs>
+    <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse">
+      <path d="M100 0H0V100" fill="none" stroke="#292f33" stroke-width="2" opacity=".3"/>
+    </pattern>
+  </defs>
+  <path fill="#f4f1ea" d="M0 0H1200V900H0Z"/>
+  <path fill="#f0c151" d="M0 0H1200V100H0Z M0 800H1200V900H0Z"/>
+  <path fill="#e55c2a" d="M0 0H100V900H0Z M1100 0H1200V900H1100Z"/>
+  <rect width="1200" height="900" fill="url(#grid)"/>
+  <circle cx="600" cy="450" r="180" fill="#292f33"/>
+  <path d="M480 450H720M600 330V570" stroke="#f0c151" stroke-width="8"/>
+  <circle cx="600" cy="450" r="25" fill="#e55c2a"/>
+</svg>
