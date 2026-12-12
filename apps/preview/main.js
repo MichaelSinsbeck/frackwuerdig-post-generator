@@ -1,3 +1,5 @@
+import {groups,modifiers} from "../../packages/shared/modifiers.js";
+import {loadDecorations} from "../../packages/renderer/decorations.js";
 import {layout} from "../../packages/layout-engine/layout.js";
 import {draw} from "../../packages/renderer/canvas.js";
 import {editCrop} from "../../packages/shared/crop.js";
@@ -7,7 +9,7 @@ const form = $("editor"), canvas = $("post"), guides = $("guides");
 const status = document.querySelector("[role=status]");
 const ctx = document.createElement("canvas").getContext("2d");
 const fields = ["ueberschrift","unterueberschrift","kommentar"];
-let ci, recipe, logo, tape, photoNode, foto, crop, busy=false, result;
+let ci, recipe, logo, tape, decorations, photoNode, foto, crop, busy=false, result;
 
 async function json(url) {
   if (typeof url?.text === "function") return JSON.parse(await url.text());
@@ -64,8 +66,8 @@ function render() {
     backdrop.parentElement.hidden=!input.logo || !recipe.root.children[0]?.optionalBackground;
     input.logoBackground=input.logo && backdrop.checked;
     if(foto) input.foto={crop};
-    if (photoNode) photoNode.decoration=$("decoration").value;
-    result=layout(recipe,input,{logo,foto,tape},ci,(font,text)=>{
+    if(photoNode) photoNode.modifiers=Object.fromEntries(Object.keys(groups).map(k=>[k,$(k).value]));
+    result=layout(recipe,input,{logo,foto,tape,decorations},ci,(font,text)=>{
       ctx.font=font;
       return ctx.measureText(text);
     });
@@ -113,10 +115,18 @@ async function loadRecipe() {
     }
   }
   photoNode=findPhoto(t.root);
-  $("decoration").parentElement.hidden=!photoNode;
-  const initial=photoNode?.decoration ?? "none";
-  $("decoration").value=initial;
-  if (!$("decoration").value) throw Error("Unbekannte Fotodekoration: "+initial);
+  $("effects").replaceChildren();
+  if(photoNode){
+    const defaults=modifiers(photoNode);
+    for(const [key,group] of Object.entries(groups)){
+      const label=document.createElement("label"),select=document.createElement("select");
+      select.id=key;
+      for(const [value,title] of Object.entries(group.items)) select.add(new Option(title,value));
+      select.value=defaults[key];
+      label.append(group.label,select);
+      $("effects").append(label);
+    }
+  }
   recipe=t;
 }
 
@@ -158,6 +168,8 @@ async function start() {
     for(const [url,name] of Object.entries(catalog[id+"s"])) $(id).add(new Option(name,url));
   }
   if(ci.assets?.tape) tape=await loadImage("public/assets/decorations/"+ci.assets.tape).catch(()=>null);
+  decorations=await loadDecorations(loadImage);
+  decorations.tape=tape;
   if(ci.assets?.logo) logo=await loadImage("public/assets/logos/"+ci.assets.logo).catch(()=>null);
   importSelect("layout","recipe",loadRecipe);
   importSelect("fixture","inputFile",loadContent);

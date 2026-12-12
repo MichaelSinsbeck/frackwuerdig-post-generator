@@ -38,7 +38,7 @@
 <div id="upload">
 <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
 <div id="thumb" hidden>
-<button id="cropAgain" aria-label="Ausschnitt ändern"><canvas id="mini"></canvas></button>
+<button id="cropAgain" aria-label="Ausschnitt ändern"><canvas id="mini"></canvas><span>Zuschneiden</span></button>
 <button id="removePhoto" aria-label="Foto entfernen">×</button></div>
 <button id="pick"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1"/><circle cx="8" cy="8" r="1.5"/><path d="m3 19 5-6 3 3 4-6 7 9"/></svg> Foto auswählen</button>
 </div></div>
@@ -55,7 +55,7 @@
 <canvas id="preview" aria-label="Ausgewählter Post"></canvas>
 <div id="adjustments"><button id="recrop">Bildausschnitt ändern</button>
 <div id="options">
-<label hidden>Fotodekoration<select id="decoration"><option value="none">Keine</option><option value="tape">Tape</option><option value="polaroid">Polaroid</option></select></label>
+<div id="effects" hidden></div>
 <label hidden><input type="checkbox" id="backdrop">Logo mit Frackschwarz hinterlegen</label>
 <label hidden>Schriftgröße <output id="percent"></output><input type="range" min="85" max="100" id="scale"></label>
 <label hidden>Farbvariante<select id="variant"></select></label>
@@ -72,6 +72,11 @@
 <button id="png" class="primary" hidden>PNG speichern</button><button id="share" hidden>Teilen</button>
 </footer>
 </main>
+<dialog id="crop" aria-label="Bildausschnitt">
+<canvas id="selection" aria-label="Ausschnitt an Kanten oder Ecken ändern und in der Mitte verschieben"></canvas>
+<div id="ratios" role="group" aria-label="Seitenverhältnis"></div>
+<div class="bar"><button id="cancel">Abbrechen</button><button class="primary" id="apply">Übernehmen</button></div>
+</dialog>
 <dialog id="drafts"><div class="bar"><h2>Lokale Entwürfe</h2><button id="close">Schließen</button></div><p>Gesichert in diesem Browser, einschließlich Foto.</p><div id="list"></div></dialog>
 <script type="module" src="main.js"></script>
 </body></html>

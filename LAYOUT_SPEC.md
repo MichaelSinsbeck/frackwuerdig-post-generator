@@ -1,14 +1,28 @@
-# Layoutsprache – Spezifikationsentwurf 0.1
+# Layoutrezepte · Format 0.1
 
-Die folgenden Feldnamen und Regeln sind ein konkreter Vorschlag für die erste Implementierung, noch kein endgültiges JSON Schema. Ziel ist ein deterministisches, hierarchisches Rezept ohne beliebige Formeln oder zyklische Abhängigkeiten.
+Referenz sind die [Fotopost-Vorlage](public/templates/fotopost.v1.json) und der dazu passende [Testinhalt](tests/fixtures/fotopost.json). Die folgenden Konventionen beschreiben das implementierte Format. Die [Architektur](ARCHITECTURE.md) erklärt, welche Module das Rezept prüfen und rendern.
 
-## Dokumentmodell
+## Dokument und Inhalte
 
-Ein Rezept enthält `schemaVersion`, `id`, `name`, `canvas` (Breite/Höhe in Zielpixeln), `slots` (required/optional, Typ, ggf. Bildformat), `root` (Elementbaum), `typography` (Standard- und Mindestgrößen je Textrolle), optional `variants` und `editable` (freigegebene Eigenschaften mit Grenzen). Jeder Knoten hat eine eindeutige ID, einen Typ, Größenregeln und optional eine Inhaltsbindung. Dekorationen sind keine vom Nutzer auszuwählenden Slots. Inhalte, Rezept und berechnetes Layout bleiben getrennt.
+| Feld | Bedeutung |
+|---|---|
+| `schemaVersion` | Kennzeichnung des Rezeptformats, derzeit `"0.1"`. Es findet keine automatische Migration statt. |
+| `id`, `version`, `name` | Stabile Vorlagen-ID, positive ganzzahlige Rezeptversion und Anzeigename. Der Generator verwendet `id@version` als Schlüssel. |
+| `canvas`, `background` | Breite und Höhe in Zielpixeln, jeweils ganze Zahlen von 1 bis 8192, sowie Hintergrunddefinition. |
+| `slots` | Deklarierte Inhaltsrollen mit `type` und `required`. Jede deklarierte Rolle muss im Baum oder im Hintergrund verwendet werden. |
+| `typography` | Je verwendeter Textrolle positive `defaultSize` und `minSize` in Zielpixeln. |
+| `root` | Vertikaler Container über die gesamte Canvasfläche. Seine Kinder stehen in `children` in Darstellungsreihenfolge. |
+| `variants`, `editable` | Optionale Farbabbildungen und im Generator freigegebene Einstellungen. |
 
-## Knoten und Größen
+Knoten brauchen eine eindeutige `id`. `__proto__` und `textScale` sind reserviert. Der Baum umfasst höchstens 500 Knoten bei einer Tiefe bis 30, die Wurzel hat Tiefe 0. Der Typ `container` besitzt mindestens ein Kind und den Modus `vertical`. Blattknoten referenzieren einen `slot`.
 
-Die Vorschau kennt `container`, `text`, `image` und `asset`. Container ordnen ihre Kinder ausschließlich vertikal an und dürfen verschachtelt werden. Die Canvasgröße bestimmt den Wurzelbereich.
+| Slot | Knotentyp | Wert in `content` |
+|---|---|---|
+| `logo` | `asset` | Boolescher Schalter für die fertige Kopfzeile |
+| `ueberschrift`, `unterueberschrift`, `kommentar` | `text` | Je ein Text mit optionalen manuellen Umbrüchen |
+| `foto` | `image` oder Canvas-Hintergrund | Ein Bild mit optionalem `crop`. Katalogisierte Testdaten verwenden zusätzlich `src`. |
+
+`slots.foto.formats` kann die Auswahl auf `portrait`, `landscape` und/oder `square` begrenzen. Eine fehlende oder leere Liste erlaubt alle Formate. Grundlage sind Breite und Höhe des gewählten Ausschnitts in Originalpixeln. Bei weniger als 0,5 px Differenz gilt er als quadratisch.
 
 ## Größen und Abstände
 
@@ -20,7 +34,7 @@ Die Vorschau kennt `container`, `text`, `image` und `asset`. Container ordnen ih
 
 ## Positionierung und Sichtbarkeit
 
-`justifyContent` verteilt freien Platz vertikal mit `start`, `center`, `end`, `space-between` oder `space-evenly`. Bei einem Kind verhält sich `space-between` wie `start`. Horizontal positioniert `alignItems` Kinder mit `start`, `center` oder `end`. Einzelne Kinder überschreiben dies mit `alignSelf`. Für die volle Breite dient `width: "fill"`.
+`justifyContent` verteilt freien Platz vertikal mit `start`, `center`, `end`, `space-between` oder `space-evenly`. Bei einem Kind verhält sich `space-between` wie `start`. Horizontal positioniert `alignItems` Kinder mit `start`, `center` oder `end`. Bei `stretch` nutzt eine Inhaltsbreite den verfügbaren Platz. Einzelne Kinder überschreiben dies mit `alignSelf`. Für die volle Breite dient `width: "fill"`.
 
 Im Bildrahmen richten `justify-self` und `align-self` das Bild horizontal und vertikal aus (Standard jeweils `center`). Im Textbereich steuert `align-self` die vertikale und `textAlign` die horizontale Ausrichtung.
 
@@ -28,65 +42,74 @@ Fehlende optionale Elemente und leere Gruppen entfallen einschließlich Hintergr
 
 ## Marken und Hintergrund
 
-Der Standardaufbau eines Fotoposts ist ein vertikaler Container mit optionaler Logo-Kopfzeile, Textblock und Foto. Die Terminankündigung auf Seite 20 des Design-Guides ist ein Sonderfall.
+Der Standardaufbau eines Fotoposts ist ein vertikaler Container mit optionaler Logo-Kopfzeile, Textblock und Foto. In `fotopost.v1.json` belegt der Fotobereich immer die untere Hälfte der Innenhöhe. Bei 1350 px Höhe und 64 px Padding oben und unten sind das 611 px ab y = 675. Der Textblock wird darüber als Einheit vertikal zentriert. Die Engine berechnet relative Höhen direkter Wurzelkinder vor Abzug der Kopfzeile. Dadurch bleibt die Fotoposition auch beim Umschalten des Logos konstant.
 
-Die Vorlage legt die vorbereitete Logografik und einen festen Bereich für sie fest. Beim Fotopost liegt die Kopfzeile mit `fullBleed: true` direkt am oberen Canvasrand über die gesamte Breite. Ihre 260 px Höhe enthalten bereits den Schutzraum, daher entfallen zusätzliches Padding und der Abstand zum Textbereich. Der Post-Generator bietet dafür nur einen Ein-/Aus-Schalter. Die Logogröße ist weder über `editable` noch durch die Textskalierung veränderbar. Das Logo wird proportional mit Schutzraum eingepasst. Bei beiden Vollbildvorlagen bleibt das Foto standardmäßig hinter der transparenten Kopfzeile sichtbar. Mit `content.logoBackground: true` wird die durch `optionalBackground` definierte Fläche zwischen Foto und Logo gezeichnet. Sie hat dieselben Maße wie die Kopfzeile. Beim Ausblenden entfallen die gesamte Kopfzeile und der zugehörige Abstand.
+Das Logo muss als erstes Kind der Wurzel mit `fullBleed: true`, `width: "fill"` und `height: {"fixed": 260}` definiert sein. Die SVG enthält den Schutzraum. Sie wird proportional ohne zusätzlichen Rand oder Gap am oberen Canvasrand eingepasst. Der Generator schaltet die Kopfzeile als Ganzes ein oder aus. Die Textskalierung verändert ihre Größe nicht.
 
-Für den Canvas wählt `background` entweder `{"type":"color","color":"frackschwarz"}` oder `{"type":"image","slot":"foto"}`. Ohne Angabe gilt die Standardfarbe aus der CI-Datei. Ein Hintergrundfoto füllt den gesamten Canvas mit `cover` und benötigt keinen eigenen Knoten im Stapel.
+Bei beiden Vollbildvorlagen bleibt das Foto standardmäßig hinter der transparenten Kopfzeile sichtbar. Mit `content.logoBackground: true` wird die durch `optionalBackground` definierte Fläche zwischen Foto und Logo gezeichnet. Sie hat dieselben Maße wie die Kopfzeile. Beim Ausblenden entfallen die gesamte Kopfzeile und der zugehörige Abstand.
+
+Farb-IDs stammen aus [ci.json](public/data/ci.json). Für den Canvas wählt `background` entweder `{"type":"color","color":"frackschwarz"}` oder `{"type":"image","slot":"foto"}`. Ohne Angabe gilt die Standardfarbe aus der CI-Datei. Ein Hintergrundfoto füllt den gesamten Canvas mit `cover` und schließt einen zusätzlichen Fotoknoten im Stapel aus.
 
 Texte und Container erhalten optional eine Fläche wie `"background": {"color":"frackschwarz","opacity":0.75}`. Die CI-Farbe füllt den Bereich einschließlich Padding. Die Deckkraft von 0 bis 1 (Standard 1) gilt nur für die Fläche. Ohne Hintergrund bleibt der Bereich transparent.
 
 ## Text und Typografiegruppen
 
-Es gibt drei Textrollen: Überschrift, Unterüberschrift und Kommentar. Das Layout legt für jede Rolle eine Standardschriftgröße in Zielpixeln fest. Alle vorhandenen Texte bilden unabhängig von ihrer Position im Elementbaum eine gemeinsame Typografiegruppe. Fehlende optionale Texte entfallen.
+Alle aktiven Textrollen bilden unabhängig von ihrer Position im Elementbaum eine gemeinsame Typografiegruppe.
 
-Textknoten definieren Slot, Schriftart (CI-Fontrolle), Schriftschnitt, Schriftfarbe (CI-Farb-ID), Textausrichtung (links, zentriert oder rechts), Zeilenabstand (Zeilenhöhe als Faktor der Schriftgröße), maximale Zeilenzahl. Manuelle Umbrüche bleiben erhalten. Im MVP gibt es keine automatische Silbentrennung.
+Textknoten definieren Slot, `font` (Lexend oder Caveat Brush), `weight` (400, bei Lexend auch 700), `color` (CI-Farb-ID), `textAlign` (left, center, right), `lineHeight` als Faktor der Schriftgröße und optional `maxLines`. Manuelle Umbrüche bleiben erhalten. Im MVP gibt es keine automatische Silbentrennung.
 
 Zunächst prüft die Engine alle Texte in ihren Standardgrößen. Passt auch nur ein Text nicht in seinen Bereich, verkleinert sie alle Texte mit demselben Faktor. Die Größenverhältnisse bleiben erhalten. Beispielsweise werden aus 80, 50 und 40 px bei Faktor 0,8 entsprechend 64, 40 und 32 px. Kurze Texte werden nie über die Standardgröße hinaus vergrößert.
 
-Für jeden Kandidaten berechnet die Engine Schriftgrößen aus den Standardgrößen, misst und umbricht alle aktiven Texte mit den tatsächlichen Fonts und berechnet die betroffenen Container neu. Sie wählt den größten gemeinsamen Faktor bis einschließlich 1, bei dem alle Texte in Breite, Höhe und Zeilenzahl passen und ihre Mindestschriftgrößen einhalten. Auch untrennbare Wörter müssen vollständig passen. Gibt es keinen gültigen Faktor, meldet die Engine die betroffenen Elemente und schließt die Vorlage aus.
+Die Suche startet bei 1 und geht in Schritten von 0,001 bis zum größten Quotienten aus Mindest- und Standardgröße aller aktiven Texte. Die Engine prüft auch die exakte Untergrenze. Bei jedem Versuch misst sie die Schrift neu, bricht den Text um und berechnet die Container. Der erste Faktor, bei dem alle Texte in Breite, Höhe und Zeilenzahl passen, gewinnt. Auch untrennbare Wörter müssen vollständig passen.
 
-## Bilder und Dekoration
+## Bildausschnitt und Rahmen
 
 Der Bildausschnitt ist eine Eigenschaft des Inhalts. `foto.crop` enthält `x`, `y`, `width` und `height` relativ zum Originalbild ab links oben. Alle Werte liegen zwischen 0 und 1. Breite und Höhe sind positiv, der Ausschnitt liegt vollständig im Bild. Ohne Angabe wird das ganze Bild verwendet.
 
 `contain` zeigt den Ausschnitt vollständig und proportional im berechneten Rahmen. `allowUpscale: false` verhindert eine Vergrößerung. `cover` beschneidet den Ausschnitt bei Bedarf mittig weiter, damit er den Rahmen vollständig füllt. Für Höhe `content` gilt das Seitenverhältnis des gewählten Ausschnitts.
 
-## Dekorationen
+## Fotogestaltung
 
-Für reguläre Fotos unterstützt die Vorschau `decoration` mit `none`, `tape` oder `polaroid`. Die Dekoration wird innerhalb des Fotobereichs eingeplant und am sichtbaren Bild ausgerichtet. Tape sitzt mit 60 % der Originalgröße mittig auf der Oberkante, die halbe Höhe wird oben reserviert. Beim Polaroid liegt ein Rechteck in Bauchweiß hinter dem Foto, mit 32 px Rand oben und seitlich sowie 64 px unten. Hintergrundfotos bleiben undekoriert.
+Ein regulärer Fotoknoten kann drei kombinierbare Vorgaben in `modifiers` enthalten, etwa `{"edge":"polaroid","mount":"clip","position":"left2"}`. Ohne Vorgabe gilt je Gruppe `none`. Hintergrundfotos bleiben undekoriert.
 
-### Weitere geplante Dekorationen
+| Gruppe | Werte |
+|---|---|
+| Kanten · `edge` | `none`, `photo`, `polaroid`, `torn`, `stamp`, `cut`, `notebook`, `sketch`, `double` |
+| Befestigung · `mount` | `none`, `tape`, `corners`, `diagonal`, `clip`, `album` |
+| Position · `position` | `left5`, `left2`, `none`, `right2`, `right5` |
 
-Die folgenden Einträge sind vorläufige Beispiele. Die endgültigen Listen folgen später. Für Texte und Fotos gibt es jeweils eine feste, zentral gepflegte Liste von Dekorationen. Im Vorlageneditor lässt sich für jedes Element unabhängig genau ein Eintrag aus der passenden Liste auswählen. Standard ist jeweils „Keine“.
+Die Fotogestaltung bleibt innerhalb des Fotobereichs. „Foto“ verwendet 16 px Bauchweiß rundum, „Polaroid“ unten 80 px. Tape oben ist bis zu 391,2 × 85,2 px groß. Der Notizblock hat die Lochung links. „Gerissen“ und „Handgeschnitten“ beschneiden den äußeren Motivrand. Der Renderer dreht die gesamte Kombination um 2° oder 5° und verkleinert sie bei Bedarf proportional. Die handgezeichneten Konturen sind reproduzierbar.
 
-- Texte – Keine, Unterstrichen, Textmarker, Eingerahmt
-- Fotos – Keine, Polaroidrahmen, Klebeband
-
-Der Text- oder Bildknoten speichert die Auswahl als `decoration` mit einer stabilen ID (`none` für „Keine“). Unbekannte oder für den Elementtyp unzulässige IDs führen zu einem Validierungsfehler am Element. Die Vorlage kann die Auswahl über `editable` auch im Post-Generator freigeben.
-
-Die Definition der Dekoration legt fest, wie sie sich an Textzeilen, Textblock oder Fotorahmen ausrichtet und ob sie vor oder hinter dem Inhalt erscheint. Platzbedarf für Rahmen und Innenabstände fließt in die Layoutberechnung ein. Nach Textumbruch, Skalierung oder Änderung der Rahmengröße passt sich die Dekoration automatisch an.
+Ältere Vorgaben in `decoration` bleiben lesbar. Das bisherige `polaroid` entspricht dem neuen `edge: "photo"`, das bisherige `tape` dem neuen `mount: "tape"`. Für die Auswahl im Generator die gewünschten Gruppennamen unter `editable` freigeben. Nicht freigegebene Gruppen behalten die Vorgabe des Fotoknotens.
 
 ## Varianten und Anpassungen
 
-CI-Referenzen statt duplizierter Farb-/Fontwerte. Benannte Varianten ersetzen Farb-IDs, zum Beispiel `"variants": [{"name":"Akzent","colors":{"schnabelgold":"rostrot"}}]`. `editable` referenziert stabile Knoten-IDs und erlaubte Eigenschaften mit Typ und Grenzen. So schaltet `"editable": {"foto":{"decoration":["none","tape","polaroid"]},"textScale":{"min":0.85}}` die Dekoration am Element mit ID `foto` und eine gemeinsame Verkleinerung der Standardschriftgrößen bis 85 % frei. Die Mindestschriftgrößen bleiben verbindlich. Der Generator erzeugt daraus passende Bedienelemente, alle Änderungen erneut validieren. Bildausschnitt darf unabhängig vom Layout gespeichert werden.
+Benannte Varianten ersetzen Farb-IDs in Canvas, Texten und Hinterlegungen. Die Logografik selbst bleibt unverändert. `editable` verwendet Element-IDs, mit einer Ausnahme für die gemeinsame Textskalierung. Im folgenden Beispiel hat der Fotoknoten die ID `foto`.
 
-## Berechnetes Layout und Validierung
+```json
+{
+  "variants": [{"name": "Akzent", "colors": {"schnabelgold": "rostrot"}}],
+  "editable": {
+    "foto": {"modifiers": ["edge", "mount", "position"]},
+    "textScale": {"min": 0.85}
+  }
+}
+```
 
-Ergebnis enthält absolute Rechtecke in Canvas-Koordinaten, Textzeilen mit Baselines, Fontdaten, Bildausschnitte, Farben, Clipping und Zeichenreihenfolge sowie Diagnosen mit Knoten-ID. Fehler: fehlende Pflichtslots, nicht unterstützte gewählte Slots, ungültige Referenzen, unauflösbare Größen, Textüberlauf, Mindestgrößenverletzung, unerlaubter Überstand. Beabsichtigte Überlagerungen sind kein Fehler. Warnungen können z.B. starken Bildbeschnitt melden. Keine ungültigen Layouts exportieren. Engine muss terminieren; rekursive Tiefe und Iterationen begrenzen.
+Der Generator kann die Standardgrößen hier bis auf 85 % reduzieren, soweit die Mindestgrößen das zulassen. Die automatische Einpassung folgt anschließend. Der Ausschnitt gehört weiterhin zum Inhalt. Die Freigabe des Logokastens erfolgt gesondert über `optionalBackground`.
 
-## Referenzrezepte
+## Ergebnis und Fehler
 
-Die fünf Vorlagen unter `public/templates/` zeigen Foto unten, Foto oben, Vollbild mit gemeinsamem Textkasten, Vollbild mit einzelnen Textkästen und einen reinen Textpost.
+`layout()` liefert `width`, `height`, `background`, `commands`, `boxes` und `scale`. Die geordneten Zeichenbefehle enthalten Flächen, Bildquell- und Zielrechtecke oder Textzeilen mit Schrift und Grundlinie. `boxes` dient der Auswahl und den Hilfslinien. `scale` ist der ermittelte automatische Textfaktor.
 
-Für Terminankündigungen wird später ein eigener Layouttyp mit engeren Vorgaben definiert.
+Fehlende Pflichtinhalte, ungültige Referenzen, unauflösbare Größen oder Textüberlauf führen zu Fehlern. Diese werden soweit möglich mit der Knoten-ID gemeldet. Die Haupt-Apps prüfen zusätzlich die Struktur und zulässige Bildformate. Der Generator prüft vorab, ob die Vorlage alle gewählten Inhalte aufnehmen kann.
 
-## Tests
+## Referenzen
 
-Für jedes Rezept kurze/lange Texte, fehlende optionale Slots samt Dekoration und Neuverteilung des Platzes, Logo ein/aus und konstante Logogröße bei wechselndem Inhalt, Standardfarbe und ungültige Farb-IDs, lange Wörter, manuelle Umbrüche und Bildformate prüfen. Unit-Tests für Größenverteilung, Verschachtelung, Bildausschnitte, Textfit, Fehlerfälle und Varianten. Golden-Layout-Tests auf berechneten Koordinaten; visuelle Regression mit kontrollierten Fonts/Browser. Editor und Generator müssen dieselbe Pipeline nutzen.
-
-## Noch zu präzisieren
-
-Konkretes JSON Schema, Rundungsregeln, ausgewogene Umbruchstrategie, Grenzwerte für Zoom/Dateigröße, Verhalten bei quadratischen Fotos und endgültige CI-Assets. Diese Punkte vor der jeweiligen Implementierungsphase festlegen.
-
-Die optionale Liste `slots.foto.formats` filtert nach `portrait`, `landscape` und `square` anhand des gewählten Ausschnitts. Fehlt die Liste, sind alle Formate möglich.
+| Rezept | Besonderheit |
+|---|---|
+| [Fotopost](public/templates/fotopost.v1.json) | Foto unten, Textgruppe oben, Foto vollständig sichtbar |
+| [Foto oben](public/templates/foto-oben.v1.json) | Umgekehrte Reihenfolge von Foto und Textgruppe |
+| [Vollbild](public/templates/vollbild.v1.json) | Ein gemeinsamer halbtransparenter Textkasten |
+| [Akzente](public/templates/akzente.v1.json) | Einzelne Textflächen auf einem Hintergrundfoto |
+| [Textpost](public/templates/textpost.v1.json) | Zentrierte Texte ohne Fotoslot |

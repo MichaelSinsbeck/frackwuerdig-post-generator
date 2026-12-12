@@ -1,3 +1,4 @@
+import {groups,modifiers} from "../../packages/shared/modifiers.js";
 import { $,roles } from "../../packages/shared/studio.js";
 
 const align={start:"Anfang",center:"Mitte",end:"Ende"};
@@ -156,12 +157,22 @@ export function properties(t,n,ci,change,backgroundMode,preview){
     if(n.fit!=="cover") toggle("Vergrößern erlauben",n,"allowUpscale",true);
     select("Horizontal",n,"justify-self",align,"center");
     select("Vertikal",n,"align-self",align,"center");
-    select("Dekoration",n,"decoration",{none:"Keine",tape:"Tape",polaroid:"Polaroid"},"none");
-    toggle("Dekoration im Generator wählbar",{on:!!t.editable?.[n.id]?.decoration},"on",false,on=>{
-      t.editable??={};
-      if(on) t.editable[n.id]={decoration:["none","tape","polaroid"]};
-      else delete t.editable[n.id];
-    });
+    heading("Fotogestaltung");
+    const defaults=modifiers(n);
+    for(const [key,{label,items}] of Object.entries(groups)){
+      select(label,defaults,key,items,"none",value=>{
+        n.modifiers={...defaults,[key]:value};
+        delete n.decoration;
+      });
+      const grant=t.editable?.[n.id];
+      const enabled=grant?.modifiers??(grant?.decoration?["edge","mount"]:[]);
+      toggle(label+" im Generator wählbar",{on:enabled.includes(key)},"on",false,on=>{
+        t.editable??={};
+        const keys=on?[...enabled,key]:enabled.filter(k=>k!==key);
+        if(keys.length) t.editable[n.id]={modifiers:keys};
+        else delete t.editable[n.id];
+      });
+    }
   }
   if(n.type==="image" || root && t.background.type==="image"){
     const slot=t.slots.foto;

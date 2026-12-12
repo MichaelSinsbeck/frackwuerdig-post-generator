@@ -1,3 +1,4 @@
+import {testEffects} from "./effects.js";
 import {layout} from "../packages/layout-engine/layout.js";
 const output=document.querySelector("pre");
 const frame=document.querySelector("iframe");
@@ -110,9 +111,9 @@ async function test(){
   $("actual").click();
   assert(Math.abs($("post").getBoundingClientRect().width*frame.contentWindow.devicePixelRatio-1080)<1 && png()===initial,"1:1-Vorschau");
   $("actual").click();
-  for(const style of ["tape","polaroid","none"]){
-    $("decoration").value=style;
-    $("decoration").dispatchEvent(new Event("input",{bubbles:true}));
+  for(const [key,style] of [["mount","tape"],["mount","none"],["edge","polaroid"],["edge","none"]]){
+    $(key).value=style;
+    $(key).dispatchEvent(new Event("input",{bubbles:true}));
     assert(!$("save").disabled && (png()===initial)===(style==="none"),"Fotodekoration "+style);
   }
   $("debug").click();
@@ -188,6 +189,7 @@ async function test(){
   await ready();
   const pixel=$("post").getContext("2d").getImageData(0,0,1,1).data;
   assert(!$("save").disabled && pixel.join()==="229,92,42,255","Eigene JSON-Vorlage");
+  assert(await testEffects()===270,"Alle Kombinationen der Fotogestaltung");
   output.textContent="OK · "+count+" Prüfungen";
 }
 test().catch(e=>{output.textContent="Fehler: "+e.message+" "+e.stack;});

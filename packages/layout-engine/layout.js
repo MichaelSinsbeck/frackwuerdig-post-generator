@@ -1,3 +1,4 @@
+import {modifiers,margins} from "../shared/modifiers.js";
 const tapeScale = 0.6;
 // Layout für die vertikale Fotopost-Vorlage v1. Maße in Zielpixeln.
 function wrap(text, width, measure) {
@@ -138,6 +139,7 @@ export function layout(template, content, images, ci, metrics) {
       check(images.tape,fail("Tape-Grafik fehlt."));
       frame.top = images.tape.naturalHeight*tapeScale/2;
     }
+    if(n.type==="image" && n.modifiers) frame=margins(modifiers(n));
     return {...n,frame,src:source(images[n.slot],value.crop)};
   }
   const root = prepare(template.root);
@@ -240,13 +242,21 @@ export function layout(template, content, images, ci, metrics) {
         const photo = picture(n.src,n,x+p.left,y+p.top,iw,ih);
         // Das tatsächliche Bild kann bei contain kleiner als der Layoutbereich sein.
         const [left,top,dw,dh] = photo.rect.slice(4);
-        if (n.decoration==="polaroid") {
+        if(n.modifiers && n.type==="image"){
+          const style=modifiers(n);
+          if(Object.values(style).some(v=>v!=="none")){
+            photo.style=style;
+            photo.assets=images.decorations;
+            photo.color=color("bauchweiss");
+          }
+        }
+        if (!n.modifiers && n.decoration==="polaroid") {
           const f = n.frame;
           commands.push({fill:color("bauchweiss"),alpha:1,
             rect:[left-f.left,top-f.top,dw+f.left+f.right,dh+f.top+f.bottom]});
         }
         commands.push(photo);
-        if (n.decoration==="tape") {
+        if (!n.modifiers && n.decoration==="tape") {
           const tw = images.tape.naturalWidth*tapeScale, th = images.tape.naturalHeight*tapeScale;
           const tx = left+(dw-tw)/2, ty = top-th/2;
           check(tx>=0 && tx+tw<=width && ty>=0 && ty+th<=height,

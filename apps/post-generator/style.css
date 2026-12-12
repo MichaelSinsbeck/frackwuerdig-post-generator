@@ -40,8 +40,16 @@ section>p,#noOptions{color:#49494c;font-size:clamp(14px,3.8vw,16px);line-height:
 #upload{margin-left:var(--indent);display:flex;align-items:center;justify-content:space-between;gap:12px}
 #pick{padding:9px 12px;font-size:14px;white-space:nowrap;gap:9px}
 #thumb{position:relative;width:39%;max-width:168px}
-#cropAgain{padding:0;border:none;width:100%;display:block}
-#mini{display:block;width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:9px}
+#crop #selection{max-height:calc(94dvh - 164px);margin:0 auto}
+#ratios{display:flex;justify-content:center;align-items:center;margin-top:12px;font-size:14px;min-height:42px}
+#ratios button{flex:1;padding:0;border-radius:0;font-size:clamp(12px,3.7vw,15px)}
+#ratios button:first-child{border-radius:8px 0 0 8px}
+#ratios button:last-child{border-radius:0 8px 8px 0}
+#ratios button+button{border-left:0}
+#ratios button[aria-pressed=true]{background:var(--ink);color:white}
+#crop .bar button{flex:1;padding:10px 4px;font-size:15px}
+#cropAgain{padding:0;border:none;width:100%;display:block;font-size:12px;color:#505050;line-height:2}
+#mini{display:block;width:100%;aspect-ratio:1.55;object-fit:contain;background:#292f330a;border-radius:9px}
 #removePhoto{position:absolute;right:-5px;top:-8px;background:#505050;color:white;border:1px solid #fff9;border-radius:50%;font:24px/1 Arial;width:26px;height:26px;min-height:0;padding:0}
 #message{font-size:14px;margin:0 var(--edge) 12px}
 #message:empty{display:none}
@@ -74,3 +82,18 @@ footer .primary{flex:1}
 #carousel button:only-child{cursor:pointer}
 #carousel button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #removePhoto::before{content:"";position:absolute;inset:-8px}
+
+#effects{margin:20px 0 16px}
+#effects h3{margin:0;font-size:19px}
+#effects h4{margin:14px 0 6px;font-size:15px}
+.samples,.angles{display:flex}
+.samples{position:relative;overflow-x:auto;gap:8px;padding:4px 3px 8px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.samples button{flex:0 0 114px;flex-direction:column;justify-content:flex-start;padding:4px 4px 7px;font-size:12px;line-height:1.26;border-color:transparent}
+.samples canvas{width:104px;height:auto;display:block;border-radius:5px}
+.samples button[aria-pressed=true]{border-color:#b07a0b;background:#f0c15138;box-shadow:0 0 0 2px var(--gold)}
+.angles button{flex:1;padding:0 2px;font-size:14px;border-radius:0}
+.angles button:nth-child(3){flex:1.4}
+.angles button+button{border-left:0}
+.angles button:first-child{border-radius:8px 0 0 8px}
+.angles button:last-child{border-radius:0 8px 8px 0}
+.angles button[aria-pressed=true]{background:var(--ink);color:white}

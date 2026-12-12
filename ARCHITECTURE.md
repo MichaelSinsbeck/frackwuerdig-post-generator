@@ -1,31 +1,40 @@
-# Architektur
+# Architektur und Entscheidungen
 
-Status: Entwurf 0.1. Technologieauswahl ist vorgeschlagen, nicht endgültig bestätigt.
+Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md) enthält Abnahmestand, Einschränkungen und nächste Aufgaben. Die genauen Layoutregeln stehen in [LAYOUT_SPEC.md](LAYOUT_SPEC.md).
 
-## Komponenten
+## Anwendungen und Zuständigkeiten
 
-Monorepo mit zwei Hauptanwendungen und einer separaten Entwickler-Vorschau. Alle drei laufen mit nativen JavaScript-Modulen ohne Build. Gemeinsame Pakete für Layout-Engine, Canvas-2D-Renderer und Datentypen/Validierung. Statisches Hosting auf GitHub Pages; kein Backend erforderlich. Beide Apps verwenden dieselbe Rendering-Pipeline.
+| Einstieg | Zuständigkeit |
+|---|---|
+| [Generator](apps/post-generator/main.js) | Eingabestatus, Vorlagenfilter, Vorschaukarten, Anpassungen pro Vorlage, Export und Teilen. [drafts.js](apps/post-generator/drafts.js) kapselt IndexedDB. |
+| [Konfigurator](apps/template-editor/main.js) | Bearbeiteter Baum, Auswahl, Verlauf, Import/Export und separate Testdaten. [fields.js](apps/template-editor/fields.js) erzeugt die Eigenschaften und Freigaben. |
+| [Entwickler-Vorschau](apps/preview/main.js) | Eigener Einstieg über [index.html](index.html) im Projektstamm. Lädt Testfälle und Rezepte unabhängig voneinander und ruft Engine und Renderer direkt auf. |
+| [Gemeinsame Schicht](packages/shared/studio.js) | Initialisierung der Haupt-Apps, Laden von Fonts, Assets und Rezepten, Validierung, Formaterkennung und Farbvarianten. [crop.js](packages/shared/crop.js) wird von allen drei Oberflächen verwendet. |
+| [Layout-Engine](packages/layout-engine/layout.js) | Berechnet die Szene mit einer übergebenen Textmessfunktion. Keine Bindung an Formular oder Elementbaum der Bedienoberfläche. |
+| [Renderer](packages/renderer/canvas.js) | Zeichnet die berechneten Befehle in Reihenfolge auf Canvas 2D. |
 
-Datenfluss: Layoutrezept + konkrete Inhalte + CI + freigegebene Anpassungen → Schema-/Semantikprüfung → Layoutberechnung → berechnete Zeichenliste + Diagnosen → Vorschau/PNG.
+## Warum diese Struktur?
 
-Die Engine besitzt keine UI-Abhängigkeit. Textvermessung über eine injizierbare Schnittstelle; tatsächliche Fonts vor Vermessung und Rendern laden. Renderer interpretiert keine Layoutregeln, sondern zeichnet berechnete Positionen, Zeilen, Bildausschnitte, Clipping und Ebenen. Vorschau skaliert das Ergebnis visuell, Export nutzt Zielauflösung. Browserübergreifend pixelidentische Rasterung ist nicht garantiert.
+**Statische ES-Module.** Alle drei Oberflächen laufen ohne Paketinstallation, Build, Anmeldung oder eigenen Anwendungsserver. Das erleichtert lokale Tests und statisches Hosting. React, TypeScript, Vite, Yoga, Vitest und Playwright waren frühe Optionen. Sie sind keine Abhängigkeiten des aktuellen Projekts. Die automatisierten Tests sind Browserseiten mit JavaScript.
 
-## Technische Optionen
+**Getrennte Oberflächen, gemeinsames Ergebnis.** Gruppenmitglieder arbeiten auf dem Handy mit Inhalten und einer begrenzten Auswahl. Gestalter brauchen am Desktop direkten Zugriff auf die Layoutregeln. Die Vorschau dient der Fehlersuche mit reproduzierbaren Eingaben. Die gemeinsame Berechnung verhindert, dass Editor, Generator und PNG unterschiedliche Positionen oder Zeilenumbrüche verwenden.
 
-- Gemeinsame Ressourcen, Validierung und Bildauswahl unter `packages/shared/`. Die Browser laden Schriften und Vorlagen direkt vom statischen Server.
-- Eigene vertikale Layout-Engine mit verschachtelten Containern und gemeinsamer Textskalierung. Die Vorschau liegt in `apps/preview/`.
+**Inhalt vor Vorlage.** Die Eingabe enthält Rollen, optionales Logo und einen Bildausschnitt. Das Rezept beschreibt die Platzverteilung und Gestaltung. Die CI liefert Farben und Assetnamen. Testinhalte und Fotos werden getrennt gehalten. Dadurch kann derselbe Inhalt mehrere Vorlagen durchlaufen und ein Rezept ohne personenbezogene Bilddaten weitergegeben werden.
 
-- Canvas 2D für Messung/Rendering, SVG für vertrauenswürdige lokale Assets.
-- JSON Schema plus semantische Validierung (Referenzen, Zyklen, Wertebereiche).
-- IndexedDB für Entwürfe inklusive lokaler Bilddaten; Service Worker für Offline-Ressourcen.
-- Vitest für Engine-Tests, Playwright für Browser- und Exporttests.
+**Vertikale Stapel genügen.** Typische Posts bestehen aus Kopfzeile, Text und Foto. Ein Foto als Canvas-Hintergrund und Flächen hinter Texten decken auch die Vollbildfälle ab. Damit entfallen horizontale Container, frei positionierbare Überlagerungen, Anker und eine allgemeine Flexbox-Bibliothek. Die kleinere Regelsprache macht Reihenfolge und Platzverteilung im Editor nachvollziehbar. Neue Anordnungen innerhalb dieser Regeln gehören in JSON.
 
-## Daten und Veröffentlichung
+## Weg vom Inhalt zum PNG
 
-`public/data/auftritte.json`: ISO-Datum YYYY-MM-DD, Titel, optional ID, Uhrzeit, Ort, Typ. Datum als lokales Kalenderdatum behandeln. `public/data/ci.json`: Farbrollen, Fonts, Assets. `public/templates/`: versionierte Rezepte mit manifest.json zur Auffindbarkeit. GitHub Pages liefert keine automatische Verzeichnisliste; Manifest beim Build erzeugen oder pflegen. Ressourcen über deployment-relative URLs laden. Gemeinsame Ressourcen beim Build für beide Apps bereitstellen.
+1. Die Haupt-Apps laden über `studio()` den [CI-Datensatz](public/data/ci.json), das [Vorlagenmanifest](public/templates/manifest.json), die lokalen Assets und die in [base.css](packages/shared/base.css) registrierten Schriften. Die echten Schriftmetriken müssen vor dem Umbruch verfügbar sein.
+2. Der Generator prüft in `matches()` Pflichtfelder, nicht unterstützte Eingaben und das Format des Ausschnitts. `makeSlide()` rendert jeden Kandidaten mit seinen Einstellungen. Nur erfolgreiche Ergebnisse gelangen ins Karussell. Der Editor rendert dagegen das bearbeitete Rezept mit gewählten Testdaten.
+3. `withColors()` wendet eine benannte Farbabbildung an. `studio().render` prüft Rezept und Format und berücksichtigt eine freigegebene Textskalierung. Die Engine verarbeitet dann den aktiven Baum, misst den Text und berechnet die Zeichenliste samt Elementgrenzen.
+4. `draw()` zeichnet in Zielauflösung. Editor und Vorschau legen Hilfslinien auf einen zweiten Canvas. Im Generator stammen Anpassungsvorschau und PNG vom ausgewählten gerenderten Layout. Die visuelle Verkleinerung per CSS ändert das Exportmaß nicht.
 
-Termine network-first mit Cache-Fallback; App-Shell, Fonts und Vorlagen versioniert cachen. Updates konsistent veröffentlichen; Entwürfe referenzieren Vorlagenversion oder speichern Rezept-Snapshot. Fehlerhafte neue Daten dürfen den letzten gültigen Stand nicht ersetzen. Keine externen Bild-URLs ohne geklärtes CORS; lokale Fotos bleiben lokal. Importierte JSONs sind Daten, kein ausführbarer Code.
+**Erkenntnis zur Schärfe.** Bei einem Vergleich in Firefox brachten das Runden der Textkoordinaten und 2×/4×-Supersampling keinen eindeutigen Schärfegewinn. Beide Versuche wurden zurückgebaut. Bei Schärfefragen zuerst den PNG-Ausschnitt in der 100-%-Ansicht der Entwickler-Vorschau vergleichen. Browser und Betriebssystem können Schrift unterschiedlich rastern.
 
-## Implementierungsstand
+## Speicherung und Auslieferung
 
-Der mobile Generator nutzt IndexedDB, eine Web-App-Manifestdatei und einen Service Worker mit Gültigkeitsbereich `apps/post-generator/`. Der Desktop-Konfigurator arbeitet lokal mit importierten oder bereitgestellten Rezepten und gibt JSON per Download aus. Vorlagen werden separat veröffentlicht. Beide verwenden `packages/shared/studio.js` sowie dieselbe Engine und denselben Renderer wie die Entwickler-Vorschau. Browser-Tests liegen in `tests/apps.html` und `tests/preview.html`. Terminankündigungen sind für eine spätere Phase vorgesehen.
+- Die Arbeitskopie bleibt im Speicher. „Entwurf sichern“ legt in IndexedDB (`frackwuerdig-posts`, Store `drafts`) jeweils einen neuen Eintrag mit Texten, Auswahl, lokaler Datei, Ausschnitt, bevorzugtem `id@version` und Einstellungen pro Vorlagenschlüssel an. Das ermöglicht lokales Weiterarbeiten ohne Foto-Upload.
+- JSON-Export im Konfigurator und Veröffentlichung sind getrennt. Nur das gepflegte Manifest bestimmt das Angebot der Haupt-Apps. Die Vorschau liest [catalog.json](apps/preview/catalog.json). Auch der Konfigurator bezieht daraus seine Testdatensätze. Beim Bereitstellen des Editors gehören daher Katalog und Fixtures mit auf den Server.
+- Der [Service Worker](apps/post-generator/sw.js) kontrolliert nur den Generator. Er lädt bei der Installation die aufgelisteten Ressourcen sowie alle manifestierten Rezepte und beantwortet spätere Anfragen zuerst aus dem versionierten Cache. Damit werden gemeinsame Dateien auch offline nutzbar, während Editor und Vorschau außerhalb des Gültigkeitsbereichs bleiben. Das [PWA-Manifest](apps/post-generator/app.webmanifest) beschreibt die installierbare App und ist unabhängig vom Vorlagenmanifest.
+- Die Dateipfade sind relativ zum Projekt aufgebaut. Die Verzeichnisstruktur muss beim Hosting erhalten bleiben. Das Verfahren für neue Vorlagen und Cache-Updates steht in der [README](README.md).

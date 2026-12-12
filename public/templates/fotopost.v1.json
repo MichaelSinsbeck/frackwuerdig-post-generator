@@ -4,7 +4,7 @@
   "version": 1,
   "name": "Fotopost",
   "canvas": { "width": 1080, "height": 1350 },
-  "editable": { "foto": { "decoration": ["none", "tape", "polaroid"] } },
+  "editable": { "foto": { "modifiers": ["edge", "mount", "position"] } },
   "slots": {
     "logo": { "type": "asset", "required": false },
     "ueberschrift": { "type": "text", "required": true },

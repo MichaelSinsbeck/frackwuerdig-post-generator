@@ -1,41 +1,50 @@
-# Funktionale Anforderungen
+# Anforderungen an die frackwürdig-Webapps
 
-Status: Entwurf 0.1 – Grundlage für die Implementierung, keine abschließende Freigabe.
+## Ziel und Geltungsbereich
 
-## Ziel
+Gruppenmitglieder sollen ohne grafische Vorkenntnisse wiedererkennbare Posts erstellen. Gestalter legen Regeln und zulässige Anpassungen in wiederverwendbaren Vorlagen fest. Die erste Version umfasst freie Foto- und Textposts für den Feed. Ein Auftritt kann Thema eines freien Posts sein. Die standardisierte Terminankündigung ist ein eigener, späterer Modus.
 
-Gruppenmitglieder erstellen CI-konforme Posts ohne grafische Vorkenntnisse. Inhalte werden zuerst erfasst, passende Layouts danach angeboten. Gestalter definieren adaptive Rezepte statt einzelner fertiger Bilder.
+## Postgenerator · Mobile First
 
-## Post-Generator
+Vier getrennte Schritte mit sichtbarem Fortschritt und Rücknavigation ohne Verlust der Eingaben.
 
-Die meisten Posts bestehen von oben nach unten aus einer optionalen Logo-Kopfzeile, einem Textblock und einem Foto.
+1. **Inhalte.** Häkchen stehen links direkt neben Logo, Überschrift, Unterüberschrift, Fließtext und Foto in dieser Reihenfolge. Die Überschrift ist Pflicht. Deaktivierte Felder werden ausgeblendet und für die Gestaltung ausgelassen. Beispieltexte sind Platzhalter. „Fließtext“ ist die Bezeichnung in der mobilen Oberfläche für die Rolle `kommentar`, die im Konfigurator „Kommentar“ heißt.
+2. **Layout.** Erst nach der Eingabe passende Vorlagen mit echten Renderings zeigen. Erforderliche, optionale und nicht unterstützte Inhalte sowie das Bildformat berücksichtigen. Das Karussell lässt sich ohne Einrasten frei scrollen. Die mittigste Karte ist ausgewählt und gold markiert. Antippen und Pfeile zentrieren die gewünschte Karte. Bei keinem Treffer einen verständlichen Grund und eine Korrekturmöglichkeit nennen.
+3. **Anpassen.** Ausgewähltes Layout separat zeigen. Den Bildausschnitt erneut bearbeiten und nur vorgesehene Optionen anbieten, etwa Fotogestaltung, Logo-Hinterlegung, Farbvariante oder begrenzte Textverkleinerung. Änderungen neu berechnen. Bei geändertem Grundzuschnitt kann die Auswahl gültiger Vorlagen wechseln.
+4. **Export.** Fertigen Post nochmals zeigen, in der Zielauflösung als PNG speichern und bei unterstützter Dateifreigabe nativ teilen. Hilfslinien und Bedienelemente dürfen nicht im PNG erscheinen.
 
-1. Zunächst freie Posts mit dem Layouttyp Fotopost erstellen. Auftrittsankündigungen folgen später als eigener Modus mit engeren Vorgaben.
-2. Elemente auswählen: Logo (nur ein/aus, feste Größe), Überschrift, Unterüberschrift, Kommentar, Foto. Textfelder erscheinen bei Auswahl. Foto lokal auswählen, Ausschnitt festlegen und später ändern; Hoch-/Querformat automatisch erkennen, quadratische Bilder ebenfalls behandeln.
-3. Bei Auftrittsankündigungen kommende Termine aus zentralem JSON laden; Titel und Datum übernehmen. Uhrzeit, Ort und Typ optional aus Daten bzw. zentralen Vorgaben beziehen.
-4. Vorlagen nach benötigten, optionalen und nicht unterstützten Inhaltselementen sowie Bildformat filtern. Fehlende optionale Elemente entfallen samt Dekoration und Abständen. Der verfügbare Platz wird neu verteilt. Nur gültig berechenbare Layouts anzeigen; bei keinem Treffer verständliche Hinweise geben.
-5. Carousel mit tatsächlich gerenderten Vorschauen; Layout auswählen, zurück zur Inhaltseingabe ohne Datenverlust.
-6. Nur freigegebene Anpassungen anbieten, insbesondere Bildausschnitt, Zoom, Farbvariante und ggf. begrenzte Textskalierung. Nach jeder Änderung neu validieren.
-7. PNG in Zielauflösung exportieren; auf Mobilgeräten speichern bzw. teilen, sofern unterstützt.
+Das Bild bleibt auf dem Gerät. Die Fotoauswahl übernimmt das vollständige Original ohne weiteren Dialog. Unter „Inhalte“ öffnet die Miniatur mit „Zuschneiden“ optional den Grundzuschnitt. Ein geänderter Grundzuschnitt oder ein neues Foto setzt die individuellen Ausschnitte zurück.
 
-Mobile First, Touch-Bedienung, keine Anmeldung, keine Übertragung lokaler Fotos. Installierbare PWA; nach vollständigem Caching offline nutzbar. Termine online aktualisieren, bei Fehler letzten Stand mit Aktualisierungsdatum anzeigen.
+Unter „Anpassen“ gilt der Ausschnitt nur für das aktuelle Layout. Entwürfe behalten Grundzuschnitt und individuelle Ausschnitte. Bei freier Einpassung stehen „Frei“, 1:1, 3:4, 4:3, 4:5 und 16:9 zur Wahl, soweit die Vorlage das Format zulässt. Bei `cover` öffnet sich der tatsächlich sichtbare Ausschnitt mit festem Rahmenverhältnis. Der Rahmen lässt sich in der Mitte verschieben und an Ecken oder Kanten verstellen. Bei festem Verhältnis bleibt die gegenüberliegende Ecke oder Kantenmitte verankert. Das Original bleibt zugänglich.
 
-## Vorlageneditor
+Bei regulären Fotos können Vorlagen Kanten, Befestigung und Position einzeln freigeben. Für Kanten und Befestigung zeigen horizontal scrollbare Kacheln das eigene Foto. Für die Drehung stehen fünf Stufen von −5° bis +5° bereit. Pro Gruppe gilt genau eine Auswahl einschließlich „Keine“ bzw. „Gerade“. Die Kombination wird je Layout im Entwurf gespeichert.
 
-Desktop First. Links Elementbaum mit Hinzufügen, Löschen, Umordnen und Verschachteln; Mitte Live-Vorschau mit optionalen Elementgrenzen; rechts typabhängige Eigenschaften; unten Testinhalte. Selektion in Baum und Vorschau synchronisieren. Regeln statt freier Positionierung bearbeiten. JSON importieren, validieren und exportieren. Fehler am betroffenen Element anzeigen. Testinhalte getrennt vom Rezept halten.
+Keine Anmeldung und keine Cloud-Synchronisierung. Entwürfe einschließlich Foto über das Menü lokal sichern und später öffnen oder löschen. Der Generator soll auf unterstützten Geräten installierbar sein und nach vollständigem Caching offline funktionieren.
 
-Testfälle: kurze/lange Titel, lange Einzelwörter, manuelle Umbrüche, fehlende optionale Elemente, Hoch-/Quer-/Quadratfoto, langer Kommentar. Kontaktbogen als gewünschte Erweiterung. Technische Gültigkeit ersetzt keine ästhetische Prüfung.
+## Layoutkonfigurator · Desktop First
 
-## Vorgeschlagene Entscheidungen (noch nicht ausdrücklich bestätigt)
+- Links den Elementbaum bearbeiten. Hinzufügen, Löschen, Reihenfolge und Verschachtelung sowie Rückgängig und Wiederholen anbieten.
+- In der Mitte das Ergebnis mit optionalen Grenzen anzeigen. Auswahl im Baum und durch Anklicken der Vorschau synchronisieren.
+- Rechts die Eigenschaften der Auswahl bearbeiten. Größe, Abstände, Ausrichtung, Typografie, Farbe, Bildverhalten und Freigaben als Regeln modellieren. Die Logo-Kopfzeile hat eine feste Größe.
+- Unten Testinhalte und Testfoto wechseln. Kurze und lange Texte, Einzelwörter, manuelle Umbrüche, fehlende optionale Felder und unterschiedliche Bildformate prüfen können.
+- Vorlagen neu anlegen, duplizieren, importieren, prüfen und als JSON ausgeben. Testdaten bleiben getrennt. Fehler möglichst dem betreffenden Element zuordnen und ungültige Ausgaben sperren.
 
-- A: Eine Vorlage pro Ausgabeformat; zunächst 1080 × 1350 px, später 1:1 und 9:16 durch Duplizieren/Anpassen.
-- B: Feste semantische Inhaltsslots, zunächst ein Foto und je ein Text pro Rolle; derselbe Slot darf mehrfach referenziert werden.
-- C: Automatische und manuelle Umbrüche, optional ausgewogene Zeilen und Großschreibung; zunächst keine Silbentrennung oder Rich Text.
-- D: Benannte Farbvarianten pro Vorlage, einschließlich passender Logos und Dekorationen.
-- E: Freigaben pro Eigenschaft mit Grenzen; keine freie Gestaltung in der Hauptapp.
-- F: Lokale Entwürfe in IndexedDB, keine Cloud-Synchronisierung.
-- G: Zentrale CI-Definition mit semantischen Farben, Lexend/Caveat, Logos, SVG-Assets und Standardabständen.
+## Gestaltungsentscheidungen
 
-## Abnahme der ersten Version
+Die gestalterische Referenz ist der **frackwürdig Design Guide, Version 1, Dezember 2026**. Im lokalen Arbeitsbereich liegt er außerhalb des Repositories unter `../Designguide/design_guide.pdf`. Die Typst-Quelle `../Designguide/design_guide.typ` bindet `style.typ` und die Dateien in `kapitel/` ein. Die mobile Bedienoberfläche orientiert sich zusätzlich an der bereitgestellten Referenz „Mobile-App-Oberfläche für Post-Erstellung.png“.
 
-Fünf Referenzlayouts (Fotopost, Foto oben, zwei Vollbildvarianten und Textpost) funktionieren mit unterschiedlichen Inhalten. Beide Apps zeigen bei identischen Eingaben dasselbe Layout. Ungültige Layouts werden nicht exportiert. Offline-Erstellung funktioniert nach erfolgreichem initialem Laden. Keine Original-Assets oder echten Termine in diesem Gerüst enthalten.
+- Seite 20 zeigt eine spezielle Ankündigung. Für freie Fotoposts ist die übliche Reihenfolge Logo, Text und Foto maßgeblich. Den großen Pinguin mit seitlichem Datenblock nicht als Standard übernehmen.
+- Frackschwarz und Bauchweiß prägen die Gestaltung. Schnabelgold und Rostrot setzen sparsame Akzente. Für kleine Schrift besonders die Kombinationen Bauchweiß/Schnabelgold und Schnabelgold/Rostrot vermeiden. Fotos dürfen natürliche Farben behalten.
+- Lexend Regular und Bold tragen die Hauptinformationen. Caveat Brush ist für ergänzende handschriftliche Hinweise vorgesehen. Wichtige Daten bleiben in der Hauptschrift. Die Wortmarke inklusive Untertitel wird aus der gelieferten Grafik übernommen.
+- Klare Hierarchie und bewusst gewählte Freiräume haben Vorrang. Handschriftliche Details und Tape vermitteln das „geordnete Chaos“. Lesbarkeit vor Fotos und ästhetische Qualität bleiben Gegenstand einer Sichtprüfung.
+- Den Namen `frackwürdig` immer klein mit ü schreiben. Direkte, freundliche Ansprache, normale Groß- und Kleinschreibung. Authentische Fotos bevorzugen und vor Veröffentlichung die Zustimmung abgebildeter Personen einholen.
+
+## Späterer Umfang
+
+**Terminankündigungen.** Zuerst das engere Rezept und die Zuordnung der Daten verbindlich klären. Der Guide nennt Titel, Datum, Auftrittstyp, Uhrzeit, Ort und „Eintritt frei“. Geplant sind kommende Termine aus `public/data/auftritte.json`, Übernahme von Titel und Datum sowie ergänzende Angaben aus Daten oder zentralen Vorgaben. ISO-Daten als lokale Kalendertage behandeln. Ausgabe etwa „1. Juli 2027“, „20 Uhr“ oder „19:30 Uhr“. Online aktualisieren und bei Fehlern den letzten gültigen Stand mit Aktualisierungsdatum zeigen.
+
+**Weitere Ideen ohne festgelegte Reihenfolge.** Textdekorationen wie Unterstreichung, Textmarker und Rahmen, Kontaktbogen für mehrere Testfälle und eigene Vorlagen für 1:1 und 9:16. Für die aktuelle Fassung sind weder Rich Text noch automatische Silbentrennung, freie Transformationen oder horizontale und Overlay-Container vorgesehen.
+
+## Abnahmekriterien
+
+Ein neues Layout innerhalb der vorhandenen Regeln muss allein durch ein Rezept und dessen Katalogeintrag nutzbar sein. Bei identischen Eingaben und Einstellungen müssen die Haupt-Apps im selben Browser das gleiche Bild erzeugen. Vor Veröffentlichung alle Referenzvorlagen mit typischen und extremen Inhalten prüfen, ungültige Ergebnisse ausschließen und Export sowie Offline-Nutzung auf Zielgeräten verifizieren. Den tatsächlichen Prüfstand führt [STATUS.md](STATUS.md).

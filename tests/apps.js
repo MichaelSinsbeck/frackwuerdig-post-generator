@@ -41,9 +41,30 @@ async function test(){
   check(g("carousel").children.length===1 && !g("choice").hidden,"Textpost");
   g("back").click();clickField("foto");
   upload(g("file"),new File([await (await fetch("fixtures/testbild.svg")).blob()],"foto.svg",{type:"image/svg+xml"}));
-  await wait(()=>g("crop").open,"Crop");
-  g("apply").click();
   await wait(()=>!g("thumb").hidden,"Bildübernahme");
+  check(!g("crop").open,"Foto direkt übernehmen");
+  const closeCrop=async id=>{
+    const closed=new Promise(resolve=>g("crop").addEventListener("close",resolve,{once:true}));
+    g(id).click();
+    await closed;
+  };
+  g("cropAgain").click();
+  check(g("ratios").children.length===6 && g("ratios").firstChild.textContent==="Frei","Grundzuschnitt mit Formatwahl");
+  const selection=g("selection");
+  function dragCrop(from,to){
+    const rect=selection.getBoundingClientRect();
+    selection.setPointerCapture=()=>{};
+    for(const type of ["pointerdown","pointermove","pointerup"]) {
+      selection.dispatchEvent(new PointerEvent(type,{
+        clientX:rect.left+rect.width*(type==="pointerdown"?from:to),clientY:rect.top+rect.height/2
+      }));
+    }
+    delete selection.setPointerCapture;
+  }
+  const before=selection.toDataURL();
+  dragCrop(0,.2);
+  check(selection.toDataURL()!==before,"Rahmen direkt an der Kante ändern");
+  await closeCrop("cancel");
   g("choose").click();
   check(g("carousel").children.length===4,"Vier Bildlayouts: "+g("message").textContent);
   check(mobile.contentDocument.documentElement.scrollWidth<=390,"Überbreite Carousel");
@@ -65,13 +86,39 @@ async function test(){
   strip.children[0].click();
   g("adjust").click();
   check(!g("adjustments").hidden&&g("choice").hidden&&g("png").hidden,"Anpassen als eigener Schritt");
-  set(g("decoration"),"tape");
-  check(png()!==original,"Tape im Generator");
-  set(g("decoration"),"none");
+  g("recrop").click();
+  g("ratios").children[1].click();
+  await closeCrop("apply");
+  const firstCrop=png();
+  check(firstCrop!==original,"Quadratischer Layoutzuschnitt");
+  g("recrop").click();
+  check(g("ratios").children[1].getAttribute("aria-pressed")==="true","Format bleibt ausgewählt");
+  await closeCrop("cancel");
+  const effect=(key,value)=>g("effects").querySelector('[data-key="'+key+'"][data-value="'+value+'"]');
+  check(g("effects").querySelectorAll("button").length===20,"Alle drei Gruppen der Fotogestaltung");
+  effect("mount","tape").click();
+  check(png()!==firstCrop,"Tape im Generator");
+  effect("mount","none").click();
+  check(png()===firstCrop,"Befestigung entfernen");
+  effect("edge","torn").click();
+  effect("mount","clip").click();
+  effect("position","left5").click();
+  const combined=png();
+  check(combined!==firstCrop && combined===g("preview").toDataURL(),"Kante, Befestigung und Drehung zusammen");
+  check(g("effects").querySelectorAll('[aria-pressed="true"]').length===3 &&
+    mobile.contentDocument.documentElement.scrollWidth<=390,"Eine Auswahl pro Gruppe ohne Überbreite");
   g("back").click();
   g("next").click();g("next").click();
   g("adjust").click();
   check(!g("backdrop").parentElement.hidden,"Logo-Hintergrund verfügbar");
+  const coverBefore=g("preview").toDataURL();
+  g("recrop").click();
+  check(!g("ratios").children.length && g("ratios").textContent.includes("4:5"),"Vollbild mit festem Format");
+  dragCrop(.5,.6);
+  await closeCrop("apply");
+  const coverAfter=g("preview").toDataURL();
+  check(coverAfter!==coverBefore,"Vollbild verschieben");
+  check(png()===combined && g("effects").hidden,"Anderes Layout behält eigenen Ausschnitt");
   g("toExport").click();
   check(!g("png").hidden && g("adjustments").hidden && g("preview").toDataURL()===strip.children[2].firstChild.toDataURL(),"Exportschritt");
   const download=mobile.contentWindow.HTMLAnchorElement.prototype;
@@ -103,7 +150,13 @@ async function test(){
   await wait(()=>!g("drafts").open,"Entwurf laden");
   await store("delete",Number(g("saveDraft").dataset.saved));
   g("choose").click();
-  check(png()===original && g("layoutName").textContent.includes("Vollbild"),"Entwurf mit Bild und Layout");
+  check(png()===combined && strip.children[2].firstChild.toDataURL()===coverAfter && g("layoutName").textContent.includes("Vollbild"),"Entwurf mit Bild und Layout");
+  g("back").click();
+  g("cropAgain").click();
+  g("ratios").children[2].click();
+  await closeCrop("apply");
+  g("choose").click();
+  check(png()!==combined && strip.children[2].firstChild.toDataURL()!==coverAfter,"Neuer Grundzuschnitt gilt für alle Layouts");
   g("back").click();g("ueberschrift").value="X".repeat(90);g("choose").click();
   check(g("choice").hidden && g("message").textContent,"Überlauf");
   g("ueberschrift").value=fixture.content.ueberschrift;
@@ -117,6 +170,12 @@ async function test(){
   const r=e("overlay").getBoundingClientRect();
   e("overlay").dispatchEvent(new MouseEvent("click",{clientX:r.left+r.width*.5,clientY:r.top+r.height*.7}));
   check(e("tree").querySelector(".chosen").dataset.node==="foto","Canvas-Auswahl");
+  set(field("edge"),"notebook");
+  set(field("mount"),"corners");
+  set(field("position"),"right2");
+  check(!e("export").disabled && e("post").toDataURL()!==original,"Fotogestaltung im Konfigurator");
+  e("undo").click();e("undo").click();e("undo").click();
+  check(e("post").toDataURL()===original,"Fotogestaltung zurücknehmen");
   e("up").click();
   check(e("post").toDataURL()!==original,"Umsortieren");
   e("undo").click();
@@ -167,7 +226,8 @@ async function test(){
   if("serviceWorker" in mobile.contentWindow.navigator){
     await wait(()=>g("offline").textContent.includes("Offline verfügbar"),"Service Worker");
     const cache=await caches.open((await caches.keys()).find(key=>key.startsWith("frack-post-")));
-    check(await cache.match("../apps/post-generator/") && await cache.match("../public/templates/fotopost.v1.json"),"Offline-Cache");
+    check(await cache.match("../apps/post-generator/") && await cache.match("../public/templates/fotopost.v1.json") &&
+      await cache.match("../public/assets/decorations/torn-edge.svg") && await cache.match("../packages/renderer/decorations.js"),"Offline-Cache");
   }
   g("choose").click();
   output.textContent="OK · "+count+" Prüfungen";

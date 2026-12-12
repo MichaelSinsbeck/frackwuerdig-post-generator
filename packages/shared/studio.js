@@ -1,3 +1,5 @@
+import {loadDecorations} from "../renderer/decorations.js";
+import {groups,modifiers} from "./modifiers.js";
 import {layout} from "../layout-engine/layout.js";
 import {draw} from "../renderer/canvas.js";
 export {editCrop} from "./crop.js";
@@ -55,7 +57,7 @@ export function validate(t,ci){
       throw Error("Farbvarianten brauchen eindeutige Namen und gültige CI-Farben.");
     variantNames.add(v.name);
   }
-  const ids=new Set(),used=new Set();
+  const ids=new Set(),used=new Set(),photos=new Set();
   if(t.background?.type==="image") used.add("foto");
   walk(t.root,(n,parent)=>{
     const fail=msg=>{throw Error(n.id+": "+msg);};
@@ -71,6 +73,11 @@ export function validate(t,ci){
     for(const bg of [n.background,n.optionalBackground]){
       if(bg && (!Object.hasOwn(ci.colors,bg.color) || !(Number.isFinite(bg.opacity??1) && (bg.opacity??1)>=0 && (bg.opacity??1)<=1)))
         fail("Hinterlegung prüfen.");
+    }
+    if(n.type==="image") photos.add(n.id);
+    if(n.modifiers!==undefined){
+      if(n.type!=="image") fail("Fotogestaltung benötigt ein Foto.");
+      modifiers(n);
     }
     if(n.type==="image" && !["none","tape","polaroid"].includes(n.decoration??"none")) fail("Unbekannte Dekoration.");
     if(n.type==="asset" && (!n.fullBleed || n.height?.fixed!==260 || n.width!=="fill")) fail("Logo benötigt die feste Kopfzeile.");
@@ -101,6 +108,11 @@ export function validate(t,ci){
   for(const [key,setting] of Object.entries(t.editable??{})){
     if(key==="textScale"){
       if(!(setting.min>0 && setting.min<=1 && Number.isFinite(setting.min))) throw Error("Ungültige Mindestskalierung.");
+    }else if(setting?.modifiers){
+      if(!photos.has(key) || !Array.isArray(setting.modifiers) ||
+        new Set(setting.modifiers).size!==setting.modifiers.length ||
+        setting.modifiers.some(k=>typeof k!=="string" || !Object.hasOwn(groups,k)))
+        throw Error("Fotogestaltung prüfen: "+key);
     }else if(!ids.has(key) || !Array.isArray(setting?.decoration) || setting.decoration.some(v=>!["none","tape","polaroid"].includes(v)))
       throw Error("Freigabe prüfen: "+key);
   }
@@ -123,16 +135,18 @@ export function minimumScale(t){
 export async function studio(){
   const [ci,files,dialog]=await Promise.all([
     json(asset("data/ci.json")),json(asset("templates/manifest.json")),
-    fetch(new URL("./crop.html",import.meta.url)).then(r=>r.text())
+    $("crop") ? "" : fetch(new URL("./crop.html",import.meta.url)).then(r=>r.text())
   ]);
   document.body.insertAdjacentHTML("beforeend",dialog);
-  const [logo,tape,templates]=await Promise.all([
+  const [logo,tape,templates,decorations]=await Promise.all([
     picture(asset("assets/logos/"+ci.assets.logo)),picture(asset("assets/decorations/"+ci.assets.tape)),
     Promise.all(files.map(name=>json(asset("templates/"+name)))),
+    loadDecorations(picture),
     ...['400 32px Lexend','700 32px Lexend','400 32px "Caveat Brush"'].map(async font=>{
       if(!(await document.fonts.load(font)).length) throw Error("Schrift fehlt: "+font);
     })
   ]);
+  decorations.tape=tape;
   const ctx=document.createElement("canvas").getContext("2d");
   function render(t,content,foto,canvas,scale=1){
     validate(t,ci);
@@ -143,14 +157,14 @@ export async function studio(){
       const factor=Math.min(1,Math.max(scale,minimumScale(t)));
       for(const size of Object.values(t.typography)) size.defaultSize*=factor;
     }
-    const scene=layout(t,content,{logo,tape,foto},ci,(font,text)=>{
+    const scene=layout(t,content,{logo,tape,foto,decorations},ci,(font,text)=>{
       ctx.font=font;
       return ctx.measureText(text);
     });
     draw(canvas,scene);
     return scene;
   }
-  return {ci,templates,render};
+  return {ci,templates,render,decorations};
 }
 
 // Farbvarianten ersetzen nur die Farb-IDs, nie den Aufbau des Rezepts.

@@ -1,3 +1,4 @@
+import {drawPhoto} from "./decorations.js";
 export function draw(canvas, {width, height, background, commands}) {
   canvas.width = width;
   canvas.height = height;
@@ -5,7 +6,8 @@ export function draw(canvas, {width, height, background, commands}) {
   ctx.fillStyle = background;
   ctx.fillRect(0,0,width,height);
   for (const item of commands) {
-    if (item.image) ctx.drawImage(item.image, ...item.rect);
+    if (item.style) drawPhoto(ctx,item);
+    else if (item.image) ctx.drawImage(item.image, ...item.rect);
     else if (item.fill) {
       ctx.save();
       ctx.globalAlpha = item.alpha;

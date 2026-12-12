@@ -1,4 +1,6 @@
 import { $, studio, roles, orientation, picture, editCrop, download, walk, withColors, minimumScale } from "../../packages/shared/studio.js";
+import {modifiers} from "../../packages/shared/modifiers.js";
+import {effectMenu} from "./effects.js";
 import {store} from "./drafts.js";
 
 let app,photo,file,crop,slides=[],current=0,preferred,request=0;
@@ -51,6 +53,7 @@ function updateInput(){
 }
 $("removePhoto").onclick=()=>{
   request++;photo=file=crop=undefined;
+  clearLayoutCrops();
   active.delete("foto");
   updateInput();note();
 };
@@ -63,17 +66,30 @@ $("file").onchange=async e=>{
   try{
     const img=await picture(selected);
     if(id!==request) return;
-    editCrop(img,null,rect=>{
-      photo=img;file=selected;crop=rect;
-      updateInput();note();
-    },()=>{});
+    photo=img;file=selected;
+    crop={x:0,y:0,width:1,height:1};
+    clearLayoutCrops();
+    updateInput();note();
   }catch(e){report(e);}
 };
-$("cropAgain").onclick=$("recrop").onclick=()=>editCrop(photo,crop,rect=>{
+function clearLayoutCrops(){
+  for(const state of settings.values()) delete state.crop;
+}
+$("cropAgain").onclick=()=>editCrop(photo,crop,rect=>{
+  if(["x","y","width","height"].some(k=>rect[k]!==crop[k])) clearLayoutCrops();
   crop=rect;
-  updateInput();
-  if(step===2) choose(2);
-},()=>{});
+  updateInput();note();
+});
+$("recrop").onclick=()=>{
+  const slide=slides[current], {state,t}=slide;
+  const previous=state.crop;
+  const frame=slide.coverFrame();
+  editCrop(photo,frame?.crop ?? previous ?? crop,rect=>{
+    state.crop=rect;
+    try{slide.draw();preview();showEffects();note();}
+    catch(e){state.crop=previous;slide.draw();report(e);}
+  },undefined,{fixed:frame?.ratio,formats:t.slots.foto.formats});
+};
 
 function menu(open){
   $("menu").setAttribute("aria-expanded",String(open));
@@ -87,6 +103,15 @@ function preview(){
   const {canvas}=slides[current], target=$("preview");
   target.width=canvas.width;target.height=canvas.height;
   target.getContext("2d").drawImage(canvas,0,0);
+}
+function showEffects(){
+  const slide=slides[current];
+  effectMenu($("effects"),slide,app,values=>{
+    const old=slide.state.modifiers;
+    slide.state.modifiers=values;
+    try{slide.draw();preview();note();}
+    catch(e){slide.state.modifiers=old;slide.draw();report(e);}
+  });
 }
 function page(next){
   step=next;
@@ -109,6 +134,7 @@ function page(next){
     const t=slides[current].t;
     $("finishTitle").textContent=step===2?"Passe deinen Post an":"Dein Post ist fertig!";
     $("description").textContent=t.name+" · "+t.canvas.width+" × "+t.canvas.height+" px";
+    if(step===2) showEffects();
     $("noOptions").hidden=!$("recrop").hidden || [...$("options").children].some(el=>!el.hidden);
     preview();
   }
@@ -135,15 +161,33 @@ function makeSlide(t,data){
   canvas.setAttribute("aria-label",t.name);
   let imageNode;
   walk(t.root,n=>{if(n.type==="image") imageNode=n;});
-  const options=t.editable?.[imageNode?.id]?.decoration ?? [];
+  const grant=t.editable?.[imageNode?.id];
+  const options=data.foto && imageNode ? grant?.modifiers??[] : [];
   const key=t.id+"@"+t.version;
-  const state=settings.get(key) ?? {decoration:imageNode?.decoration??"none",backdrop:false,variant:"",scale:100};
+  const state=settings.get(key) ?? {backdrop:false,variant:"",scale:100};
+  if(imageNode){
+    const defaults=modifiers(imageNode);
+    state.modifiers??=state.decoration?modifiers(state):{...defaults};
+    delete state.decoration;
+    for(const key of Object.keys(defaults)) if(!options.includes(key)) state.modifiers[key]=defaults[key];
+  }
+  let scene;
+  const source=()=>scene.commands.find(c=>c.image===photo);
+  function coverFrame(){
+    if(t.background?.type!=="image" && imageNode?.fit!=="cover") return;
+    // Das Quellrechteck enthält bereits den tatsächlich sichtbaren Cover-Ausschnitt.
+    const [x,y,w,h,,,width,height]=source().rect;
+    const W=photo.naturalWidth,H=photo.naturalHeight;
+    return {ratio:width/height,crop:{x:Math.max(0,x/W),y:Math.max(0,y/H),width:w/W,height:h/H}};
+  }
   const draw=()=>{
     const recipe=structuredClone(withColors(t,state.variant));
-    if(options.includes(state.decoration)) walk(recipe.root,n=>{
-      if(n.id===imageNode.id) n.decoration=state.decoration;
+    if(options.length) walk(recipe.root,n=>{
+      if(n.id===imageNode.id) n.modifiers=state.modifiers;
     });
-    app.render(recipe,{...data,logoBackground:state.backdrop},photo,canvas,(state.scale??100)/100);
+    const content={...data,logoBackground:state.backdrop};
+    if(data.foto && state.crop) content.foto={crop:state.crop};
+    scene=app.render(recipe,content,photo,canvas,(state.scale??100)/100);
   };
   try{draw();}
   catch(e){
@@ -152,10 +196,10 @@ function makeSlide(t,data){
     return makeSlide(t,data);
   }
   settings.set(key,state);
-  return {canvas,article,t,state,draw,options,key};
+  return {canvas,article,t,state,draw,coverFrame,source,options,key};
 }
 
-function choose(target=1){
+function choose(){
   note();
   const data=input();
   if(!data.ueberschrift){
@@ -184,21 +228,17 @@ function choose(target=1){
   const match=slides.findIndex(s=>s.key===preferred);
   current=Math.max(0,match);
   show(current);
-  page(target===2 && match>=0 ? 2 : 1);
-  if(target===2 && match<0) note("Der neue Ausschnitt braucht ein anderes Layout.");
+  page(1);
 }
 $("choose").onclick=()=>choose();
 function show(i){
   current=i;
-  const {t,state,options,key}=slides[i];
+  const {t,state,key}=slides[i];
   preferred=key;
   $("layoutName").textContent=t.name;
   $("position").textContent=(i+1)+" von "+slides.length+" · "+t.canvas.width+" × "+t.canvas.height+" px";
   $("prev").disabled=i===0;
   $("next").disabled=i===slides.length-1;
-  $("decoration").parentElement.hidden=!options.length;
-  for(const o of $("decoration").options) o.disabled=!options.includes(o.value);
-  $("decoration").value=state.decoration;
   $("backdrop").parentElement.hidden=!active.has("logo")||!t.root.children[0]?.optionalBackground;
   $("backdrop").checked=state.backdrop;
   $("scale").parentElement.hidden=!t.editable?.textScale;
@@ -257,7 +297,7 @@ carousel.onwheel=e=>{
 window.addEventListener("resize",()=>{if(step===1) go(current);});
 $("options").onchange=()=>{
   const slide=slides[current], old={...slide.state};
-  Object.assign(slide.state,{decoration:$("decoration").value,backdrop:$("backdrop").checked,variant:$("variant").value,scale:Number($("scale").value)});
+  Object.assign(slide.state,{backdrop:$("backdrop").checked,variant:$("variant").value,scale:Number($("scale").value)});
   try{slide.draw();preview();$("percent").textContent=$("scale").value+" %";note();}
   catch(e){Object.assign(slide.state,old);slide.draw();show(current);report(e);}
 };

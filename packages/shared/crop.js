@@ -2,13 +2,41 @@ const $ = id => document.getElementById(id);
 const full = () => ({x:0,y:0,width:1,height:1});
 const limit = (v,max=1) => Math.min(max,Math.max(0,v));
 
-export function editCrop(image, initial, commit, cancel) {
+export function editCrop(image, initial, commit, cancel=()=>{}, {fixed,formats}={}) {
   const dialog = $("crop"), canvas = $("selection"), ctx = canvas.getContext("2d");
   const factor = Math.min(1,1400/Math.max(image.naturalWidth,image.naturalHeight));
   const w = canvas.width = Math.max(1,Math.round(image.naturalWidth*factor));
   const h = canvas.height = Math.max(1,Math.round(image.naturalHeight*factor));
   let box = {...(initial ?? full())}, ratio = 0, drag;
-  $("ratio").value = "0";
+  const ratioSelect = $("ratio"), segments = $("ratios");
+  const relative = image.naturalHeight/image.naturalWidth;
+  let preset=box.preset ?? "Frei";
+  if (segments) {
+    segments.replaceChildren();
+    const choices={"Frei":0,"1:1":1,"3:4":3/4,"4:3":4/3,"4:5":4/5,"16:9":16/9};
+    if (fixed) {
+      ratio=fixed*relative;
+      const label=Object.keys(choices).find(key=>Math.abs(choices[key]-fixed)<1e-8);
+      segments.textContent="Festes Bildformat · "+(label ?? fixed.toLocaleString("de-DE",{maximumFractionDigits:3})+" : 1");
+    } else {
+      ratio=choices[preset]*relative;
+      for(const [label,value] of Object.entries(choices)){
+        const format=value===1?"square":value>1?"landscape":"portrait";
+        if(value && formats?.length && !formats.includes(format)) continue;
+        const button=document.createElement("button");
+        button.textContent=label;
+        button.setAttribute("aria-pressed",label===preset);
+        button.onclick=()=>{
+          if(label===preset) return;
+          preset=label;
+          ratio=value*relative;
+          for(const el of segments.children) el.setAttribute("aria-pressed",el===button);
+          if(ratio) resize(1,1);
+        };
+        segments.append(button);
+      }
+    }
+  }
   function display() {
     const {x,y,width,height} = box;
     const left=x*w, top=y*h;
@@ -26,6 +54,7 @@ export function editCrop(image, initial, commit, cancel) {
       const dx=(sx ? 6 : 14)*unit, dy=(sy ? 6 : 14)*unit;
       ctx.fillRect(x*w-dx,y*h-dy,2*dx,2*dy);
     }
+    if (!ratioSelect) return;
     for(const [id,value] of Object.entries({cw:width,ch:height,cx:x,cy:y})) $(id).value=value*1000;
     $("cx").max=Math.round((1-width)*1000);
     $("cy").max=Math.round((1-height)*1000);
@@ -42,15 +71,19 @@ export function editCrop(image, initial, commit, cancel) {
     box={x,y,width,height};
     display();
   }
-  $("ratio").onchange = e => {
-    const [a,b]=e.target.value.split(":").map(Number);
-    ratio=a ? a/b*image.naturalHeight/image.naturalWidth : 0;
-    if(ratio) resize(1,1);
-  };
-  $("cw").oninput=e=>resize(e.target.value/1000,box.height);
-  $("ch").oninput=e=>resize(box.width,e.target.value/1000,true);
-  $("cx").oninput=e=>{box.x=limit(e.target.value/1000,1-box.width);display();};
-  $("cy").oninput=e=>{box.y=limit(e.target.value/1000,1-box.height);display();};
+  if (ratioSelect) {
+    ratioSelect.value = "0";
+    ratioSelect.onchange = e => {
+      const [a,b]=e.target.value.split(":").map(Number);
+      ratio=a ? a/b*image.naturalHeight/image.naturalWidth : 0;
+      if(ratio) resize(1,1);
+    };
+    $("cw").oninput=e=>resize(e.target.value/1000,box.height);
+    $("ch").oninput=e=>resize(box.width,e.target.value/1000,true);
+    $("cx").oninput=e=>{box.x=limit(e.target.value/1000,1-box.width);display();};
+    $("cy").oninput=e=>{box.y=limit(e.target.value/1000,1-box.height);display();};
+    $("whole").onclick=()=>{box=full();ratio=0;ratioSelect.value="0";display();};
+  }
   function point(e) {
     const r=canvas.getBoundingClientRect();
     return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
@@ -117,11 +150,14 @@ export function editCrop(image, initial, commit, cancel) {
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
     if (drag?.id===e.pointerId) drag=null;
   };
-  $("whole").onclick=()=>{box=full();ratio=0;$("ratio").value="0";display();};
   $("apply").onclick=()=>dialog.close("apply");
   $("cancel").onclick=()=>dialog.close("");
   dialog.returnValue="";
-  dialog.onclose=()=>dialog.returnValue==="apply"?commit(box):cancel();
+  dialog.onclose=()=>{
+    if(dialog.returnValue!=="apply") return cancel();
+    if(segments && !fixed) box.preset=preset;
+    commit(box);
+  };
   dialog.showModal();
   display();
 }
