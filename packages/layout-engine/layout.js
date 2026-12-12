@@ -1,5 +1,4 @@
-import {modifiers,margins} from "../shared/modifiers.js";
-const tapeScale = 0.6;
+import {modifiers,margins,tapeSize} from "../shared/modifiers.js";
 // Layout für die vertikale Fotopost-Vorlage v1. Maße in Zielpixeln.
 function wrap(text, width, measure) {
   const lines = [];
@@ -137,7 +136,7 @@ export function layout(template, content, images, ci, metrics) {
     if (decoration==="polaroid") frame = {left:16,right:16,top:16,bottom:16};
     if (decoration==="tape") {
       check(images.tape,fail("Tape-Grafik fehlt."));
-      frame.top = images.tape.naturalHeight*tapeScale/2;
+      frame.top = tapeSize().height/2;
     }
     if(n.type==="image" && n.modifiers) frame=margins(modifiers(n));
     return {...n,frame,src:source(images[n.slot],value.crop)};
@@ -257,7 +256,7 @@ export function layout(template, content, images, ci, metrics) {
         }
         commands.push(photo);
         if (!n.modifiers && n.decoration==="tape") {
-          const tw = images.tape.naturalWidth*tapeScale, th = images.tape.naturalHeight*tapeScale;
+          const {width:tw,height:th}=tapeSize(dw,dh);
           const tx = left+(dw-tw)/2, ty = top-th/2;
           check(tx>=0 && tx+tw<=width && ty>=0 && ty+th<=height,
             n.id+": Tape ragt über die Bildfläche hinaus.");

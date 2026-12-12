@@ -5,7 +5,7 @@ import {effectMenu} from "./effects.js";
 let app,photo,crop,slides=[],current=0,preferred,request=0;
 const active=new Set();
 const steps=[...document.querySelectorAll(".steps button")];
-let step=0;
+let step=0,logoMode="on";
 const settings=new Map();
 const carousel=$("carousel");
 function note(text="",error=false){
@@ -14,7 +14,7 @@ function note(text="",error=false){
 }
 function report(e){note(e.message,true);}
 function input(){
-  const data={logo:active.has("logo")};
+  const data={};
   for(const key of Object.keys(roles)){
     if(key==="ueberschrift"||active.has(key)) data[key]=$(key).value.trim();
   }
@@ -155,7 +155,6 @@ function page(next){
     $("finishTitle").textContent=step===2?"Passe deinen Post an":"Dein Post ist fertig!";
     $("description").textContent=t.name+" · "+t.canvas.width+" × "+t.canvas.height+" px";
     if(step===2) showEffects();
-    $("noOptions").hidden=!$("recrop").hidden || [...$("options").children].some(el=>!el.hidden);
     preview();
   }
   $("finish").scrollTop=0;
@@ -168,7 +167,7 @@ $("adjust").onclick=()=>page(2);
 $("toExport").onclick=()=>page(3);
 function matches(t,data){
   for(const [key,s] of Object.entries(t.slots)){
-    if(s.required && !data[key]) return false;
+    if(key!=="logo" && s.required && !data[key]) return false;
   }
   for(const [key,value] of Object.entries(data)) if(value && !t.slots[key]) return false;
   const formats=t.slots.foto?.formats;
@@ -186,7 +185,7 @@ function makeSlide(t,data){
   const grant=t.editable?.[imageNode?.id];
   const options=data.foto && imageNode ? grant?.modifiers??[] : [];
   const key=t.id+"@"+t.version;
-  const state=settings.get(key) ?? {backdrop:false,variant:"",scale:100};
+  const state=settings.get(key) ?? {variant:"",scale:100};
   if(imageNode){
     const defaults=modifiers(imageNode);
     state.modifiers??=state.decoration?modifiers(state):{...defaults};
@@ -207,7 +206,8 @@ function makeSlide(t,data){
     if(options.length) walk(recipe.root,n=>{
       if(n.id===imageNode.id) n.modifiers=state.modifiers;
     });
-    const content={...data,logoBackground:state.backdrop};
+    const logo=!!t.slots.logo && (t.slots.logo.required || logoMode!=="off");
+    const content={...data,logo,logoBackground:logoMode==="backed" && !!t.root.children[0]?.optionalBackground};
     if(data.foto && state.crop) content.foto={crop:state.crop};
     scene=app.render(recipe,content,photo,canvas,(state.scale??100)/100);
   };
@@ -245,7 +245,7 @@ function choose(){
   }
 
   carousel.replaceChildren(...slides.map(s=>s.article));
-  $("recrop").hidden=!data.foto;
+  $("photoSettings").hidden=!data.foto;
   $("hint").textContent=slides.length===1?"Dieses Layout passt zu deinen Inhalten.":"Scrolle durch die Vorschläge und wähle dein Layout aus.";
   const match=slides.findIndex(s=>s.key===preferred);
   current=Math.max(0,match);
@@ -253,6 +253,31 @@ function choose(){
   page(1);
 }
 $("choose").onclick=()=>choose();
+function showLogo(t){
+  $("logoSettings").hidden=!t.slots.logo || t.slots.logo.required;
+  const supportsBackdrop=!!t.root.children[0]?.optionalBackground;
+  const selected=logoMode==="backed" && !supportsBackdrop?"on":logoMode;
+  for(const button of $("logoMode").children){
+    button.hidden=button.value==="backed" && !supportsBackdrop;
+    button.setAttribute("aria-pressed",button.value===selected);
+  }
+}
+for(const button of $("logoMode").children){
+  button.onclick=()=>{
+    if(button.getAttribute("aria-pressed")==="true") return;
+    const previous=logoMode;
+    logoMode=button.value;
+    try{
+      for(const slide of slides) slide.draw();
+      showLogo(slides[current].t);
+      preview();note();
+    }catch(error){
+      logoMode=previous;
+      for(const slide of slides) slide.draw();
+      report(error);
+    }
+  };
+}
 function show(i){
   current=i;
   const {t,state,key}=slides[i];
@@ -261,8 +286,7 @@ function show(i){
   $("position").textContent=(i+1)+" von "+slides.length+" · "+t.canvas.width+" × "+t.canvas.height+" px";
   $("prev").disabled=i===0;
   $("next").disabled=i===slides.length-1;
-  $("backdrop").parentElement.hidden=!active.has("logo")||!t.root.children[0]?.optionalBackground;
-  $("backdrop").checked=state.backdrop;
+  showLogo(t);
   $("scale").parentElement.hidden=!t.editable?.textScale;
   $("scale").min=Math.ceil(minimumScale(t)*100);
   $("scale").value=state.scale??100;
@@ -319,7 +343,7 @@ carousel.onwheel=e=>{
 window.addEventListener("resize",()=>{if(step===1) go(current);});
 $("options").onchange=()=>{
   const slide=slides[current], old={...slide.state};
-  Object.assign(slide.state,{backdrop:$("backdrop").checked,variant:$("variant").value,scale:Number($("scale").value)});
+  Object.assign(slide.state,{variant:$("variant").value,scale:Number($("scale").value)});
   try{slide.draw();preview();$("percent").textContent=$("scale").value+" %";note();}
   catch(e){Object.assign(slide.state,old);slide.draw();show(current);report(e);}
 };
@@ -340,6 +364,7 @@ $("restart").onclick=()=>{
   request++;
   photo=crop=preferred=undefined;
   current=0;
+  logoMode="on";
   settings.clear();
   slides=[];
   carousel.replaceChildren();

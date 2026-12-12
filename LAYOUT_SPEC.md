@@ -78,7 +78,7 @@ Ein regulärer Fotoknoten kann drei kombinierbare Vorgaben in `modifiers` enthal
 | Befestigung · `mount` | `none`, `tape`, `corners`, `diagonal`, `clip`, `album` |
 | Position · `position` | `left5`, `left2`, `none`, `right2`, `right5` |
 
-Die Fotogestaltung bleibt innerhalb des Fotobereichs. „Foto“ verwendet 16 px Bauchweiß rundum, „Polaroid“ unten 80 px. Tape oben ist bis zu 391,2 × 85,2 px groß. Der Notizblock hat die Lochung links. „Gerissen“ und „Handgeschnitten“ beschneiden den äußeren Motivrand. Der Renderer dreht die gesamte Kombination um 2° oder 5° und verkleinert sie bei Bedarf proportional. Die handgezeichneten Konturen sind reproduzierbar.
+Die Fotogestaltung bleibt innerhalb des Fotobereichs. „Foto“ verwendet 16 px Bauchweiß rundum, „Polaroid“ unten 80 px. Bei allen drei Tape-Varianten ist jeder Streifen halb so breit wie die kürzere Papierseite, höchstens 210 px. Der Notizblock hat die Lochung links. „Gerissen“ und „Handgeschnitten“ beschneiden den äußeren Motivrand. Der Renderer dreht die gesamte Kombination um 2° oder 5° und verkleinert sie bei Bedarf proportional. Die handgezeichneten Konturen sind reproduzierbar.
 
 Ältere Vorgaben in `decoration` bleiben lesbar. Das bisherige `polaroid` entspricht dem neuen `edge: "photo"`, das bisherige `tape` dem neuen `mount: "tape"`. Für die Auswahl im Generator die gewünschten Gruppennamen unter `editable` freigeben. Nicht freigegebene Gruppen behalten die Vorgabe des Fotoknotens.
 

@@ -31,7 +31,7 @@ async function test(){
   const defaults=()=>Array.from(g("elements").querySelectorAll("input:checked"),el=>el.dataset.field).join() === "ueberschrift,foto"
     && g("unterueberschrift").hidden && g("kommentar").hidden && !g("upload").hidden;
   check(defaults(),"Nur Überschrift und Foto beim Start");
-  for(const key of ["logo","unterueberschrift","kommentar"]) clickField(key);
+  for(const key of ["unterueberschrift","kommentar"]) clickField(key);
   mobile.width=320;mobile.height=480;
   const footerVisible=id=>g(id).getBoundingClientRect().bottom<=mobile.clientHeight && g(id).offsetHeight>0;
   g("entry").scrollTop=800;
@@ -41,14 +41,18 @@ async function test(){
   check(desktop.contentDocument.documentElement.scrollWidth<=1320,"Überbreite Editor");
   const original=e("post").toDataURL();
   const fixture=await (await fetch("fixtures/fotopost.json")).json();
-  check(g("elements").querySelectorAll("input:checked").length===5,"Alle fünf Elemente aktivierbar");
+  check(g("elements").querySelectorAll("input:checked").length===4 && !g("elements").querySelector('[data-field="logo"]'),"Vier Inhaltsfelder ohne Logo");
   clickField("kommentar");
   check(g("kommentar").hidden,"Fließtext ausblenden");
   clickField("kommentar");
   for(const key of ["ueberschrift","unterueberschrift","kommentar"]) g(key).value=fixture.content[key];
   clickField("foto");g("choose").click();
   check(g("carousel").children.length===1 && !g("choice").hidden,"Textpost");
-  g("back").click();clickField("foto");
+  const logo=value=>g("logoMode").querySelector('[value="'+value+'"]');
+  const selected=value=>logo(value).getAttribute("aria-pressed")==="true";
+  g("adjust").click();
+  check(selected("on") && logo("backed").hidden && g("photoSettings").hidden,"Textpost mit Logo ohne Fotogruppe");
+  g("back").click();g("back").click();clickField("foto");
   upload(g("file"),new File([await (await fetch("fixtures/testbild.svg")).blob()],"foto.svg",{type:"image/svg+xml"}));
   await wait(()=>!g("thumb").hidden,"Bildübernahme");
   check(!g("crop").open,"Foto direkt übernehmen");
@@ -126,7 +130,17 @@ async function test(){
   g("back").click();
   g("next").click();g("next").click();
   g("adjust").click();
-  check(!g("backdrop").parentElement.hidden,"Logo-Hintergrund verfügbar");
+  check(!logo("backed").hidden && !g("photoSettings").hidden,"Vollbild mit Hinterlegung und Zuschnitt");
+  const plain=g("preview").toDataURL();
+  logo("off").click();
+  check(selected("off") && png()!==combined && g("preview").toDataURL()!==plain,"Logo global ausblenden");
+  logo("backed").click();
+  check(selected("backed") && png()===combined && g("preview").toDataURL()!==plain,"Logo hinterlegen");
+  g("back").click();strip.children[0].click();g("adjust").click();
+  check(selected("on") && logo("backed").hidden && g("photoSettings").contains(g("recrop")) && g("photoSettings").contains(g("effects")),"Logo und Fotogruppe im Fotopost");
+  g("back").click();strip.children[2].click();g("adjust").click();
+  check(selected("backed"),"Hinterlegung beim Layoutwechsel behalten");
+  logo("on").click();
   const coverBefore=g("preview").toDataURL();
   g("recrop").click();
   check(!g("ratios").children.length && g("ratios").textContent.includes("4:5"),"Vollbild mit festem Format");

@@ -1,4 +1,4 @@
-import {angles,margins} from "../shared/modifiers.js";
+import {angles,margins,tapeSize} from "../shared/modifiers.js";
 
 export async function loadDecorations(load){
   const url=name=>new URL("../../public/assets/decorations/"+name+".svg",import.meta.url);
@@ -98,8 +98,8 @@ function fasten(c,w,h,mount,a){
   c.save();
   const unit=Math.hypot(c.getTransform().a,c.getTransform().b);
   c.shadowColor="#15120d55";c.shadowBlur=3*unit;c.shadowOffsetY=2*unit;
+  const {width:tw,height:th}=tapeSize(w,h);
   if(mount==="tape"){
-    const tw=Math.min(391.2,w),th=tw*142/652;
     c.drawImage(a.tape,(w-tw)/2,-th/2,tw,th);
   }else if(mount==="clip"){
     clip(c,w,h,a["paperclip-front"]);
@@ -111,7 +111,6 @@ function fasten(c,w,h,mount,a){
         const d=Math.min(105,size*.23) * 0.5;
         c.drawImage(a["photo-corner"],0,0,d,d);
       }else{
-        const tw=Math.min(210,size*.5),th=tw*142/652;
         c.save();c.translate(tw*.22,tw*.22);c.rotate(-Math.PI/4);
         c.drawImage([a.tape,a["tape-02"],a["tape-03"],a["tape-02"]][i],-tw/2,-th/2,tw,th);
         c.restore();

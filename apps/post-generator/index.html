@@ -23,7 +23,6 @@
 <h1>Was soll in deinen Post?</h1>
 <p>Wähle die gewünschten Elemente aus und gib die Texte ein.</p>
 <div id="elements">
-<label><input type="checkbox" data-field="logo"><span>Logo <em>(frackwürdig)</em></span></label>
 <label><input type="checkbox" data-field="ueberschrift" checked disabled><span>Überschrift *</span></label>
 <textarea aria-label="Überschrift" id="ueberschrift" rows="1" placeholder="Unser nächster Auftritt!" required></textarea>
 <label><input type="checkbox" data-field="unterueberschrift"><span>Unterüberschrift</span></label>
@@ -49,14 +48,22 @@
 <h1 id="finishTitle"></h1>
 <p id="description"></p>
 <canvas id="preview" aria-label="Ausgewählter Post"></canvas>
-<div id="adjustments"><button id="recrop">Bildausschnitt ändern</button>
-<div id="options">
+<div id="adjustments">
+<div id="logoSettings">
+<h3 id="logoTitle">Logo</h3>
+<div id="logoMode" class="angles" role="group" aria-labelledby="logoTitle">
+<button value="off">Ohne</button><button value="on">Mit</button><button value="backed" hidden>Hinterlegt</button>
+</div>
+</div>
+<div id="photoSettings" hidden>
+<h3>Foto</h3>
+<button id="recrop">Bildausschnitt ändern</button>
 <div id="effects" hidden></div>
-<label hidden><input type="checkbox" id="backdrop">Logo mit Frackschwarz hinterlegen</label>
+</div>
+<div id="options">
 <label hidden>Schriftgröße <output id="percent"></output><input type="range" min="85" max="100" id="scale"></label>
 <label hidden>Farbvariante<select id="variant"></select></label>
 </div>
-<p id="noOptions" hidden>Für dieses Layout sind keine weiteren Anpassungen vorgesehen.</p>
 </div>
 <button id="restart" hidden>Neuen Post erstellen</button>
 <small id="offline" role="status"></small>

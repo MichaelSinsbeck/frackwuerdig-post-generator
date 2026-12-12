@@ -29,9 +29,6 @@ export function effectMenu(root,slide,app,update){
   root.replaceChildren();
   root.hidden=!slide.options.length;
   if(root.hidden) return;
-  const heading=document.createElement("h3");
-  heading.textContent="Fotogestaltung";
-  root.append(heading);
   const source=sample(slide.source());
   const refresh=changed=>{
     for(const button of root.querySelectorAll("button")){

@@ -1,5 +1,4 @@
 - Mehr Anpassungsoptionen vorsehen
-  - Logo doch nochmal ausschalten?
 
 - Layout zufügen
   - wo das Bild unten über die Komplette Breite geht

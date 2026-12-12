@@ -46,8 +46,9 @@ async function test(){
   images.tape={naturalWidth:652,naturalHeight:142};
   image.decoration="tape";
   const [base,strip]=run().commands.slice(-2).map(c=>c.rect.slice(4));
-  assert(Math.abs(strip[0]+195.6-base[0]-base[2]/2)<.001 && Math.abs(strip[1]+42.6-base[1])<.001 &&
-    Math.abs(strip[2]-391.2)<.001 && Math.abs(strip[3]-85.2)<.001,"Tape mittig bei 60 %");
+  const tapeWidth=Math.min(210,base[2]/2,base[3]/2),tapeHeight=tapeWidth*142/652;
+  assert(Math.abs(strip[0]+tapeWidth/2-base[0]-base[2]/2)<.001 && Math.abs(strip[1]+tapeHeight/2-base[1])<.001 &&
+    Math.abs(strip[2]-tapeWidth)<.001 && Math.abs(strip[3]-tapeHeight)<.001,"Tape mittig mit gleicher Skalierung wie an den Ecken");
   image.decoration="polaroid";
   const [border,framed]=run().commands.slice(-2);
   const [x,y,w,h]=framed.rect.slice(4);

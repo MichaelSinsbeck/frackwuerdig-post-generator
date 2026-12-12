@@ -30,7 +30,7 @@ Historische Ergebnisse aus Firefox mit temporärem Profil. Bei der Dokumentation
 
 ## Empfohlene nächste Arbeit
 
-Die [Arbeitsnotizen](notizen.md) sammeln konkrete Änderungswünsche für die mobile Oberfläche. Beim Start und bei „Neuen Post erstellen“ sind nur Überschrift und Foto vorausgewählt. Das Logo wird unter „Inhalte“ geschaltet. Ein zusätzlicher Schalter in „Anpassen“ ist noch offen.
+Die [Arbeitsnotizen](notizen.md) sammeln konkrete Änderungswünsche für die mobile Oberfläche. Beim Start und bei „Neuen Post erstellen“ sind nur Überschrift und Foto vorausgewählt. Das Logo ist standardmäßig sichtbar und wird unter „Anpassen“ für alle Layouts geschaltet. Die Gruppe „Foto“ enthält Zuschnitt und Effekte.
 
 Für die technische Abnahme bieten sich folgende Schritte an.
 
