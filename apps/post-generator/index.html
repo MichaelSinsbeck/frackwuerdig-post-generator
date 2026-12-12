@@ -60,6 +60,11 @@
 <button id="recrop">Bildausschnitt ändern</button>
 <div id="effects" hidden></div>
 </div>
+<div id="textSettings">
+<h3>Text</h3>
+<div id="textOptions"></div>
+<button id="editTexts">Texte bearbeiten</button>
+</div>
 <div id="options">
 <label hidden>Schriftgröße <output id="percent"></output><input type="range" min="85" max="100" id="scale"></label>
 <label hidden>Farbvariante<select id="variant"></select></label>
@@ -77,6 +82,13 @@
 <button id="png" class="primary" hidden>PNG speichern</button><button id="share" hidden>Teilen</button>
 </footer>
 </main>
+<dialog id="textDialog" aria-labelledby="textHeading">
+<h2 id="textHeading">Texte bearbeiten</h2>
+<canvas id="textPreview" aria-label="Live-Vorschau"></canvas>
+<div id="textWarning" role="status" class="error"></div>
+<div id="textFields"></div>
+<div class="bar"><button id="cancelTexts">Abbrechen</button><button class="primary" id="applyTexts">Übernehmen</button></div>
+</dialog>
 <dialog id="crop" aria-label="Bildausschnitt">
 <canvas id="selection" aria-label="Ausschnitt an Kanten oder Ecken ändern und in der Mitte verschieben"></canvas>
 <div id="ratios" role="group" aria-label="Seitenverhältnis"></div>

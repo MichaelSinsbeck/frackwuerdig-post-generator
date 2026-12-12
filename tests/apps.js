@@ -31,6 +31,30 @@ async function test(){
   const defaults=()=>Array.from(g("elements").querySelectorAll("input:checked"),el=>el.dataset.field).join() === "ueberschrift,foto"
     && g("unterueberschrift").hidden && g("kommentar").hidden && !g("upload").hidden;
   check(defaults(),"Nur Überschrift und Foto beim Start");
+  const textButton=(key,value)=>g("textOptions").querySelector('[data-option="'+key+'"] [value="'+value+'"]');
+  const textSelected=(key,value)=>textButton(key,value)?.getAttribute("aria-pressed")==="true";
+  const draft=key=>g("textFields").querySelector('[name="'+key+'"]');
+  const closeText=async id=>{
+    const closed=new Promise(resolve=>g("textDialog").addEventListener("close",resolve,{once:true}));
+    g(id).click();
+    await closed;
+  };
+  clickField("foto");
+  g("ueberschrift").value="Impro";
+  g("choose").click();g("adjust").click();
+  check(textSelected("align","left") && !textButton("position","start"),"Textpost links ohne Vollbildoptionen");
+  g("editTexts").click();
+  mobile.width=320;mobile.height=420;
+  check(g("textDialog").scrollWidth<=g("textDialog").clientWidth && g("applyTexts").getBoundingClientRect().bottom<=mobile.clientHeight &&
+    g("textPreview").clientHeight>40,"Textdialog auf kleiner Fläche");
+  mobile.width=390;mobile.height=844;
+  check(g("textDialog").open && draft("ueberschrift") && !draft("kommentar") && !draft("unterueberschrift"),"Nur aktive Texte bearbeiten");
+  set(draft("ueberschrift"),"  ","input");
+  check(g("applyTexts").disabled,"Leere Überschrift gesperrt");
+  set(draft("ueberschrift"),"a\nb\nc\nd","input");
+  await wait(()=>g("applyTexts").disabled && g("textWarning").textContent,"Zeilenüberlauf im Dialog");
+  await closeText("cancelTexts");
+  g("back").click();g("back").click();clickField("foto");
   for(const key of ["unterueberschrift","kommentar"]) clickField(key);
   mobile.width=320;mobile.height=480;
   const footerVisible=id=>g(id).getBoundingClientRect().bottom<=mobile.clientHeight && g(id).offsetHeight>0;
@@ -64,12 +88,13 @@ async function test(){
   g("cropAgain").click();
   check(g("ratios").children.length===6 && g("ratios").firstChild.textContent==="Frei","Grundzuschnitt mit Formatwahl");
   const selection=g("selection");
-  function dragCrop(from,to){
+  function dragCrop(from,to,vertical=false){
     const rect=selection.getBoundingClientRect();
     selection.setPointerCapture=()=>{};
     for(const type of ["pointerdown","pointermove","pointerup"]) {
+      const coordinate=type==="pointerdown"?from:to;
       selection.dispatchEvent(new PointerEvent(type,{
-        clientX:rect.left+rect.width*(type==="pointerdown"?from:to),clientY:rect.top+rect.height/2
+        clientX:rect.left+rect.width*(vertical ? .5 : coordinate),clientY:rect.top+rect.height*(vertical ? coordinate : .5)
       }));
     }
     delete selection.setPointerCapture;
@@ -79,12 +104,39 @@ async function test(){
   check(selection.toDataURL()!==before,"Rahmen direkt an der Kante ändern");
   await closeCrop("cancel");
   g("choose").click();
-  check(g("carousel").children.length===4,"Vier Bildlayouts: "+g("message").textContent);
+  check(g("carousel").children.length===6,"Sechs Bildlayouts: "+g("message").textContent);
   check(mobile.contentDocument.documentElement.scrollWidth<=390,"Überbreite Carousel");
   const png=()=>g("carousel").querySelector("canvas").toDataURL();
   check(png()===original,"Identischer Post in Editor und Generator");
   check(g("finish").hidden && g("png").hidden,"Nur Layoutauswahl");
   const strip=g("carousel");
+  for(const [index,name] of [[4,"Fotopost randlos"],[5,"Foto oben randlos"]]){
+    strip.children[index].click();g("adjust").click();
+    set(e("templates"),String(index));
+    check(e("post").toDataURL()===g("preview").toDataURL(),name+" · Editor und Generator");
+    clickNode("kopfzeile");
+    check(!!e("fields").querySelector('[data-key="overlayFirstPhoto"]')===(index===5),name+" · Überlagerung im Editor");
+    check(g("layoutName").textContent===name && g("effects").hidden && !g("photoSettings").hidden &&
+      logo("backed").hidden===(index===4),name+" · Freigaben");
+    g("recrop").click();
+    check(!g("ratios").children.length && g("ratios").textContent.includes("16:9"),name+" · Zuschnitt");
+    const initial=g("preview").toDataURL();
+    dragCrop(.5,.6,true);
+    await closeCrop("apply");
+    const withLogo=g("preview").toDataURL();
+    check(initial!==withLogo,name+" · Ausschnitt verschieben");
+    logo("off").click();
+    check(g("preview").toDataURL()!==withLogo,name+" · Logo sichtbar");
+    if(index===5){
+      logo("backed").click();
+      check(g("preview").toDataURL()!==withLogo,"Hinterlegung verschiebt das obere Foto");
+    }
+    logo("on").click();
+    check(g("preview").toDataURL()===withLogo,name+" · Zuschnitt bleibt erhalten");
+    g("back").click();
+  }
+  set(e("templates"),"0");
+  strip.children[0].click();
   strip.scrollLeft=strip.children[1].offsetLeft-strip.children[0].offsetLeft+20;
   const scroll=strip.scrollLeft;
   await wait(()=>g("layoutName").textContent==="Foto oben","Auswahl durch Scrollen");
@@ -124,6 +176,13 @@ async function test(){
   effect("mount","clip").click();
   effect("position","left5").click();
   const combined=png();
+  g("editTexts").click();
+  set(draft("ueberschrift"),"Eins\nZwei\nDrei","input");
+  set(draft("unterueberschrift"),"A\nB","input");
+  set(draft("kommentar"),"a\nb\nc","input");
+  await wait(()=>g("textWarning").textContent.includes("Vollbild"),"Alternatives Layout im Dialog");
+  check(!g("applyTexts").disabled && !g("textPreview").hidden,"Langer Text mit passender Alternative");
+  await closeText("cancelTexts");
   check(combined!==firstCrop && combined===g("preview").toDataURL(),"Kante, Befestigung und Drehung zusammen");
   check(g("effects").querySelectorAll('[aria-pressed="true"]').length===3 &&
     mobile.contentDocument.documentElement.scrollWidth<=390,"Eine Auswahl pro Gruppe ohne Überbreite");
@@ -132,6 +191,36 @@ async function test(){
   g("adjust").click();
   check(!logo("backed").hidden && !g("photoSettings").hidden,"Vollbild mit Hinterlegung und Zuschnitt");
   const plain=g("preview").toDataURL();
+  const post=()=>g("preview").toDataURL();
+  check(textSelected("position","end") && textSelected("background","normal"),"Vollbild mit bisherigen Vorgaben");
+  textButton("align","center").click();
+  const centered=post();
+  textButton("position","start").click();
+  const top=post();
+  textButton("position","center").click();
+  check(centered!==plain && top!==centered && post()!==top,"Ausrichtung und vertikale Position");
+  textButton("background","off").click();
+  const normal=post();
+  textButton("color","inverse").click();
+  const inverse=post();
+  check(inverse!==normal && !g("textOptions").querySelector('[data-option="color"]').hidden,"Inverse Textfarbe");
+  textButton("background","strong").click();
+  check(g("textOptions").querySelector('[data-option="color"]').hidden && post()!==inverse,"Stark blendet Invers aus");
+  textButton("background","normal").click();
+  textButton("position","end").click();
+  textButton("align","left").click();
+  check(post()===plain,"Normale Hinterlegung stellt Farben wieder her");
+  g("back").click();strip.children[3].click();g("adjust").click();
+  textButton("background","off").click();
+  textButton("align","center").click();
+  textButton("position","start").click();
+  textButton("color","inverse").click();
+  const accents=post();
+  g("back").click();strip.children[2].click();g("adjust").click();
+  check(post()===plain && textSelected("align","left"),"Textstil je Layout");
+  g("back").click();strip.children[3].click();g("adjust").click();
+  check(post()===accents && textSelected("color","inverse"),"Einzeltexte behalten Gestaltung");
+  g("back").click();strip.children[2].click();g("adjust").click();
   logo("off").click();
   check(selected("off") && png()!==combined && g("preview").toDataURL()!==plain,"Logo global ausblenden");
   logo("backed").click();
@@ -167,7 +256,24 @@ async function test(){
     check(compare.toDataURL()===g("carousel").querySelectorAll("canvas")[2].toDataURL(),"Exportierte Auswahl");
     decoded.close();
   }finally{download.click=originalClick;}
-  g("back").click();g("back").click();g("back").click();
+  g("back").click();
+  g("editTexts").click();
+  const draftTitle="Auf\ndie Bühne!";
+  set(draft("ueberschrift"),draftTitle,"input");
+  await wait(()=>g("textPreview").toDataURL()!==coverAfter,"Live-Vorschau");
+  check(g("ueberschrift").value===fixture.content.ueberschrift && post()===coverAfter,"Entwurf getrennt vom Post");
+  await closeText("cancelTexts");
+  check(post()===coverAfter && g("ueberschrift").value===fixture.content.ueberschrift,"Textänderung abbrechen");
+  g("editTexts").click();
+  set(draft("ueberschrift"),draftTitle,"input");
+  await closeText("applyTexts");
+  check(g("ueberschrift").value===draftTitle && post()!==coverAfter && png()!==combined && !g("adjustments").hidden &&
+    g("layoutName").textContent.includes("Vollbild"),"Zeilenumbruch global übernehmen und Layout behalten");
+  g("editTexts").click();
+  set(draft("ueberschrift"),fixture.content.ueberschrift,"input");
+  await closeText("applyTexts");
+  check(post()===coverAfter && png()===combined,"Zuschnitte und Fotogestaltung erhalten");
+  g("back").click();g("back").click();
   check(!g("entry").hidden && g("ueberschrift").value===fixture.content.ueberschrift,"Zurück behält Daten");
   g("choose").click();
   check(png()===combined && strip.children[2].firstChild.toDataURL()===coverAfter && g("layoutName").textContent.includes("Vollbild"),"Zurück behält Bild und Layout");
@@ -219,6 +325,13 @@ async function test(){
   upload(e("file"),new File([recipe],"layout.json",{type:"application/json"}));
   await wait(()=>e("name").textContent.includes("Einzeltexte"),"JSON importieren");
   check(!e("export").disabled,"Import rendern");
+  check(field("align").checked && field("position").checked && field("background").checked && field("color").checked,"Freigaben im Vollbildlayout");
+  field("background").click();
+  check(!field("color") && !e("export").disabled,"Ohne Freigabe der Hinterlegung entfällt Invers");
+  anchor.click=function(){exported=this.href;};
+  try {e("export").click();} finally {anchor.click=click;}
+  const edited=await (await fetch(exported)).json();
+  check(edited.editable.post.textOptions.join()==="align,position","Exportierte Textfreigaben");
   set(e("templates"),"0");
   check(e("test").getBoundingClientRect().top>e("stage").getBoundingClientRect().top,"Testinhalte unten");
   const toggle=e("fields").querySelector('[data-key="on"]');

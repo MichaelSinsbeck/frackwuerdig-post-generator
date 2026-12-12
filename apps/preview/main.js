@@ -115,6 +115,7 @@ async function loadRecipe() {
     }
   }
   photoNode=findPhoto(t.root);
+  if(photoNode?.fit==="cover" && !t.editable?.[photoNode.id]?.modifiers?.length) photoNode=null;
   $("effects").replaceChildren();
   if(photoNode){
     const defaults=modifiers(photoNode);

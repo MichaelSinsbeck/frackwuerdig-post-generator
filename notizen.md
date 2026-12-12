@@ -1,9 +1,3 @@
-- Mehr Anpassungsoptionen vorsehen
-
-- Layout zufügen
-  - wo das Bild unten über die Komplette Breite geht
-  - Bild in der Mitte aber über komplette Breite
-
 - Vorbereiten: json mit Auftrittsterminen
 - Auswahl der Layouttypen über Cards. Start mit Auftrittsankündigung und Freiem Post
 

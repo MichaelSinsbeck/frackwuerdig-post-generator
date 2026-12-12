@@ -71,7 +71,7 @@ export function properties(t,n,ci,change,backgroundMode,preview){
       select(label,{kind},"kind",modes,null,v=>{
         n[key]=v==="relative"?{relative:.5}:v==="fixed"?{fixed:200}:v;
       });
-      if(kind==="fixed") field("Pixel",rule,"fixed",{min:1});
+      if(kind==="fixed") field("Pixel",rule,"fixed",{min:1,step:"any"});
       if(kind==="relative") field("Anteil (%)",{percent:rule.relative*100},"percent",{min:.1,max:100,step:.1,set:v=>n[key]={relative:v/100}});
       if(kind==="fill" && key==="height") field("Gewicht",{weight:rule.fill??1},"weight",{min:.1,step:.1,set:v=>n.height={fill:v}});
     });
@@ -127,6 +127,8 @@ export function properties(t,n,ci,change,backgroundMode,preview){
   }
   if(n.type==="asset"){
     heading("Feste Kopfzeile · 260 px");
+    if(t.root.children[1]?.type==="image" || n.overlayFirstPhoto)
+      toggle("Transparentes Logo über das erste Foto legen",n,"overlayFirstPhoto",false);
     select("Hintergrund",{mode:n.optionalBackground?"optional":n.background?"solid":"none"},"mode",
       {none:"Transparent",optional:"Schaltbar",solid:"Frackschwarz"},null,value=>{
         delete n.optionalBackground;delete n.background;
@@ -199,6 +201,23 @@ export function properties(t,n,ci,change,backgroundMode,preview){
       else delete t.editable.textScale;
     });
     if(t.editable?.textScale) field("Untergrenze (Faktor)",t.editable.textScale,"min",{min:.1,max:1,step:.01});
+    const grants=t.editable?.[n.id]?.textOptions??[];
+    const labels={align:"Textausrichtung",position:"Vertikale Textposition",background:"Texthinterlegung",color:"Inverse Schrift ohne Hinterlegung"};
+    for(const [key,label] of Object.entries(labels)){
+      if(key!=="align" && t.background.type!=="image") continue;
+      if(key==="color" && !grants.includes("background")) continue;
+      toggle(label,{[key]:grants.includes(key)},key,false,on=>{
+        const values=new Set(grants);
+        if(on) values.add(key);
+        else{
+          values.delete(key);
+          if(key==="background") values.delete("color");
+        }
+        t.editable??={};
+        if(values.size) t.editable[n.id]={textOptions:[...values]};
+        else delete t.editable[n.id];
+      });
+    }
     heading("Farbvarianten");
     for(const variant of t.variants??[]){
       field("Variante",variant,"name",{text:true});

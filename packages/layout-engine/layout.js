@@ -144,11 +144,14 @@ export function layout(template, content, images, ci, metrics) {
   const root = prepare(template.root);
   check(root.type==="container","Root muss ein Container sein.");
   const header = root.children[0]?.fullBleed ? root.children.shift() : null;
+  let overlayLogo;
   if (header) {
     check(header.type==="asset" && header.height.fixed>0 && header.height.fixed<height,"Ungültige Kopfzeile.");
     const backdrop = content.logoBackground ? header.optionalBackground ?? header.background : header.background;
     if (backdrop) underlay.push({fill:color(backdrop.color),alpha:backdrop.opacity ?? 1,rect:[0,0,width,header.height.fixed]});
-    underlay.push(picture(header.src,header,0,0,width,header.height.fixed));
+    const logo=picture(header.src,header,0,0,width,header.height.fixed);
+    if(header.overlayFirstPhoto && !backdrop && root.children[0]?.type==="image") overlayLogo=logo;
+    else underlay.push(logo);
   }
 
   function attempt(scale) {
@@ -278,13 +281,18 @@ export function layout(template, content, images, ci, metrics) {
 
     // Prozenthöhen beziehen sich auch mit Kopfzeile auf das ursprüngliche Innenmaß.
     let tree = root;
-    if (header) {
+    if (header && !overlayLogo) {
       const pad = edges(root.padding,width,height);
       const basis = height-pad.top-pad.bottom;
       tree = {...root,padding:{...pad,top:header.height.fixed},children:root.children.map(c=>
         c.height?.relative==null ? c : {...c,height:{fixed:length(c.height,basis)}})};
     }
     paint(measure(tree,width,height),0,0);
+    if(overlayLogo){
+      commands.push(overlayLogo);
+      // Auch bei der Canvas-Auswahl liegt das Logo vor dem Foto.
+      boxes.push(boxes.shift());
+    }
     return {width,height,commands,boxes,background,scale};
   }
 

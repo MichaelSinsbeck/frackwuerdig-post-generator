@@ -1,5 +1,6 @@
 import { $, studio, roles, orientation, picture, editCrop, download, walk, withColors, minimumScale } from "../../packages/shared/studio.js";
 import {modifiers} from "../../packages/shared/modifiers.js";
+import {styleText,textMenu,editTexts} from "./text.js";
 import {effectMenu} from "./effects.js";
 
 let app,photo,crop,slides=[],current=0,preferred,request=0;
@@ -90,7 +91,7 @@ $("recrop").onclick=()=>{
   const frame=slide.coverFrame();
   editCrop(photo,frame?.crop ?? previous ?? crop,rect=>{
     state.crop=rect;
-    try{slide.draw();preview();showEffects();note();}
+    try{slide.draw();preview();showAdjustments();note();}
     catch(e){state.crop=previous;slide.draw();report(e);}
   },undefined,{fixed:frame?.ratio,formats:t.slots.foto.formats});
 };
@@ -100,14 +101,42 @@ function preview(){
   target.width=canvas.width;target.height=canvas.height;
   target.getContext("2d").drawImage(canvas,0,0);
 }
-function showEffects(){
+$("editTexts").onclick=()=>{
   const slide=slides[current];
-  effectMenu($("effects"),slide,app,values=>{
-    const old=slide.state.modifiers;
-    slide.state.modifiers=values;
-    try{slide.draw();preview();note();}
-    catch(e){slide.state.modifiers=old;slide.draw();report(e);}
+  let candidate=slide;
+  editTexts(active,(texts,target)=>{
+    try{
+      slide.render(texts,target);
+      candidate=slide;
+      return "";
+    }catch(error){
+      // Bei Überlauf eine passende Vorschau anbieten, ohne das Karussell zu ändern.
+      for(const other of slides){
+        if(other===slide) continue;
+        try{
+          other.render(texts,target);
+          candidate=other;
+          return "Der Text passt hier nicht. Nach dem Übernehmen wird „"+other.t.name+"“ ausgewählt.";
+        }catch{continue;}
+      }
+      throw error;
+    }
+  },values=>{
+    for(const [key,value] of Object.entries(values)) $(key).value=value;
+    preferred=candidate.key;
+    choose(2);
   });
+};
+function showAdjustments(){
+  const slide=slides[current];
+  const update=key=>values=>{
+    const old=slide.state[key];
+    slide.state[key]=values;
+    try{slide.draw();preview();note();}
+    catch(e){slide.state[key]=old;slide.draw();report(e);}
+  };
+  effectMenu($("effects"),slide,app,update("modifiers"));
+  textMenu(slide,update("text"));
 }
 // Einige mobile Browser verkleinern bei der Tastatur nur den sichtbaren Bereich.
 function fitKeyboard(){
@@ -115,9 +144,16 @@ function fitKeyboard(){
   const typing=document.activeElement.matches("#elements textarea");
   const reduced=typing && view?.scale===1 && view.height<window.innerHeight-80;
   document.body.style.height=reduced?view.height+"px":"";
+  const dialog=$("textDialog");
+  if(view && dialog.open && view.scale===1){
+    dialog.style.setProperty("--available",view.height-12+"px");
+    dialog.style.top=view.offsetTop+"px";
+    dialog.style.bottom=Math.max(0,innerHeight-view.offsetTop-view.height)+"px";
+  }
   if(reduced) document.activeElement.scrollIntoView({block:"nearest"});
 }
 window.visualViewport?.addEventListener("resize",fitKeyboard);
+window.visualViewport?.addEventListener("scroll",fitKeyboard);
 $("elements").addEventListener("focusin",fitKeyboard);
 $("elements").addEventListener("focusout",fitKeyboard);
 function scrollArea(){
@@ -128,7 +164,7 @@ function updateShadow(){
   document.querySelector("footer").classList.toggle("more",area.scrollHeight-area.clientHeight-area.scrollTop>1);
 }
 const observer=new ResizeObserver(updateShadow);
-for(const id of ["entry","elements","choice","carousel","adjustments","options","finish","preview"]){
+for(const id of ["entry","elements","choice","carousel","adjustments","options","textSettings","finish","preview"]){
   observer.observe($(id));
   $(id).addEventListener("scroll",updateShadow,{passive:true});
 }
@@ -154,7 +190,7 @@ function page(next){
     const t=slides[current].t;
     $("finishTitle").textContent=step===2?"Passe deinen Post an":"Dein Post ist fertig!";
     $("description").textContent=t.name+" · "+t.canvas.width+" × "+t.canvas.height+" px";
-    if(step===2) showEffects();
+    if(step===2) showAdjustments();
     preview();
   }
   $("finish").scrollTop=0;
@@ -186,6 +222,7 @@ function makeSlide(t,data){
   const options=data.foto && imageNode ? grant?.modifiers??[] : [];
   const key=t.id+"@"+t.version;
   const state=settings.get(key) ?? {variant:"",scale:100};
+  state.text??={align:"left",position:t.root.justifyContent??"start",background:"normal",color:"normal"};
   if(imageNode){
     const defaults=modifiers(imageNode);
     state.modifiers??=state.decoration?modifiers(state):{...defaults};
@@ -201,27 +238,24 @@ function makeSlide(t,data){
     const W=photo.naturalWidth,H=photo.naturalHeight;
     return {ratio:width/height,crop:{x:Math.max(0,x/W),y:Math.max(0,y/H),width:w/W,height:h/H}};
   }
-  const draw=()=>{
+  const render=(texts,target)=>{
     const recipe=structuredClone(withColors(t,state.variant));
     if(options.length) walk(recipe.root,n=>{
       if(n.id===imageNode.id) n.modifiers=state.modifiers;
     });
+    styleText(recipe,state.text);
     const logo=!!t.slots.logo && (t.slots.logo.required || logoMode!=="off");
-    const content={...data,logo,logoBackground:logoMode==="backed" && !!t.root.children[0]?.optionalBackground};
+    const content={...data,...texts,logo,logoBackground:logoMode==="backed" && !!t.root.children[0]?.optionalBackground};
     if(data.foto && state.crop) content.foto={crop:state.crop};
-    scene=app.render(recipe,content,photo,canvas,(state.scale??100)/100);
+    return app.render(recipe,content,photo,target,(state.scale??100)/100);
   };
-  try{draw();}
-  catch(e){
-    if(!settings.has(key)) throw e;
-    settings.delete(key);
-    return makeSlide(t,data);
-  }
+  const draw=()=>{scene=render({},canvas);};
+  draw();
   settings.set(key,state);
-  return {canvas,article,t,state,draw,coverFrame,source,options,key};
+  return {canvas,article,t,state,draw,render,coverFrame,source,options,key};
 }
 
-function choose(){
+function choose(target=1){
   note();
   const data=input();
   if(!data.ueberschrift){
@@ -250,7 +284,7 @@ function choose(){
   const match=slides.findIndex(s=>s.key===preferred);
   current=Math.max(0,match);
   show(current);
-  page(1);
+  page(match>=0?target:1);
 }
 $("choose").onclick=()=>choose();
 function showLogo(t){
@@ -369,6 +403,7 @@ $("restart").onclick=()=>{
   slides=[];
   carousel.replaceChildren();
   $("effects").replaceChildren();
+  $("textOptions").replaceChildren();
   $("preview").width=$("mini").width=1;
   for(const key of Object.keys(roles)) $(key).value="";
   resetFields();

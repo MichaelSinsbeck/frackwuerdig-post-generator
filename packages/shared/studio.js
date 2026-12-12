@@ -74,6 +74,9 @@ export function validate(t,ci){
       if(bg && (!Object.hasOwn(ci.colors,bg.color) || !(Number.isFinite(bg.opacity??1) && (bg.opacity??1)>=0 && (bg.opacity??1)<=1)))
         fail("Hinterlegung prüfen.");
     }
+    if(n.overlayFirstPhoto!==undefined && (typeof n.overlayFirstPhoto!=="boolean" ||
+      n.type!=="asset" || (n.overlayFirstPhoto && t.root.children[1]?.type!=="image")))
+      fail("Für das überlagerte Logo muss direkt nach der Kopfzeile ein Foto stehen.");
     if(n.type==="image") photos.add(n.id);
     if(n.modifiers!==undefined){
       if(n.type!=="image") fail("Fotogestaltung benötigt ein Foto.");
@@ -108,6 +111,12 @@ export function validate(t,ci){
   for(const [key,setting] of Object.entries(t.editable??{})){
     if(key==="textScale"){
       if(!(setting.min>0 && setting.min<=1 && Number.isFinite(setting.min))) throw Error("Ungültige Mindestskalierung.");
+    }else if(setting?.textOptions){
+      const options=setting.textOptions;
+      const allowed=t.background?.type==="image"?["align","position","background","color"]:["align"];
+      if(key!==t.root.id || !Array.isArray(options) || options.some(k=>!allowed.includes(k)) ||
+         new Set(options).size!==options.length || (options.includes("color") && !options.includes("background")))
+        throw Error("Textfreigaben prüfen: "+key);
     }else if(setting?.modifiers){
       if(!photos.has(key) || !Array.isArray(setting.modifiers) ||
         new Set(setting.modifiers).size!==setting.modifiers.length ||

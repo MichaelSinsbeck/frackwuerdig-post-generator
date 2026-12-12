@@ -16,11 +16,11 @@ Ausgangspunkt ist der geprüfte Quellstand `1ac4f4f` auf `main`. Beide Haupt-App
 | Postgenerator | Vier Schritte vom Inhalt bis zum PNG, lokale Fotoauswahl mit optionalem Grundzuschnitt und individuellen Ausschnitten je Layout, frei scrollende Layoutvorschläge, vorlagenspezifische Anpassungen, feste Navigation und Moduszeile „Freier Post“. PWA mit Offline-Cache und bedingter Dateifreigabe. |
 | Layoutkonfigurator | Desktop-Oberfläche mit Elementbaum, Canvas-Auswahl, Eigenschaften und Testinhalten. Neu, Duplizieren, Verschachteln, Umordnen, Rückgängig/Wiederholen, JSON-Import und -Export sowie PNG-Probe. |
 | Entwickler-Vorschau | Separater Testkatalog, lokale JSON-Dateien, Hilfslinien und 100-%-Ansicht. Besteht unabhängig von den Haupt-Apps weiter. |
-| Gemeinsame Basis | Vertikale Layout-Engine, Canvas 2D, Originalschriften, transparentes Logo, kombinierbare Kanten, Befestigungen und Drehungen. Fünf Vorlagen in 1080 × 1350 px und drei Testdatensätze. |
+| Gemeinsame Basis | Vertikale Layout-Engine, Canvas 2D, Originalschriften, transparentes Logo, kombinierbare Kanten, Befestigungen und Drehungen. Sieben Vorlagen in 1080 × 1350 px und drei Testdatensätze. |
 
 ## Letzter Teststand
 
-Nach Umstellung der Navigation bestanden in Firefox mit temporärem Profil 60 Prüfungen der Haupt-Apps und 63 der Entwickler-Vorschau. Der Kombinationstest prüft 270 unterschiedliche Renderings auf sichtbare Bildmitte und unterschiedliche Pixelwerte. Neun Beispiele wurden visuell geprüft. Geprüft wurden auch die direkte Fotoübernahme, Formatwahl, fester Vollbildausschnitt und getrennte Ausschnitte beim Layoutwechsel, sichtbare Navigation und Neustart.
+Nach Ergänzung der Textoptionen bestanden in Firefox mit temporärem Profil 101 Prüfungen der Haupt-Apps und 99 der Entwickler-Vorschau. Die Tests umfassen Live-Vorschau, manuelle Zeilenumbrüche, Layoutwechsel bei Überlauf, Invers und exportierte Textfreigaben. Alle sieben Vorlagen wurden mit drei Testdatensätzen geprüft, die neuen zusätzlich auf 16:9-Zuschnitt, Logooptionen und identische Ausgabe in Generator und Konfigurator. Der Kombinationstest prüft 270 unterschiedliche Renderings auf sichtbare Bildmitte und unterschiedliche Pixelwerte. Neun Beispiele wurden visuell geprüft. Geprüft wurden auch die direkte Fotoübernahme, Formatwahl, fester Vollbildausschnitt und getrennte Ausschnitte beim Layoutwechsel, sichtbare Navigation und Neustart.
 
 Historische Ergebnisse aus Firefox mit temporärem Profil. Bei der Dokumentationsaktualisierung wurden die Browser-Tests nicht erneut ausgeführt.
 
@@ -46,3 +46,50 @@ Für die technische Abnahme bieten sich folgende Schritte an.
 - **Arbeitsstand.** Keine Speicherung beim Neuladen. Bestehende IndexedDB-Entwürfe bleiben unberührt, die Oberfläche bietet keinen Zugriff mehr.
 - **PWA.** Bei scheinbar unverändertem Generator zuerst den aktiven Service Worker und die Cache-Version prüfen. Websitedaten zu löschen entfernt auch Entwürfe. Der WLAN-Test über HTTP reicht für die Oberfläche, aber nicht zur PWA-Abnahme.
 - **Alte Fotodekorationen.** „Polaroid“ mit gleichmäßigem 16-px-Rand heißt jetzt „Foto“. Neue Polaroids haben unten 80 px Rand. Für die Freigabe der drei Gruppen siehe Layout-Spezifikation.
+
+## To-do-Liste · Stand 13. Dezember 2026
+
+### Freier Post
+
+- [x] „Fotopost randlos“ mit Foto unten über die gesamte Breite erstellen.
+- [x] „Foto oben randlos“ mit optionaler Logoüberlagerung und schaltbarer Hinterlegung erstellen.
+- [x] Beide Vorlagen in den Katalog aufnehmen und mit und ohne Logo, verschiedenen Fotoformaten und langen Texten prüfen.
+- [x] Textausrichtung, Vollbildposition, Hinterlegung, inverse Schrift und Textbearbeitung mit Live-Vorschau ergänzen.
+- [ ] Längere Texte in Textpost ermöglichen
+- [ ] Namen der Layouts konsistent machen
+- [ ] Layoutränder mit Logo konsistent machen
+
+### Moduswahl und Auftrittsankündigungen
+
+Für eine spätere Ausbaustufe vorgesehen. Vor der Umsetzung die Datenfelder und das Ankündigungslayout abstimmen.
+
+- [ ] Festlegen, welche Angaben aus der Auftrittsliste kommen und welche zentral vorgegeben werden.
+- [ ] `public/data/auftritte.json` mit Beispieldaten für kommende Auftritte anlegen.
+- [ ] Auswahl kommender Auftritte mit lokalem Datum und deutscher Zeitangabe umsetzen.
+- [ ] Termine online aktualisieren und bei Ladefehlern den letzten gültigen Stand mit Aktualisierungsdatum anzeigen.
+- [ ] Ankündigung nach Auswahl des Auftritts gemäß Designguide automatisch erstellen und ohne weitere Konfiguration zum Export führen.
+- [ ] Startseite mit den Auswahlkarten „Freier Post“ und „Auftrittsankündigung“ nach dem Mockup umsetzen.
+
+### Veröffentlichung und PWA
+
+- [ ] Hosting festlegen und bei Wahl von GitHub Pages das Repository dafür vorbereiten.
+- [ ] Am tatsächlichen HTTPS-Unterpfad prüfen, ob Vorlagen, Schriften, Grafiken, Manifest und Service Worker laden.
+- [ ] Festlegen und umsetzen, wie neue App-Versionen aktiviert werden, ohne laufende Arbeiten zu verlieren. Den Cache-Wechsel mit einer geänderten Vorlage testen.
+- [ ] Entscheiden, ob ein Installationsbutton oder ein Installationshinweis sinnvoll ist.
+
+### Gerätetests und Robustheit
+
+- [ ] Auf Android und iOS Galerieauswahl, Zuschnitt, Bildschirmtastatur, feste Navigation und Karussell im Hoch- und Querformat prüfen.
+- [ ] Auf beiden Plattformen PNG in der Galerie prüfen und das native Teilen testen, sofern verfügbar.
+- [ ] App über HTTPS installieren, nach „Offline verfügbar“ im Flugmodus neu öffnen und ein PNG exportieren.
+- [ ] Auf schwächeren Geräten große Fotos, mehrere Vorschauen und lange Texte testen.
+- [ ] Fehlerhafte Vorlagen und fehlende Grafiken einzeln abfangen, damit die übrigen Vorlagen nutzbar bleiben.
+
+### Ideen zur Entscheidung
+
+Diese Punkte sind noch nicht zur Umsetzung beschlossen.
+
+- [ ] Automatische Zwischenspeicherung des aktuellen Posts prüfen.
+- [ ] Textdekorationen wie Unterstreichungen, Textmarker und Rahmen besprechen.
+- [ ] Bedarf an quadratischen Posts (1:1) und Storys (9:16) klären.
+- [ ] Kontaktbogen zum Vergleich mehrerer Testfälle in der Entwickler-Vorschau erwägen.

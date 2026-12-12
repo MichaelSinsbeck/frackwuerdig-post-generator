@@ -17,7 +17,11 @@ Das Bild bleibt auf dem Gerät. Die Fotoauswahl übernimmt das vollständige Ori
 
 Unter „Anpassen“ gilt der Ausschnitt nur für das aktuelle Layout. Grundzuschnitt und individuelle Ausschnitte bleiben beim Schrittwechsel erhalten. Bei freier Einpassung stehen „Frei“, 1:1, 3:4, 4:3, 4:5 und 16:9 zur Wahl, soweit die Vorlage das Format zulässt. Bei `cover` öffnet sich der tatsächlich sichtbare Ausschnitt mit festem Rahmenverhältnis. Der Rahmen lässt sich in der Mitte verschieben und an Ecken oder Kanten verstellen. Bei festem Verhältnis bleibt die gegenüberliegende Ecke oder Kantenmitte verankert. Das Original bleibt zugänglich.
 
-Bei regulären Fotos können Vorlagen Kanten, Befestigung und Position einzeln freigeben. Für Kanten und Befestigung zeigen horizontal scrollbare Kacheln das eigene Foto. Für die Drehung stehen fünf Stufen von −5° bis +5° bereit. Pro Gruppe gilt genau eine Auswahl einschließlich „Keine“ bzw. „Gerade“. Die Kombination bleibt während der Bearbeitung je Layout erhalten.
+Unter „Text“ bietet jedes Layout die Ausrichtung Links (Vorgabe) und Zentriert an. Vollbildposts erlauben zusätzlich Oben, Mitte oder Unten und eine Hinterlegung in den Stufen Aus, Normal oder Stark (100 %). Nur ohne Hinterlegung stehen Normal und Invers zur Wahl. Die Überschrift bleibt dann schnabelgold, die weiteren Texte wechseln von Bauchweiß zu Frackschwarz. Alle diese Einstellungen gelten pro Layout.
+
+„Texte bearbeiten“ zeigt die aktiven Felder mit Live-Vorschau. Übernehmen aktualisiert Texte und manuelle Zeilenumbrüche für den gesamten Post. Bei Überlauf wird, falls möglich, vorab ein anderes passendes Layout gezeigt. Abbrechen verwirft die Änderungen.
+
+Bei regulären Fotos können Vorlagen Kanten, Befestigung und Rotation einzeln freigeben. Für Kanten und Befestigung zeigen horizontal scrollbare Kacheln das eigene Foto. Für die Drehung stehen fünf Stufen von −5° bis +5° bereit. Pro Gruppe gilt genau eine Auswahl einschließlich „Keine“ bzw. „Gerade“. Die Kombination bleibt während der Bearbeitung je Layout erhalten.
 
 Keine Anmeldung und keine Cloud-Synchronisierung. Keine manuelle Entwurfsverwaltung. Eine automatische Zwischenspeicherung ist eine spätere Option. Der Generator soll auf unterstützten Geräten installierbar sein und nach vollständigem Caching offline funktionieren.
 

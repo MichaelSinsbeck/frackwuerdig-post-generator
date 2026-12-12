@@ -1,6 +1,6 @@
-const cacheName="frack-post-v15";
+const cacheName="frack-post-v17";
 const templates="../../public/templates/";
-const paths=["./","index.html","style.css","main.js","effects.js","app.webmanifest","icon-192.png","icon-512.png",
+const paths=["./","index.html","style.css","main.js","effects.js","text.js","app.webmanifest","icon-192.png","icon-512.png",
   ...["base.css","studio.js","crop.js","modifiers.js"].map(p=>"../../packages/shared/"+p),
   "../../packages/layout-engine/layout.js","../../packages/renderer/canvas.js","../../packages/renderer/decorations.js",
   ...["torn-edge","notebook-tear","notebook-tear-02","notebook-tear-03","paperclip-front","paperclip-back","photo-corner","tape-02","tape-03"].map(n=>"../../public/assets/decorations/"+n+".svg"),

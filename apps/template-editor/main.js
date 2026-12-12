@@ -135,7 +135,11 @@ function backgroundMode(mode){
     }
     t.background={type:"image",slot:"foto"};
     t.slots.foto={type:"image",required:true};
-  }else t.background={type:"color",color:app.ci.defaultBackgroundColor};
+  }else{
+    t.background={type:"color",color:app.ci.defaultBackgroundColor};
+    const grant=t.editable?.[t.root.id];
+    if(grant?.textOptions) grant.textOptions=grant.textOptions.filter(key=>key==="align");
+  }
 }
 
 function guides(){

@@ -46,6 +46,10 @@ Der Standardaufbau eines Fotoposts ist ein vertikaler Container mit optionaler L
 
 Das Logo muss als erstes Kind der Wurzel mit `fullBleed: true`, `width: "fill"` und `height: {"fixed": 260}` definiert sein. Die SVG enthält den Schutzraum. Sie wird proportional ohne zusätzlichen Rand oder Gap am oberen Canvasrand eingepasst. Der Generator schaltet die Kopfzeile als Ganzes ein oder aus. Die Textskalierung verändert ihre Größe nicht.
 
+Die randlosen Fotovorlagen verwenden einen eigenen Bildknoten mit `width: "fill"`, `height: {"fixed": 607.5}` und `fit: "cover"`. Der Textblock besitzt links und rechts 64 px Innenabstand. Der Zuschnitt bleibt bei allen Logooptionen 16:9. Für diese Fotos sind keine Modifier im Generator freigegeben.
+
+`overlayFirstPhoto: true` an der Logo-Kopfzeile setzt voraus, dass direkt danach ein Bildknoten folgt. Ohne Hinterlegung zeichnet die Engine das Logo über das Foto und reserviert dafür keinen Platz im Stapel. Bei aktiver Hinterlegung beginnt der Stapel unter der 260 px hohen Kopfzeile. Ohne die Eigenschaft gilt das bisherige Verhalten.
+
 Bei beiden Vollbildvorlagen bleibt das Foto standardmäßig hinter der transparenten Kopfzeile sichtbar. Mit `content.logoBackground: true` wird die durch `optionalBackground` definierte Fläche zwischen Foto und Logo gezeichnet. Sie hat dieselben Maße wie die Kopfzeile. Beim Ausblenden entfallen die gesamte Kopfzeile und der zugehörige Abstand.
 
 Farb-IDs stammen aus [ci.json](public/data/ci.json). Für den Canvas wählt `background` entweder `{"type":"color","color":"frackschwarz"}` oder `{"type":"image","slot":"foto"}`. Ohne Angabe gilt die Standardfarbe aus der CI-Datei. Ein Hintergrundfoto füllt den gesamten Canvas mit `cover` und schließt einen zusätzlichen Fotoknoten im Stapel aus.
@@ -76,7 +80,7 @@ Ein regulärer Fotoknoten kann drei kombinierbare Vorgaben in `modifiers` enthal
 |---|---|
 | Kanten · `edge` | `none`, `photo`, `polaroid`, `torn`, `stamp`, `cut`, `notebook`, `sketch`, `double` |
 | Befestigung · `mount` | `none`, `tape`, `corners`, `diagonal`, `clip`, `album` |
-| Position · `position` | `left5`, `left2`, `none`, `right2`, `right5` |
+| Rotation · `position` | `left5`, `left2`, `none`, `right2`, `right5` |
 
 Die Fotogestaltung bleibt innerhalb des Fotobereichs. „Foto“ verwendet 16 px Bauchweiß rundum, „Polaroid“ unten 80 px. Bei allen drei Tape-Varianten ist jeder Streifen halb so breit wie die kürzere Papierseite, höchstens 210 px. Der Notizblock hat die Lochung links. „Gerissen“ und „Handgeschnitten“ beschneiden den äußeren Motivrand. Der Renderer dreht die gesamte Kombination um 2° oder 5° und verkleinert sie bei Bedarf proportional. Die handgezeichneten Konturen sind reproduzierbar.
 
@@ -90,6 +94,7 @@ Benannte Varianten ersetzen Farb-IDs in Canvas, Texten und Hinterlegungen. Die L
 {
   "variants": [{"name": "Akzent", "colors": {"schnabelgold": "rostrot"}}],
   "editable": {
+    "post": {"textOptions": ["align"]},
     "foto": {"modifiers": ["edge", "mount", "position"]},
     "textScale": {"min": 0.85}
   }
@@ -97,6 +102,19 @@ Benannte Varianten ersetzen Farb-IDs in Canvas, Texten und Hinterlegungen. Die L
 ```
 
 Der Generator kann die Standardgrößen hier bis auf 85 % reduzieren, soweit die Mindestgrößen das zulassen. Die automatische Einpassung folgt anschließend. Der Ausschnitt gehört weiterhin zum Inhalt. Die Freigabe des Logokastens erfolgt gesondert über `optionalBackground`.
+
+### Textoptionen im Generator
+
+`editable.<Wurzel-ID>.textOptions` gibt die Bedienelemente für den gesamten Textblock frei. Die sieben Vorlagen verwenden die Wurzel-ID `post`. Vorlagen ohne diese Freigaben behalten ihre eigene Gestaltung.
+
+| Freigabe | Wirkung |
+|---|---|
+| `align` | Links (Vorgabe) oder zentriert. Bei Einzeltexten werden auch die inhaltsbreiten Kästen ausgerichtet. |
+| `position` | Oben, Mitte oder Unten über `justifyContent` der Wurzel. Die Vollbildvorlagen starten unten. |
+| `background` | Aus entfernt die Texthinterlegungen. Normal verwendet die Rezeptwerte. Stark setzt die Deckkraft auf 1. |
+| `color` | Nur bei ausgeschalteter Hinterlegung. Invers ersetzt Bauchweiß durch Frackschwarz. Ohne Hinterlegung ist der Titel immer Schnabelgold. |
+
+Die letzten drei Freigaben setzen ein Hintergrundfoto voraus. `color` erfordert zusätzlich `background`. Die optionale Logo-Hinterlegung bleibt unabhängig. Der Generator wendet Änderungen auf eine Kopie des Rezepts an.
 
 ## Ergebnis und Fehler
 
@@ -110,6 +128,8 @@ Fehlende Pflichtinhalte, ungültige Referenzen, unauflösbare Größen oder Text
 |---|---|
 | [Fotopost](public/templates/fotopost.v1.json) | Foto unten, Textgruppe oben, Foto vollständig sichtbar |
 | [Foto oben](public/templates/foto-oben.v1.json) | Umgekehrte Reihenfolge von Foto und Textgruppe |
+| [Fotopost randlos](public/templates/fotopost-randlos.v1.json) | Foto unten ab y = 742,5, unabhängig vom Logo |
+| [Foto oben randlos](public/templates/foto-oben-randlos.v1.json) | Foto oben ab y = 0, bei hinterlegtem Logo ab y = 260 |
 | [Vollbild](public/templates/vollbild.v1.json) | Ein gemeinsamer halbtransparenter Textkasten |
 | [Akzente](public/templates/akzente.v1.json) | Einzelne Textflächen auf einem Hintergrundfoto |
-| [Textpost](public/templates/textpost.v1.json) | Zentrierte Texte ohne Fotoslot |
+| [Textpost](public/templates/textpost.v1.json) | Linksbündige oder zentrierte Texte ohne Fotoslot |

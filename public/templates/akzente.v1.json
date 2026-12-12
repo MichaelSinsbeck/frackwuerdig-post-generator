@@ -4,6 +4,7 @@
   "version": 1,
   "name": "Vollbild · Einzeltexte",
   "canvas": { "width": 1080, "height": 1350 },
+  "editable": { "post": { "textOptions": ["align", "position", "background", "color"] } },
   "slots": {
     "logo": { "type": "asset", "required": false },
     "ueberschrift": { "type": "text", "required": true },

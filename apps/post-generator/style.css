@@ -67,11 +67,11 @@ footer .primary{flex:1}
 #removePhoto::before{content:"";position:absolute;inset:-8px}
 
 #adjustments h3{margin:6px 0 9px;font-size:19px}
-#photoSettings{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
+#photoSettings,#textSettings{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
 #effects{margin-bottom:16px}
 #logoMode button:last-of-type{flex:1.55}
 #logoMode button:nth-child(2):has(+ [hidden]){border-radius:0 8px 8px 0}
-#effects h4{margin:14px 0 6px;font-size:15px}
+#effects h4,#textOptions h4{margin:14px 0 6px;font-size:15px}
 .samples,.angles{display:flex}
 .samples{position:relative;overflow-x:auto;gap:8px;padding:4px 3px 8px;scrollbar-width:thin;overscroll-behavior-x:contain}
 .samples button{flex:0 0 114px;flex-direction:column;justify-content:flex-start;padding:4px 4px 7px;font-size:12px;line-height:1.26;border-color:transparent}
@@ -109,4 +109,19 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
   .steps span,.steps button+button:before{display:none}
   .steps button{min-height:30px}
   .steps [aria-current]{font-weight:700;text-decoration:underline}
+}
+#textOptions button{flex:1}
+#editTexts{width:100%;margin:16px 0 4px}
+#textDialog[open]{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px;max-height:min(94dvh,var(--available,100dvh))}
+#textHeading{margin:0;font-size:19px}
+#textPreview{width:100%;height:min(30dvh,260px);min-height:0;object-fit:contain}
+#textWarning{font-size:14px;max-height:70px;overflow:auto;flex-shrink:0}
+#textWarning:empty{display:none}
+#textFields{overflow:auto;min-height:90px;scroll-padding:8px}
+#textFields textarea{font-size:16px;margin-top:4px;resize:none}
+#textDialog .bar{margin:0;flex-wrap:nowrap}
+#textDialog button{flex:1;padding:8px 3px;font-size:15px}
+@media(max-height:500px){
+  #textDialog[open]{padding:10px;gap:6px}
+  #textHeading{font-size:16px}
 }

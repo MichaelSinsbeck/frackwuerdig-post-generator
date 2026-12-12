@@ -4,6 +4,7 @@
   "version": 1,
   "name": "Textpost",
   "canvas": { "width": 1080, "height": 1350 },
+  "editable": { "post": { "textOptions": ["align"] } },
   "slots": {
     "logo": { "type": "asset", "required": false },
     "ueberschrift": { "type": "text", "required": true },
@@ -42,9 +43,9 @@
         "justifyContent": "center",
         "gap": 20,
         "children": [
-          { "id": "titel", "type": "text", "slot": "ueberschrift", "width": "fill", "height": "content", "font": "Lexend", "weight": 700, "color": "schnabelgold", "lineHeight": 1.05, "textAlign": "center", "maxLines": 3, "decoration": "none" },
-          { "id": "untertitel", "type": "text", "slot": "unterueberschrift", "width": "fill", "height": "content", "font": "Lexend", "weight": 400, "color": "bauchweiss", "lineHeight": 1.2, "textAlign": "center", "maxLines": 2, "decoration": "none" },
-          { "id": "kommentar", "type": "text", "slot": "kommentar", "width": "fill", "height": "content", "font": "Lexend", "weight": 400, "color": "bauchweiss", "lineHeight": 1.3, "textAlign": "center", "maxLines": 3, "decoration": "none" }
+          { "id": "titel", "type": "text", "slot": "ueberschrift", "width": "fill", "height": "content", "font": "Lexend", "weight": 700, "color": "schnabelgold", "lineHeight": 1.05, "textAlign": "left", "maxLines": 3, "decoration": "none" },
+          { "id": "untertitel", "type": "text", "slot": "unterueberschrift", "width": "fill", "height": "content", "font": "Lexend", "weight": 400, "color": "bauchweiss", "lineHeight": 1.2, "textAlign": "left", "maxLines": 2, "decoration": "none" },
+          { "id": "kommentar", "type": "text", "slot": "kommentar", "width": "fill", "height": "content", "font": "Lexend", "weight": 400, "color": "bauchweiss", "lineHeight": 1.3, "textAlign": "left", "maxLines": 3, "decoration": "none" }
         ]
       }
     ],

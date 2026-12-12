@@ -16,8 +16,28 @@ function assert(ok,msg) {
 }
 const read=async path=>(await fetch(path)).json();
 async function test(){
-  const t=await read("../public/templates/fotopost.v1.json");
   const ci=await read("../public/data/ci.json");
+  for(const top of [false,true]){
+    const id=top?"foto-oben-randlos":"fotopost-randlos";
+    const template=await read("../public/templates/"+id+".v1.json");
+    for(const [naturalWidth,naturalHeight] of [[900,1200],[1600,900],[1800,800]]){
+      const foto={naturalWidth,naturalHeight},logo={naturalWidth:1080,naturalHeight:260};
+      let crop;
+      for(const mode of top?["off","on","backed"]:["off","on"]){
+        const data={ueberschrift:"Test",foto:{},logo:mode!=="off",logoBackground:mode==="backed"};
+        const scene=layout(template,data,{foto,logo},ci,()=>({width:50,actualBoundingBoxAscent:10,actualBoundingBoxDescent:5}));
+        const photo=scene.commands.find(c=>c.image===foto);
+        const y=top?(mode==="backed"?260:0):742.5;
+        const src=photo.rect.slice(0,4);
+        crop??=src.join();
+        assert(photo.rect.slice(4).join()===[0,y,1080,607.5].join() && src.join()===crop &&
+          Math.abs(src[2]/src[3]-16/9)<1e-8,id+" · Rahmen und Cover bei "+mode);
+        const logoIndex=scene.commands.findIndex(c=>c.image===logo);
+        assert(mode==="off"?logoIndex<0:logoIndex>=0 && (logoIndex>scene.commands.indexOf(photo))===(top && mode==="on"),id+" · Logoebene "+mode);
+      }
+    }
+  }
+  const t=await read("../public/templates/fotopost.v1.json");
   const content=(await read("fixtures/kurz.json")).content;
   const images={foto:{naturalWidth:1200,naturalHeight:900}};
   const run=()=>layout(t,content,images,ci,(_,s)=>({width:s.length*10,actualBoundingBoxAscent:10,actualBoundingBoxDescent:5}));
@@ -84,7 +104,7 @@ async function test(){
   };
   for(let f=0;f<3;f++){
     await select("fixture",f);
-    for(let i=0;i<5;i++){
+    for(let i=0;i<$("layout").options.length;i++){
       await select("layout",i);
       assert(!$("save").disabled,"Vorlage "+i+", Inhalt "+f+": "+status());
     }
