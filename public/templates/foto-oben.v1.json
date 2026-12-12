@@ -2,7 +2,7 @@
   "schemaVersion": "0.1",
   "id": "foto-oben",
   "version": 1,
-  "name": "Foto oben",
+  "name": "Foto oben · Klassisch",
   "canvas": { "width": 1080, "height": 1350 },
   "editable": { "post": { "textOptions": ["align"] }, "foto": { "modifiers": ["edge", "mount", "position"] } },
   "slots": {

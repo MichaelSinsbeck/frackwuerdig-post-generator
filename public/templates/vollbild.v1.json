@@ -2,7 +2,7 @@
   "schemaVersion": "0.1",
   "id": "vollbild",
   "version": 1,
-  "name": "Vollbild · Textkasten",
+  "name": "Vollbild · Textblock",
   "canvas": { "width": 1080, "height": 1350 },
   "editable": { "post": { "textOptions": ["align", "position", "background", "color"] } },
   "slots": {

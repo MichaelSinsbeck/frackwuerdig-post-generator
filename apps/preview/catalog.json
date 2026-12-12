@@ -1,12 +1,12 @@
 {
   "layouts": {
-    "public/templates/fotopost.v1.json": "Fotopost",
-    "public/templates/foto-oben.v1.json": "Foto oben",
-    "public/templates/vollbild.v1.json": "Vollbild · Textkasten",
-    "public/templates/akzente.v1.json": "Vollbild · Einzeltexte",
-    "public/templates/fotopost-randlos.v1.json": "Fotopost randlos",
-    "public/templates/foto-oben-randlos.v1.json": "Foto oben randlos",
-    "public/templates/textpost.v1.json": "Textpost"
+    "public/templates/fotopost.v1.json": "Foto unten · Klassisch",
+    "public/templates/fotopost-randlos.v1.json": "Foto unten · Randlos",
+    "public/templates/foto-oben.v1.json": "Foto oben · Klassisch",
+    "public/templates/foto-oben-randlos.v1.json": "Foto oben · Randlos",
+    "public/templates/vollbild.v1.json": "Vollbild · Textblock",
+    "public/templates/akzente.v1.json": "Vollbild · Textstreifen",
+    "public/templates/textpost.v1.json": "Nur Text"
   },
   "fixtures": {
     "tests/fixtures/fotopost.json": "Probenszene",

@@ -2,7 +2,7 @@
   "schemaVersion": "0.1",
   "id": "fotopost-randlos",
   "version": 1,
-  "name": "Fotopost randlos",
+  "name": "Foto unten · Randlos",
   "canvas": { "width": 1080, "height": 1350 },
   "editable": { "post": { "textOptions": ["align"] } },
   "slots": {

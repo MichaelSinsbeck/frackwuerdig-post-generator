@@ -2,7 +2,7 @@
   "schemaVersion": "0.1",
   "id": "foto-oben-randlos",
   "version": 1,
-  "name": "Foto oben randlos",
+  "name": "Foto oben · Randlos",
   "canvas": { "width": 1080, "height": 1350 },
   "editable": { "post": { "textOptions": ["align"] } },
   "slots": {

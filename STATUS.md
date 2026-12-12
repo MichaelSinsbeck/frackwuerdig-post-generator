@@ -56,8 +56,9 @@ Für die technische Abnahme bieten sich folgende Schritte an.
 - [x] Beide Vorlagen in den Katalog aufnehmen und mit und ohne Logo, verschiedenen Fotoformaten und langen Texten prüfen.
 - [x] Textausrichtung, Vollbildposition, Hinterlegung, inverse Schrift und Textbearbeitung mit Live-Vorschau ergänzen.
 - [ ] Längere Texte in Textpost ermöglichen
-- [ ] Namen der Layouts konsistent machen
+- [x] Namen der Layouts konsistent machen
 - [ ] Layoutränder mit Logo konsistent machen
+- [ ] Freiform-Dekorationen ermöglichen
 
 ### Moduswahl und Auftrittsankündigungen
 

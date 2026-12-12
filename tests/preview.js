@@ -112,7 +112,7 @@ async function test(){
   await select("fixture",0);
   const backdrop=doc.querySelector("[name=logoBackground]");
   const sample=y=>$("post").getContext("2d").getImageData(5,y,1,1).data.join();
-  for(const i of [2,3]){
+  for(const i of [4,5]){
     await select("layout",i);
     const top=sample(5), below=sample(260);
     assert(!backdrop.checked && !backdrop.parentElement.hidden && top!=="41,47,51,255","Transparentes Logo");

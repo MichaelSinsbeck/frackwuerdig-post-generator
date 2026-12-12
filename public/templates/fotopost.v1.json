@@ -2,7 +2,7 @@
   "schemaVersion": "0.1",
   "id": "fotopost",
   "version": 1,
-  "name": "Fotopost",
+  "name": "Foto unten · Klassisch",
   "canvas": { "width": 1080, "height": 1350 },
   "editable": { "post": { "textOptions": ["align"] }, "foto": { "modifiers": ["edge", "mount", "position"] } },
   "slots": {

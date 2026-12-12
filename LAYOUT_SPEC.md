@@ -126,10 +126,10 @@ Fehlende Pflichtinhalte, ungültige Referenzen, unauflösbare Größen oder Text
 
 | Rezept | Besonderheit |
 |---|---|
-| [Fotopost](public/templates/fotopost.v1.json) | Foto unten, Textgruppe oben, Foto vollständig sichtbar |
-| [Foto oben](public/templates/foto-oben.v1.json) | Umgekehrte Reihenfolge von Foto und Textgruppe |
-| [Fotopost randlos](public/templates/fotopost-randlos.v1.json) | Foto unten ab y = 742,5, unabhängig vom Logo |
-| [Foto oben randlos](public/templates/foto-oben-randlos.v1.json) | Foto oben ab y = 0, bei hinterlegtem Logo ab y = 260 |
-| [Vollbild](public/templates/vollbild.v1.json) | Ein gemeinsamer halbtransparenter Textkasten |
-| [Akzente](public/templates/akzente.v1.json) | Einzelne Textflächen auf einem Hintergrundfoto |
-| [Textpost](public/templates/textpost.v1.json) | Linksbündige oder zentrierte Texte ohne Fotoslot |
+| [Foto unten · Klassisch](public/templates/fotopost.v1.json) | Foto unten, Textgruppe oben, Foto vollständig sichtbar |
+| [Foto unten · Randlos](public/templates/fotopost-randlos.v1.json) | Foto unten ab y = 742,5, unabhängig vom Logo |
+| [Foto oben · Klassisch](public/templates/foto-oben.v1.json) | Umgekehrte Reihenfolge von Foto und Textgruppe |
+| [Foto oben · Randlos](public/templates/foto-oben-randlos.v1.json) | Foto oben ab y = 0, bei hinterlegtem Logo ab y = 260 |
+| [Vollbild · Textblock](public/templates/vollbild.v1.json) | Ein gemeinsamer halbtransparenter Textkasten |
+| [Vollbild · Textstreifen](public/templates/akzente.v1.json) | Einzelne Textflächen auf einem Hintergrundfoto |
+| [Nur Text](public/templates/textpost.v1.json) | Linksbündige oder zentrierte Texte ohne Fotoslot |

@@ -69,9 +69,26 @@ async function test(){
   clickField("kommentar");
   check(g("kommentar").hidden,"Fließtext ausblenden");
   clickField("kommentar");
+  clickField("foto");
+  g("ueberschrift").value="frackwürdig Improvisationstheater";
+  g("unterueberschrift").value="Frack an, Bühne frei!";
+  const standard=[
+    "Bei uns ist nichts geplant und alles möglich. Begleitet uns durch",
+    "die kleinen und großen Geschichten des Lebens, lasst euch vom",
+    "Unerwarteten überraschen und erlebt einen Abend, den es so",
+    "nur einmal gibt.",
+    "Improvisationstheater mit echten Menschen, offenen Armen",
+    "und Platz für alle."
+  ];
+  for(const separator of ["\n"," "]){
+    g("kommentar").value=standard.join(separator);
+    g("choose").click();
+    check(!g("choice").hidden && g("layoutName").textContent==="Nur Text","Standardtext mit "+(separator===" "?"automatischem":"manuellem")+" Umbruch");
+    g("back").click();
+  }
   for(const key of ["ueberschrift","unterueberschrift","kommentar"]) g(key).value=fixture.content[key];
-  clickField("foto");g("choose").click();
-  check(g("carousel").children.length===1 && !g("choice").hidden,"Textpost");
+  g("choose").click();
+  check(g("carousel").children.length===1 && !g("choice").hidden && g("layoutName").textContent==="Nur Text","Nur Text");
   const logo=value=>g("logoMode").querySelector('[value="'+value+'"]');
   const selected=value=>logo(value).getAttribute("aria-pressed")==="true";
   g("adjust").click();
@@ -110,14 +127,17 @@ async function test(){
   check(png()===original,"Identischer Post in Editor und Generator");
   check(g("finish").hidden && g("png").hidden,"Nur Layoutauswahl");
   const strip=g("carousel");
-  for(const [index,name] of [[4,"Fotopost randlos"],[5,"Foto oben randlos"]]){
+  const names=["Foto unten · Klassisch","Foto unten · Randlos","Foto oben · Klassisch","Foto oben · Randlos","Vollbild · Textblock","Vollbild · Textstreifen"];
+  check(names.every((name,i)=>strip.children[i].getAttribute("aria-label")===name),"Namen und Reihenfolge der Fotolayouts");
+  for(const index of [1,3]){
+    const name=names[index];
     strip.children[index].click();g("adjust").click();
     set(e("templates"),String(index));
     check(e("post").toDataURL()===g("preview").toDataURL(),name+" · Editor und Generator");
     clickNode("kopfzeile");
-    check(!!e("fields").querySelector('[data-key="overlayFirstPhoto"]')===(index===5),name+" · Überlagerung im Editor");
+    check(!!e("fields").querySelector('[data-key="overlayFirstPhoto"]')===(index===3),name+" · Überlagerung im Editor");
     check(g("layoutName").textContent===name && g("effects").hidden && !g("photoSettings").hidden &&
-      logo("backed").hidden===(index===4),name+" · Freigaben");
+      logo("backed").hidden===(index===1),name+" · Freigaben");
     g("recrop").click();
     check(!g("ratios").children.length && g("ratios").textContent.includes("16:9"),name+" · Zuschnitt");
     const initial=g("preview").toDataURL();
@@ -127,7 +147,7 @@ async function test(){
     check(initial!==withLogo,name+" · Ausschnitt verschieben");
     logo("off").click();
     check(g("preview").toDataURL()!==withLogo,name+" · Logo sichtbar");
-    if(index===5){
+    if(index===3){
       logo("backed").click();
       check(g("preview").toDataURL()!==withLogo,"Hinterlegung verschiebt das obere Foto");
     }
@@ -139,7 +159,7 @@ async function test(){
   strip.children[0].click();
   strip.scrollLeft=strip.children[1].offsetLeft-strip.children[0].offsetLeft+20;
   const scroll=strip.scrollLeft;
-  await wait(()=>g("layoutName").textContent==="Foto oben","Auswahl durch Scrollen");
+  await wait(()=>g("layoutName").textContent===names[1],"Auswahl durch Scrollen");
   check(strip.scrollLeft===scroll,"Kein Einrasten");
   strip.setPointerCapture=()=>{};
   const pointer=(type,x)=>strip.dispatchEvent(new PointerEvent(type,{pointerType:"mouse",pointerId:1,clientX:x,buttons:1}));
@@ -180,14 +200,14 @@ async function test(){
   set(draft("ueberschrift"),"Eins\nZwei\nDrei","input");
   set(draft("unterueberschrift"),"A\nB","input");
   set(draft("kommentar"),"a\nb\nc","input");
-  await wait(()=>g("textWarning").textContent.includes("Vollbild"),"Alternatives Layout im Dialog");
+  await wait(()=>names.slice(1).some(name=>g("textWarning").textContent.includes(name)),"Alternatives Layout im Dialog");
   check(!g("applyTexts").disabled && !g("textPreview").hidden,"Langer Text mit passender Alternative");
   await closeText("cancelTexts");
   check(combined!==firstCrop && combined===g("preview").toDataURL(),"Kante, Befestigung und Drehung zusammen");
   check(g("effects").querySelectorAll('[aria-pressed="true"]').length===3 &&
     mobile.contentDocument.documentElement.scrollWidth<=390,"Eine Auswahl pro Gruppe ohne Überbreite");
   g("back").click();
-  g("next").click();g("next").click();
+  for(let i=0;i<4;i++) g("next").click();
   g("adjust").click();
   check(!logo("backed").hidden && !g("photoSettings").hidden,"Vollbild mit Hinterlegung und Zuschnitt");
   const plain=g("preview").toDataURL();
@@ -210,24 +230,24 @@ async function test(){
   textButton("position","end").click();
   textButton("align","left").click();
   check(post()===plain,"Normale Hinterlegung stellt Farben wieder her");
-  g("back").click();strip.children[3].click();g("adjust").click();
+  g("back").click();strip.children[5].click();g("adjust").click();
   textButton("background","off").click();
   textButton("align","center").click();
   textButton("position","start").click();
   textButton("color","inverse").click();
   const accents=post();
-  g("back").click();strip.children[2].click();g("adjust").click();
+  g("back").click();strip.children[4].click();g("adjust").click();
   check(post()===plain && textSelected("align","left"),"Textstil je Layout");
-  g("back").click();strip.children[3].click();g("adjust").click();
+  g("back").click();strip.children[5].click();g("adjust").click();
   check(post()===accents && textSelected("color","inverse"),"Einzeltexte behalten Gestaltung");
-  g("back").click();strip.children[2].click();g("adjust").click();
+  g("back").click();strip.children[4].click();g("adjust").click();
   logo("off").click();
   check(selected("off") && png()!==combined && g("preview").toDataURL()!==plain,"Logo global ausblenden");
   logo("backed").click();
   check(selected("backed") && png()===combined && g("preview").toDataURL()!==plain,"Logo hinterlegen");
   g("back").click();strip.children[0].click();g("adjust").click();
   check(selected("on") && logo("backed").hidden && g("photoSettings").contains(g("recrop")) && g("photoSettings").contains(g("effects")),"Logo und Fotogruppe im Fotopost");
-  g("back").click();strip.children[2].click();g("adjust").click();
+  g("back").click();strip.children[4].click();g("adjust").click();
   check(selected("backed"),"Hinterlegung beim Layoutwechsel behalten");
   logo("on").click();
   const coverBefore=g("preview").toDataURL();
@@ -239,7 +259,7 @@ async function test(){
   check(coverAfter!==coverBefore,"Vollbild verschieben");
   check(png()===combined && g("effects").hidden,"Anderes Layout behält eigenen Ausschnitt");
   g("toExport").click();
-  check(!g("png").hidden && g("adjustments").hidden && g("preview").toDataURL()===strip.children[2].firstChild.toDataURL(),"Exportschritt");
+  check(!g("png").hidden && g("adjustments").hidden && g("preview").toDataURL()===strip.children[4].firstChild.toDataURL(),"Exportschritt");
   const download=mobile.contentWindow.HTMLAnchorElement.prototype;
   const originalClick=download.click;
   let url;
@@ -253,7 +273,7 @@ async function test(){
     const compare=document.createElement("canvas");
     compare.width=1080;compare.height=1350;
     compare.getContext("2d").drawImage(decoded,0,0);
-    check(compare.toDataURL()===g("carousel").querySelectorAll("canvas")[2].toDataURL(),"Exportierte Auswahl");
+    check(compare.toDataURL()===g("carousel").querySelectorAll("canvas")[4].toDataURL(),"Exportierte Auswahl");
     decoded.close();
   }finally{download.click=originalClick;}
   g("back").click();
@@ -276,13 +296,13 @@ async function test(){
   g("back").click();g("back").click();
   check(!g("entry").hidden && g("ueberschrift").value===fixture.content.ueberschrift,"Zurück behält Daten");
   g("choose").click();
-  check(png()===combined && strip.children[2].firstChild.toDataURL()===coverAfter && g("layoutName").textContent.includes("Vollbild"),"Zurück behält Bild und Layout");
+  check(png()===combined && strip.children[4].firstChild.toDataURL()===coverAfter && g("layoutName").textContent.includes("Vollbild"),"Zurück behält Bild und Layout");
   g("back").click();
   g("cropAgain").click();
   g("ratios").children[2].click();
   await closeCrop("apply");
   g("choose").click();
-  check(png()!==combined && strip.children[2].firstChild.toDataURL()!==coverAfter,"Neuer Grundzuschnitt gilt für alle Layouts");
+  check(png()!==combined && strip.children[4].firstChild.toDataURL()!==coverAfter,"Neuer Grundzuschnitt gilt für alle Layouts");
   g("back").click();g("ueberschrift").value="X".repeat(90);g("choose").click();
   check(g("choice").hidden && g("message").textContent,"Überlauf");
   g("ueberschrift").value=fixture.content.ueberschrift;
@@ -323,7 +343,7 @@ async function test(){
   check(e("post").toDataURL()===original,"Ungültiger Import bewahrt Layout");
   const recipe=await (await fetch("../public/templates/akzente.v1.json")).blob();
   upload(e("file"),new File([recipe],"layout.json",{type:"application/json"}));
-  await wait(()=>e("name").textContent.includes("Einzeltexte"),"JSON importieren");
+  await wait(()=>e("name").textContent.includes("Textstreifen"),"JSON importieren");
   check(!e("export").disabled,"Import rendern");
   check(field("align").checked && field("position").checked && field("background").checked && field("color").checked,"Freigaben im Vollbildlayout");
   field("background").click();

@@ -2,7 +2,7 @@
   "schemaVersion": "0.1",
   "id": "akzente",
   "version": 1,
-  "name": "Vollbild · Einzeltexte",
+  "name": "Vollbild · Textstreifen",
   "canvas": { "width": 1080, "height": 1350 },
   "editable": { "post": { "textOptions": ["align", "position", "background", "color"] } },
   "slots": {

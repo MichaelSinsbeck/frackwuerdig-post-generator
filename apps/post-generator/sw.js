@@ -1,4 +1,4 @@
-const cacheName="frack-post-v17";
+const cacheName="frack-post-v20";
 const templates="../../public/templates/";
 const paths=["./","index.html","style.css","main.js","effects.js","text.js","app.webmanifest","icon-192.png","icon-512.png",
   ...["base.css","studio.js","crop.js","modifiers.js"].map(p=>"../../packages/shared/"+p),

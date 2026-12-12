@@ -2,7 +2,7 @@
   "schemaVersion": "0.1",
   "id": "textpost",
   "version": 1,
-  "name": "Textpost",
+  "name": "Nur Text",
   "canvas": { "width": 1080, "height": 1350 },
   "editable": { "post": { "textOptions": ["align"] } },
   "slots": {
@@ -45,7 +45,7 @@
         "children": [
           { "id": "titel", "type": "text", "slot": "ueberschrift", "width": "fill", "height": "content", "font": "Lexend", "weight": 700, "color": "schnabelgold", "lineHeight": 1.05, "textAlign": "left", "maxLines": 3, "decoration": "none" },
           { "id": "untertitel", "type": "text", "slot": "unterueberschrift", "width": "fill", "height": "content", "font": "Lexend", "weight": 400, "color": "bauchweiss", "lineHeight": 1.2, "textAlign": "left", "maxLines": 2, "decoration": "none" },
-          { "id": "kommentar", "type": "text", "slot": "kommentar", "width": "fill", "height": "content", "font": "Lexend", "weight": 400, "color": "bauchweiss", "lineHeight": 1.3, "textAlign": "left", "maxLines": 3, "decoration": "none" }
+          { "id": "kommentar", "type": "text", "slot": "kommentar", "width": "fill", "height": "content", "font": "Lexend", "weight": 400, "color": "bauchweiss", "lineHeight": 1.3, "textAlign": "left", "decoration": "none" }
         ]
       }
     ],
