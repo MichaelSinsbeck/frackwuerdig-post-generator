@@ -20,27 +20,26 @@ Mit Strg+C im Serverterminal beenden. Module, JSON und Assets werden über HTTP 
 
 ## Prüfen
 
-- [Tests der Haupt-Apps](http://127.0.0.1:8765/tests/apps.html) und [Tests der Entwickler-Vorschau](http://127.0.0.1:8765/tests/preview.html) im Browser öffnen und jeweils die Meldung über der eingebetteten Anwendung abwarten. Für reproduzierbare Ergebnisse ein separates Browserprofil verwenden. Die Tests der Haupt-Apps verwenden IndexedDB und den Service Worker.
+- [Tests der Haupt-Apps](http://127.0.0.1:8765/tests/apps.html) und [Tests der Entwickler-Vorschau](http://127.0.0.1:8765/tests/preview.html) im Browser öffnen und jeweils die Meldung über der eingebetteten Anwendung abwarten. Für reproduzierbare Ergebnisse ein separates Browserprofil verwenden. Die Tests der Haupt-Apps verwenden den Service Worker.
 - Für einen manuellen Vergleich im Generator nur die Überschrift ausfüllen und „Foto“ ausschalten. Danach ein Foto aktivieren, den Ausschnitt wählen, die Layouts wechseln und ein PNG speichern. Im Konfigurator dieselbe Vorlage mit denselben Texten, Einstellungen und demselben Ausschnitt prüfen.
 - In der Entwickler-Vorschau lassen sich Vorlagen und Testdaten unabhängig kombinieren. Startbeispiele sind [Fotopost](public/templates/fotopost.v1.json) und [Testinhalt](tests/fixtures/fotopost.json). Die Auswahlliste hat Vorrang vor der optionalen `template`-Angabe. Bei katalogisierten Testdaten ist `foto.src` relativ zur JSON-Datei. Bei einer per Dateidialog geöffneten JSON-Datei das Foto separat auswählen.
 - Die farbigen Ränder von [testbild.svg](tests/fixtures/testbild.svg) zeigen Beschnitt, der Kreis zeigt Verzerrungen. „Zurücksetzen“ lädt den Testinhalt neu. Bei Änderungen an den JSON-Dateien die Vorschau neu laden.
 
 ## Auf dem Handy testen
 
-Die Adresse 127.0.0.1 bezeichnet auf dem Handy das Handy selbst. Für einen kurzen Bedienungstest im eigenen WLAN die aktuelle WLAN-IPv4-Adresse des Rechners mit `ip -brief address` ermitteln. Die folgenden Bash-Befehle stellen eine Kopie des Generators und seiner Ressourcen bereit. `WLAN_IP` durch die aktuelle Adresse ersetzen.
+Im Projektstamm unter Linux starten. Einen bereits laufenden Testserver vorher mit Strg+C beenden.
 
 ```sh
-WLAN_IP="192.168.1.23"
-TESTDIR=$(mktemp -d)
-mkdir "$TESTDIR/apps"
-cp -R apps/post-generator "$TESTDIR/apps/"
-cp -R packages public "$TESTDIR/"
-python3 -m http.server 8766 --bind "$WLAN_IP" --directory "$TESTDIR"
+./wlan-test.py
 ```
 
-Im selben WLAN auf dem Handy zum Beispiel `http://192.168.1.23:8766/apps/post-generator/` öffnen. Andere Geräte im Netz können die Kopie ebenfalls erreichen. Nach dem Test mit Strg+C beenden. Änderungen am Projekt erscheinen erst in einer neu erstellten Kopie.
+Das Skript ermittelt die WLAN-Adresse mit `ip` und zeigt den Link zum Postgenerator an. Diesen auf dem Handy im selben WLAN öffnen. Nach Codeänderungen genügt ein Neuladen der Seite. Das Terminal geöffnet lassen und den Test mit Strg+C beenden.
 
-Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy HTTPS verwenden. Nach „Offline verfügbar“ die App schließen, die Verbindung trennen und erneut starten. Für den Vergleich gespeicherter Entwürfe dieselbe Browserumgebung und Adresse verwenden.
+Bei mehreren Netzwerken die Adresse mit `ip -brief address` prüfen und bei Bedarf selbst angeben, zum Beispiel `./wlan-test.py --ip 192.168.2.224`. Einen anderen Port wählt `./wlan-test.py --port 8767`.
+
+Nur im vertrauenswürdigen WLAN verwenden. Andere Geräte können während des Tests auf den Inhalt von `apps/post-generator`, `packages` und `public` zugreifen. Das Skript verlinkt diese Ordner in einem temporären Verzeichnis und räumt es beim Beenden wieder auf.
+
+Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy HTTPS verwenden. Nach „Offline verfügbar“ die App schließen, die Verbindung trennen und erneut starten. Der aktuelle Post bleibt nur während der Sitzung erhalten.
 
 ## Vorlage bereitstellen
 

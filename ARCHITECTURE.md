@@ -6,7 +6,7 @@ Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md
 
 | Einstieg | Zuständigkeit |
 |---|---|
-| [Generator](apps/post-generator/main.js) | Eingabestatus, Vorlagenfilter, Vorschaukarten, Anpassungen pro Vorlage, Export und Teilen. [drafts.js](apps/post-generator/drafts.js) kapselt IndexedDB. |
+| [Generator](apps/post-generator/main.js) | Eingabestatus, Vorlagenfilter, Vorschaukarten, Anpassungen pro Vorlage, Export und Teilen. |
 | [Konfigurator](apps/template-editor/main.js) | Bearbeiteter Baum, Auswahl, Verlauf, Import/Export und separate Testdaten. [fields.js](apps/template-editor/fields.js) erzeugt die Eigenschaften und Freigaben. |
 | [Entwickler-Vorschau](apps/preview/main.js) | Eigener Einstieg über [index.html](index.html) im Projektstamm. Lädt Testfälle und Rezepte unabhängig voneinander und ruft Engine und Renderer direkt auf. |
 | [Gemeinsame Schicht](packages/shared/studio.js) | Initialisierung der Haupt-Apps, Laden von Fonts, Assets und Rezepten, Validierung, Formaterkennung und Farbvarianten. [crop.js](packages/shared/crop.js) wird von allen drei Oberflächen verwendet. |
@@ -34,7 +34,7 @@ Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md
 
 ## Speicherung und Auslieferung
 
-- Die Arbeitskopie bleibt im Speicher. „Entwurf sichern“ legt in IndexedDB (`frackwuerdig-posts`, Store `drafts`) jeweils einen neuen Eintrag mit Texten, Auswahl, lokaler Datei, Ausschnitt, bevorzugtem `id@version` und Einstellungen pro Vorlagenschlüssel an. Das ermöglicht lokales Weiterarbeiten ohne Foto-Upload.
+- Die Arbeitskopie bleibt im Speicher. „Neuen Post erstellen“ setzt Inhalte, Foto, Ausschnitte und Layoutoptionen zurück. Der Generator greift nicht mehr auf die frühere Entwurfsdatenbank zu.
 - JSON-Export im Konfigurator und Veröffentlichung sind getrennt. Nur das gepflegte Manifest bestimmt das Angebot der Haupt-Apps. Die Vorschau liest [catalog.json](apps/preview/catalog.json). Auch der Konfigurator bezieht daraus seine Testdatensätze. Beim Bereitstellen des Editors gehören daher Katalog und Fixtures mit auf den Server.
 - Der [Service Worker](apps/post-generator/sw.js) kontrolliert nur den Generator. Er lädt bei der Installation die aufgelisteten Ressourcen sowie alle manifestierten Rezepte und beantwortet spätere Anfragen zuerst aus dem versionierten Cache. Damit werden gemeinsame Dateien auch offline nutzbar, während Editor und Vorschau außerhalb des Gültigkeitsbereichs bleiben. Das [PWA-Manifest](apps/post-generator/app.webmanifest) beschreibt die installierbare App und ist unabhängig vom Vorlagenmanifest.
 - Die Dateipfade sind relativ zum Projekt aufgebaut. Die Verzeichnisstruktur muss beim Hosting erhalten bleiben. Das Verfahren für neue Vorlagen und Cache-Updates steht in der [README](README.md).

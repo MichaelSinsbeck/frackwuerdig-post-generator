@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#292f33">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#fcfaf8">
 <title>Postgenerator · frackwürdig</title>
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -11,12 +11,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="top">
-<div class="brand" role="img" aria-label="frackwürdig Improvisationstheater"><span></span><span></span></div>
-<button id="menu" aria-label="Menü" aria-expanded="false" aria-controls="actions"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-<div id="actions" hidden><button id="saveDraft" disabled>Entwurf sichern</button><button id="open">Entwürfe öffnen</button><small id="offline"></small></div>
-</div></header>
 <main>
+<div class="mode">Freier Post</div>
 <nav class="steps" aria-label="Post erstellen">
 <button aria-current="step"><span>1</span>Inhalte</button>
 <button disabled><span>2</span>Layout</button>
@@ -27,13 +23,13 @@
 <h1>Was soll in deinen Post?</h1>
 <p>Wähle die gewünschten Elemente aus und gib die Texte ein.</p>
 <div id="elements">
-<label><input type="checkbox" data-field="logo" checked><span>Logo <em>(frackwürdig)</em></span></label>
+<label><input type="checkbox" data-field="logo"><span>Logo <em>(frackwürdig)</em></span></label>
 <label><input type="checkbox" data-field="ueberschrift" checked disabled><span>Überschrift *</span></label>
 <textarea aria-label="Überschrift" id="ueberschrift" rows="1" placeholder="Unser nächster Auftritt!" required></textarea>
-<label><input type="checkbox" data-field="unterueberschrift" checked><span>Unterüberschrift</span></label>
-<textarea aria-label="Unterüberschrift" id="unterueberschrift" rows="1" placeholder="Improvisationstheater"></textarea>
-<label><input type="checkbox" data-field="kommentar" checked><span>Fließtext</span></label>
-<textarea aria-label="Fließtext" id="kommentar" rows="4" placeholder="Kommt vorbei und erlebt einen Abend voller spontaner Geschichten, humorvoller Szenen und überraschender Wendungen."></textarea>
+<label><input type="checkbox" data-field="unterueberschrift"><span>Unterüberschrift</span></label>
+<textarea aria-label="Unterüberschrift" id="unterueberschrift" hidden rows="1" placeholder="Improvisationstheater"></textarea>
+<label><input type="checkbox" data-field="kommentar"><span>Fließtext</span></label>
+<textarea aria-label="Fließtext" id="kommentar" hidden rows="4" placeholder="Kommt vorbei und erlebt einen Abend voller spontaner Geschichten, humorvoller Szenen und überraschender Wendungen."></textarea>
 <label class="photoLabel"><input type="checkbox" data-field="foto" checked><span>Foto</span></label>
 <div id="upload">
 <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
@@ -62,6 +58,8 @@
 </div>
 <p id="noOptions" hidden>Für dieses Layout sind keine weiteren Anpassungen vorgesehen.</p>
 </div>
+<button id="restart" hidden>Neuen Post erstellen</button>
+<small id="offline" role="status"></small>
 </section>
 <p id="message" role="status">Vorlagen werden geladen …</p>
 <footer>
@@ -77,6 +75,5 @@
 <div id="ratios" role="group" aria-label="Seitenverhältnis"></div>
 <div class="bar"><button id="cancel">Abbrechen</button><button class="primary" id="apply">Übernehmen</button></div>
 </dialog>
-<dialog id="drafts"><div class="bar"><h2>Lokale Entwürfe</h2><button id="close">Schließen</button></div><p>Gesichert in diesem Browser, einschließlich Foto.</p><div id="list"></div></dialog>
 <script type="module" src="main.js"></script>
 </body></html>

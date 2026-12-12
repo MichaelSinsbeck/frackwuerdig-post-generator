@@ -6,7 +6,7 @@ Gruppenmitglieder sollen ohne grafische Vorkenntnisse wiedererkennbare Posts ers
 
 ## Postgenerator · Mobile First
 
-Vier getrennte Schritte mit sichtbarem Fortschritt und Rücknavigation ohne Verlust der Eingaben.
+„Freier Post“ steht als kompakte Moduszeile über den vier Schritten. Fortschritt und Fußnavigation bleiben sichtbar. Dazwischen scrollt der Arbeitsbereich. In „Anpassen“ bleibt die Vorschau über den scrollbaren Einstellungen stehen. Rücknavigation erhält alle Eingaben. Im Export beginnt „Neuen Post erstellen“ mit leeren Feldern.
 
 1. **Inhalte.** Häkchen stehen links direkt neben Logo, Überschrift, Unterüberschrift, Fließtext und Foto in dieser Reihenfolge. Die Überschrift ist Pflicht. Deaktivierte Felder werden ausgeblendet und für die Gestaltung ausgelassen. Beispieltexte sind Platzhalter. „Fließtext“ ist die Bezeichnung in der mobilen Oberfläche für die Rolle `kommentar`, die im Konfigurator „Kommentar“ heißt.
 2. **Layout.** Erst nach der Eingabe passende Vorlagen mit echten Renderings zeigen. Erforderliche, optionale und nicht unterstützte Inhalte sowie das Bildformat berücksichtigen. Das Karussell lässt sich ohne Einrasten frei scrollen. Die mittigste Karte ist ausgewählt und gold markiert. Antippen und Pfeile zentrieren die gewünschte Karte. Bei keinem Treffer einen verständlichen Grund und eine Korrekturmöglichkeit nennen.
@@ -15,11 +15,11 @@ Vier getrennte Schritte mit sichtbarem Fortschritt und Rücknavigation ohne Verl
 
 Das Bild bleibt auf dem Gerät. Die Fotoauswahl übernimmt das vollständige Original ohne weiteren Dialog. Unter „Inhalte“ öffnet die Miniatur mit „Zuschneiden“ optional den Grundzuschnitt. Ein geänderter Grundzuschnitt oder ein neues Foto setzt die individuellen Ausschnitte zurück.
 
-Unter „Anpassen“ gilt der Ausschnitt nur für das aktuelle Layout. Entwürfe behalten Grundzuschnitt und individuelle Ausschnitte. Bei freier Einpassung stehen „Frei“, 1:1, 3:4, 4:3, 4:5 und 16:9 zur Wahl, soweit die Vorlage das Format zulässt. Bei `cover` öffnet sich der tatsächlich sichtbare Ausschnitt mit festem Rahmenverhältnis. Der Rahmen lässt sich in der Mitte verschieben und an Ecken oder Kanten verstellen. Bei festem Verhältnis bleibt die gegenüberliegende Ecke oder Kantenmitte verankert. Das Original bleibt zugänglich.
+Unter „Anpassen“ gilt der Ausschnitt nur für das aktuelle Layout. Grundzuschnitt und individuelle Ausschnitte bleiben beim Schrittwechsel erhalten. Bei freier Einpassung stehen „Frei“, 1:1, 3:4, 4:3, 4:5 und 16:9 zur Wahl, soweit die Vorlage das Format zulässt. Bei `cover` öffnet sich der tatsächlich sichtbare Ausschnitt mit festem Rahmenverhältnis. Der Rahmen lässt sich in der Mitte verschieben und an Ecken oder Kanten verstellen. Bei festem Verhältnis bleibt die gegenüberliegende Ecke oder Kantenmitte verankert. Das Original bleibt zugänglich.
 
-Bei regulären Fotos können Vorlagen Kanten, Befestigung und Position einzeln freigeben. Für Kanten und Befestigung zeigen horizontal scrollbare Kacheln das eigene Foto. Für die Drehung stehen fünf Stufen von −5° bis +5° bereit. Pro Gruppe gilt genau eine Auswahl einschließlich „Keine“ bzw. „Gerade“. Die Kombination wird je Layout im Entwurf gespeichert.
+Bei regulären Fotos können Vorlagen Kanten, Befestigung und Position einzeln freigeben. Für Kanten und Befestigung zeigen horizontal scrollbare Kacheln das eigene Foto. Für die Drehung stehen fünf Stufen von −5° bis +5° bereit. Pro Gruppe gilt genau eine Auswahl einschließlich „Keine“ bzw. „Gerade“. Die Kombination bleibt während der Bearbeitung je Layout erhalten.
 
-Keine Anmeldung und keine Cloud-Synchronisierung. Entwürfe einschließlich Foto über das Menü lokal sichern und später öffnen oder löschen. Der Generator soll auf unterstützten Geräten installierbar sein und nach vollständigem Caching offline funktionieren.
+Keine Anmeldung und keine Cloud-Synchronisierung. Keine manuelle Entwurfsverwaltung. Eine automatische Zwischenspeicherung ist eine spätere Option. Der Generator soll auf unterstützten Geräten installierbar sein und nach vollständigem Caching offline funktionieren.
 
 ## Layoutkonfigurator · Desktop First
 
@@ -40,6 +40,8 @@ Die gestalterische Referenz ist der **frackwürdig Design Guide, Version 1, Deze
 - Den Namen `frackwürdig` immer klein mit ü schreiben. Direkte, freundliche Ansprache, normale Groß- und Kleinschreibung. Authentische Fotos bevorzugen und vor Veröffentlichung die Zustimmung abgebildeter Personen einholen.
 
 ## Späterer Umfang
+
+**Moduswahl.** Später führt eine Startseite mit Auswahlkarten zu „Freier Post“ und „Auftrittsankündigung“. Bei einer Ankündigung soll die Wahl des Auftritts genügen. Die App erstellt den Post automatisch ohne weitere Konfiguration.
 
 **Terminankündigungen.** Zuerst das engere Rezept und die Zuordnung der Daten verbindlich klären. Der Guide nennt Titel, Datum, Auftrittstyp, Uhrzeit, Ort und „Eintritt frei“. Geplant sind kommende Termine aus `public/data/auftritte.json`, Übernahme von Titel und Datum sowie ergänzende Angaben aus Daten oder zentralen Vorgaben. ISO-Daten als lokale Kalendertage behandeln. Ausgabe etwa „1. Juli 2027“, „20 Uhr“ oder „19:30 Uhr“. Online aktualisieren und bei Fehlern den letzten gültigen Stand mit Aktualisierungsdatum zeigen.
 

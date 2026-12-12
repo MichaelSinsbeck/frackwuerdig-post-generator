@@ -1,10 +1,9 @@
 import { $, studio, roles, orientation, picture, editCrop, download, walk, withColors, minimumScale } from "../../packages/shared/studio.js";
 import {modifiers} from "../../packages/shared/modifiers.js";
 import {effectMenu} from "./effects.js";
-import {store} from "./drafts.js";
 
-let app,photo,file,crop,slides=[],current=0,preferred,request=0;
-const active=new Set(["logo","foto",...Object.keys(roles)]);
+let app,photo,crop,slides=[],current=0,preferred,request=0;
+const active=new Set();
 const steps=[...document.querySelectorAll(".steps button")];
 let step=0;
 const settings=new Map();
@@ -24,6 +23,11 @@ function input(){
 }
 
 const toggles=$("elements").querySelectorAll("[data-field]");
+function resetFields(){
+  active.clear();
+  for(const toggle of toggles) if(toggle.defaultChecked) active.add(toggle.dataset.field);
+  updateInput();
+}
 for(const toggle of toggles){
   toggle.onchange=()=>{
     const key=toggle.dataset.field;
@@ -52,7 +56,7 @@ function updateInput(){
   }
 }
 $("removePhoto").onclick=()=>{
-  request++;photo=file=crop=undefined;
+  request++;photo=crop=undefined;
   clearLayoutCrops();
   active.delete("foto");
   updateInput();note();
@@ -66,7 +70,7 @@ $("file").onchange=async e=>{
   try{
     const img=await picture(selected);
     if(id!==request) return;
-    photo=img;file=selected;
+    photo=img;
     crop={x:0,y:0,width:1,height:1};
     clearLayoutCrops();
     updateInput();note();
@@ -91,14 +95,6 @@ $("recrop").onclick=()=>{
   },undefined,{fixed:frame?.ratio,formats:t.slots.foto.formats});
 };
 
-function menu(open){
-  $("menu").setAttribute("aria-expanded",String(open));
-  $("actions").hidden=!open;
-}
-$("menu").onclick=()=>menu($("actions").hidden);
-document.addEventListener("click",e=>{if(!e.target.closest("#menu")) menu(false);});
-document.addEventListener("keydown",e=>{if(e.key==="Escape") menu(false);});
-
 function preview(){
   const {canvas}=slides[current], target=$("preview");
   target.width=canvas.width;target.height=canvas.height;
@@ -113,6 +109,29 @@ function showEffects(){
     catch(e){slide.state.modifiers=old;slide.draw();report(e);}
   });
 }
+// Einige mobile Browser verkleinern bei der Tastatur nur den sichtbaren Bereich.
+function fitKeyboard(){
+  const view=window.visualViewport;
+  const typing=document.activeElement.matches("#elements textarea");
+  const reduced=typing && view?.scale===1 && view.height<window.innerHeight-80;
+  document.body.style.height=reduced?view.height+"px":"";
+  if(reduced) document.activeElement.scrollIntoView({block:"nearest"});
+}
+window.visualViewport?.addEventListener("resize",fitKeyboard);
+$("elements").addEventListener("focusin",fitKeyboard);
+$("elements").addEventListener("focusout",fitKeyboard);
+function scrollArea(){
+  return $(["entry","choice","adjustments","finish"][step]);
+}
+function updateShadow(){
+  const area=scrollArea();
+  document.querySelector("footer").classList.toggle("more",area.scrollHeight-area.clientHeight-area.scrollTop>1);
+}
+const observer=new ResizeObserver(updateShadow);
+for(const id of ["entry","elements","choice","carousel","adjustments","options","finish","preview"]){
+  observer.observe($(id));
+  $(id).addEventListener("scroll",updateShadow,{passive:true});
+}
 function page(next){
   step=next;
   note();
@@ -126,7 +145,8 @@ function page(next){
   $("choice").hidden=$("adjust").hidden=step!==1;
   $("finish").hidden=step<2;
   $("adjustments").hidden=$("toExport").hidden=step!==2;
-  $("png").hidden=step!==3;
+  $("finish").classList.toggle("editing",step===2);
+  $("png").hidden=$("restart").hidden=$("offline").hidden=step!==3;
   $("back").hidden=step===0;
   $("share").hidden=step!==3 || !(navigator.share && navigator.canShare?.({files:[new File(["png"],"post.png",{type:"image/png"})]}));
   if(step===1) go(current);
@@ -138,7 +158,9 @@ function page(next){
     $("noOptions").hidden=!$("recrop").hidden || [...$("options").children].some(el=>!el.hidden);
     preview();
   }
-  window.scrollTo(0,0);
+  $("finish").scrollTop=0;
+  scrollArea().scrollTop=0;
+  updateShadow();
 }
 steps.forEach((b,i)=>b.onclick=()=>{if(i<step) page(i);});
 $("back").onclick=()=>page(step-1);
@@ -314,49 +336,25 @@ async function exportPost(share){
 $("png").onclick=()=>exportPost(false);
 $("share").onclick=()=>exportPost(true);
 
-$("saveDraft").onclick=async()=>{
-  try{
-    const saved=await store("add",{date:Date.now(),fields:Object.fromEntries(Object.keys(roles).map(k=>[k,$(k).value])),
-      selected:[...active],file,crop,preferred,settings:[...settings]});
-    $("saveDraft").dataset.saved=saved;
-    note("Entwurf auf diesem Gerät gesichert.");
-  }catch{note("Entwurf konnte nicht gespeichert werden. Prüfe den lokalen Speicher.",true);}
+$("restart").onclick=()=>{
+  request++;
+  photo=crop=preferred=undefined;
+  current=0;
+  settings.clear();
+  slides=[];
+  carousel.replaceChildren();
+  $("effects").replaceChildren();
+  $("preview").width=$("mini").width=1;
+  for(const key of Object.keys(roles)) $(key).value="";
+  resetFields();
+  page(0);
+  steps[0].focus();
 };
-async function listDrafts(){
-  const list=$("list");
-  const entries=await store("getAll");
-  list.textContent=entries.length?"":"Noch keine Entwürfe.";
-  for(const d of entries.reverse()){
-    const row=document.createElement("div"),load=document.createElement("button"),remove=document.createElement("button");
-    row.className="bar";
-    load.textContent=(d.fields.ueberschrift||"Ohne Titel")+" · "+new Date(d.date).toLocaleString("de-DE");
-    load.onclick=async()=>{
-      try{
-        const img=d.file?await picture(d.file):null;
-        request++;
-        photo=img;file=d.file;crop=d.crop;preferred=d.preferred;
-        settings.clear();for(const [key,s] of d.settings) settings.set(key,s);
-        active.clear();active.add("ueberschrift");for(const key of d.selected) active.add(key);
-        for(const [key,value] of Object.entries(d.fields)) $(key).value=value;
-        $("drafts").close();page(0);updateInput();note("Entwurf geladen.");
-      }catch(e){$("drafts").close();report(e);}
-    };
-    remove.textContent="Löschen";
-    remove.onclick=async()=>{
-      if(confirm("Diesen Entwurf löschen?")) {await store("delete",d.id);await listDrafts();}
-    };
-    row.append(load,remove);list.append(row);
-  }
-}
-$("open").onclick=async()=>{
-  try{await listDrafts();$("drafts").showModal();}
-  catch{note("Lokaler Entwurfsspeicher nicht verfügbar.",true);}
-};
-$("close").onclick=()=>$("drafts").close();
-updateInput();
+
+resetFields();
 studio().then(value=>{
   app=value;
-  $("choose").disabled=$("saveDraft").disabled=false;
+  $("choose").disabled=false;
   note();
   if("serviceWorker" in navigator){
     navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready)

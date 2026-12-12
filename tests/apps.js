@@ -1,4 +1,3 @@
-import {store} from "../apps/post-generator/drafts.js";
 const output=document.querySelector("pre");
 const mobile=document.getElementById("mobile"),desktop=document.getElementById("desktop");
 const g=id=>mobile.contentDocument.getElementById(id);
@@ -29,10 +28,20 @@ const clickField=key=>g("elements").querySelector('[data-field="'+key+'"]').clic
 async function test(){
   await wait(()=>g("choose")&&!g("choose").disabled&&e("export")&&!e("export").disabled,"Start");
   check(mobile.contentDocument.documentElement.scrollWidth<=390,"Überbreite Eingabe");
+  const defaults=()=>Array.from(g("elements").querySelectorAll("input:checked"),el=>el.dataset.field).join() === "ueberschrift,foto"
+    && g("unterueberschrift").hidden && g("kommentar").hidden && !g("upload").hidden;
+  check(defaults(),"Nur Überschrift und Foto beim Start");
+  for(const key of ["logo","unterueberschrift","kommentar"]) clickField(key);
+  mobile.width=320;mobile.height=480;
+  const footerVisible=id=>g(id).getBoundingClientRect().bottom<=mobile.clientHeight && g(id).offsetHeight>0;
+  g("entry").scrollTop=800;
+  check(g("entry").scrollTop>0 && footerVisible("choose") && mobile.contentDocument.querySelector(".steps").getBoundingClientRect().top>=0,"Navigation bei 320 × 480");
+  mobile.width=390;mobile.height=844;
+  g("entry").scrollTop=0;
   check(desktop.contentDocument.documentElement.scrollWidth<=1320,"Überbreite Editor");
   const original=e("post").toDataURL();
   const fixture=await (await fetch("fixtures/fotopost.json")).json();
-  check(g("elements").querySelectorAll("input:checked").length===5,"Alle fünf Elemente vorausgewählt");
+  check(g("elements").querySelectorAll("input:checked").length===5,"Alle fünf Elemente aktivierbar");
   clickField("kommentar");
   check(g("kommentar").hidden,"Fließtext ausblenden");
   clickField("kommentar");
@@ -94,6 +103,13 @@ async function test(){
   g("recrop").click();
   check(g("ratios").children[1].getAttribute("aria-pressed")==="true","Format bleibt ausgewählt");
   await closeCrop("cancel");
+  mobile.width=640;mobile.height=320;
+  check(footerVisible("toExport") && g("preview").clientHeight>50 && g("adjustments").clientHeight>50,"Vorschau und Einstellungen im Querformat");
+  mobile.width=390;mobile.height=844;
+  const previewTop=g("preview").getBoundingClientRect().top;
+  g("adjustments").scrollTop=500;
+  check(g("adjustments").scrollTop>0 && g("preview").getBoundingClientRect().top===previewTop,"Vorschau bleibt beim Scrollen sichtbar");
+  check(g("toExport").getBoundingClientRect().bottom<=mobile.clientHeight,"Weiter sichtbar");
   const effect=(key,value)=>g("effects").querySelector('[data-key="'+key+'"][data-value="'+value+'"]');
   check(g("effects").querySelectorAll("button").length===20,"Alle drei Gruppen der Fotogestaltung");
   effect("mount","tape").click();
@@ -139,18 +155,8 @@ async function test(){
   }finally{download.click=originalClick;}
   g("back").click();g("back").click();g("back").click();
   check(!g("entry").hidden && g("ueberschrift").value===fixture.content.ueberschrift,"Zurück behält Daten");
-  g("menu").click();
-  check(!g("actions").hidden,"Entwurfsmenü");
-  g("saveDraft").click();
-  await wait(()=>g("message").textContent.includes("gesichert"),"IndexedDB");
-  g("ueberschrift").value="";
-  g("menu").click();g("open").click();
-  await wait(()=>g("drafts").open,"Entwürfe");
-  g("list").querySelector("button").click();
-  await wait(()=>!g("drafts").open,"Entwurf laden");
-  await store("delete",Number(g("saveDraft").dataset.saved));
   g("choose").click();
-  check(png()===combined && strip.children[2].firstChild.toDataURL()===coverAfter && g("layoutName").textContent.includes("Vollbild"),"Entwurf mit Bild und Layout");
+  check(png()===combined && strip.children[2].firstChild.toDataURL()===coverAfter && g("layoutName").textContent.includes("Vollbild"),"Zurück behält Bild und Layout");
   g("back").click();
   g("cropAgain").click();
   g("ratios").children[2].click();
@@ -230,6 +236,9 @@ async function test(){
       await cache.match("../public/assets/decorations/torn-edge.svg") && await cache.match("../packages/renderer/decorations.js"),"Offline-Cache");
   }
   g("choose").click();
+  g("adjust").click();g("toExport").click();g("restart").click();
+  check(!g("entry").hidden && !g("ueberschrift").value && g("thumb").hidden && !strip.children.length,"Neuer Post");
+  check(defaults(),"Vorauswahl für neuen Post");
   output.textContent="OK · "+count+" Prüfungen";
 }
 test().catch(error=>{output.textContent="Fehler: "+error.message+" "+error.stack;});
