@@ -1,11 +1,11 @@
 # Projektstand · 13. Dezember 2026
 
-Der geprüfte MVP-Stand ist `v0.1.0` (Commit `4ce4b16`). Beide Haupt-Apps sind lokal nutzbar. Die Entwickler-Vorschau ist als eigenständiges Testwerkzeug abgeschlossen. Für eine Veröffentlichung oder eine Abnahme auf echten Mobilgeräten liegt noch kein Nachweis vor.
+Der geprüfte MVP-Stand ist `v0.1.0` (Commit `4ce4b16`). Beide Haupt-Apps sind lokal nutzbar. Die Entwickler-Vorschau ist als eigenständiges Testwerkzeug abgeschlossen. Der Generator ist seit Commit `8fada1b` auf GitHub Pages veröffentlicht. Die Abnahme auf echten Mobilgeräten steht aus.
 
 ## Einstieg für die nächste Sitzung
 
 1. `git status --short` prüfen und vorhandene Änderungen berücksichtigen.
-2. [README](README.md) für Start, Adressen, Tests und Veröffentlichung lesen. Der Projektstamm öffnet die Entwickler-Vorschau. Die beiden produktiven Oberflächen haben eigene Unterpfade.
+2. [README](README.md) für Start, Adressen, Tests und Veröffentlichung lesen. Lokal öffnet der Projektstamm die Entwickler-Vorschau und die beiden Haupt-Apps haben eigene Unterpfade. Auf GitHub Pages öffnet die Projektadresse direkt den Generator.
 3. Je nach Aufgabe [Anforderungen](REQUIREMENTS.md), [Architektur und Einstiegspunkte](ARCHITECTURE.md) oder [Rezeptformat](LAYOUT_SPEC.md) heranziehen. Die Designquellen liegen außerhalb des Repositories, siehe Anforderungen.
 4. Vor Änderungen einen Ausgangsfall in der betroffenen App nachvollziehen. Für reine Gestaltungsänderungen zuerst prüfen, ob eine JSON-Vorlage genügt. Nach Änderungen am Generator die Cache-Version beachten.
 
@@ -58,8 +58,8 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] Öffentliches Repository beibehalten. Nur den Generator öffentlich bereitstellen und Suchmaschinen per Robots-Meta-Tag um Ausschluss aus dem Index bitten.
 - [x] Kostenloses GitHub Pages unter der Projektadresse auf `github.io` wählen. Eigene Domain später prüfen.
 - [x] [Workflow](.github/workflows/pages.yml) für jeden Push auf `main` vorbereiten. Lokaler Firefox-Test unter dem Projektpfad erfolgreich, 39 Cache-Einträge unter diesem Pfad. Beide Testsuiten erneut bestanden (104 und 99 Prüfungen).
-- [ ] GitHub Actions als Pages-Quelle aktivieren und erstes Deployment prüfen.
-- [ ] Am tatsächlichen HTTPS-Unterpfad prüfen, ob Vorlagen, Schriften, Grafiken, Manifest und Service Worker laden.
+- [x] GitHub Actions als Pages-Quelle aktiviert. Erstes Deployment von `8fada1b` erfolgreich.
+- [x] Am HTTPS-Unterpfad alle 41 Dateien mit der lokalen Ausgabe abgeglichen. Firefox meldet „Offline verfügbar“, der Service Worker ist aktiv und die Schriften sind geladen.
 
 ### 3. PWA und Updates
 
