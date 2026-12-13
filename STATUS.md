@@ -1,6 +1,6 @@
 # Projektstand · 13. Dezember 2026
 
-Die Übergabe bezieht sich auf den Code in `d27ef70`. Beide Haupt-Apps sind lokal nutzbar. Die Entwickler-Vorschau ist als eigenständiges Testwerkzeug abgeschlossen. Für eine Veröffentlichung oder eine Abnahme auf echten Mobilgeräten liegt noch kein Nachweis vor.
+Der geprüfte MVP-Stand ist `v0.1.0` (Commit `4ce4b16`). Beide Haupt-Apps sind lokal nutzbar. Die Entwickler-Vorschau ist als eigenständiges Testwerkzeug abgeschlossen. Für eine Veröffentlichung oder eine Abnahme auf echten Mobilgeräten liegt noch kein Nachweis vor.
 
 ## Einstieg für die nächste Sitzung
 
@@ -28,10 +28,10 @@ Beim Start und nach „Neuen Post erstellen“ sind Überschrift und Foto voraus
 
 ## Letzter Teststand
 
-Die folgenden Ergebnisse stammen aus früheren Firefox-Läufen mit temporärem Profil. Bei der Dokumentationspflege wurden die Browser-Tests nicht erneut ausgeführt.
+Am 13. Dezember 2026 bestanden beide Testsuiten auf Commit `4ce4b16` in Firefox im Headless-Modus mit jeweils einem frischen temporären Profil.
 
 - [Haupt-Apps](tests/apps.html) bestanden 104 Prüfungen, darunter den [Standardtext](tests/apps.js) mit manuellen und automatischen Umbrüchen. Weitere Fälle prüfen Zuschnitt, Layoutwechsel, Textoptionen und übereinstimmende Canvas-Ausgabe beider Apps.
-- [Entwickler-Vorschau](tests/preview.html) bestand 99 Prüfungen nach der Umbenennung der Layouts. Dieser Lauf lag vor der Änderung an Fließtext und Logo. Der Kombinationstest prüft 270 Kombinationen der Fotoeffekte.
+- [Entwickler-Vorschau](tests/preview.html) bestand 99 Prüfungen nach der Umbenennung der Layouts. Der Kombinationstest prüfte 270 Kombinationen der Fotoeffekte.
 - Eine separate Pixelmessung der Logo-SVG aus dem Cache `frack-post-v20` ergab links und rechts jeweils 64 px. Diese Messung gehört nicht zur automatisierten Testsuite.
 - Der vollständige Offline-Neustart mit anschließendem Export steht für die aktuelle Oberfläche noch aus. Weitere offene Prüfungen stehen in der To-do-Liste am Ende dieser Datei.
 
@@ -49,15 +49,16 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 ### 1. MVP festhalten
 
-- [ ] Änderungen an der Projektdokumentation prüfen und committen.
-- [ ] Beide Browser-Testsuiten mit frischem Profil erneut ausführen und die Ergebnisse unter „Letzter Teststand“ aktualisieren.
-- [ ] Nach erfolgreicher Prüfung den getesteten Commit mit einem Git-Tag markieren, zum Beispiel `v0.1.0`.
+- [x] Projektdokumentation geprüft und in `4ce4b16` festgehalten.
+- [x] Commit `4ce4b16` mit dem Git-Tag `v0.1.0` markiert.
+- [x] Beide Browser-Testsuiten auf dem markierten Stand erneut ausgeführt und die Ergebnisse unter „Letzter Teststand“ dokumentiert.
 
 ### 2. Hosting und Deployment
 
-- [ ] Sichtbarkeit des Repositorys und Zugriff auf Generator, Konfigurator und Entwickler-Vorschau getrennt klären.
-- [ ] Hosting festlegen und bei Wahl von GitHub Pages das Repository dafür vorbereiten.
-- [ ] Automatisches Deployment bei Änderungen an `main` einrichten und den Generator unter einer dauerhaften HTTPS-Adresse bereitstellen.
+- [x] Öffentliches Repository beibehalten. Nur den Generator öffentlich bereitstellen und Suchmaschinen per Robots-Meta-Tag um Ausschluss aus dem Index bitten.
+- [x] Kostenloses GitHub Pages unter der Projektadresse auf `github.io` wählen. Eigene Domain später prüfen.
+- [x] [Workflow](.github/workflows/pages.yml) für jeden Push auf `main` vorbereiten. Lokaler Firefox-Test unter dem Projektpfad erfolgreich, 39 Cache-Einträge unter diesem Pfad. Beide Testsuiten erneut bestanden (104 und 99 Prüfungen).
+- [ ] GitHub Actions als Pages-Quelle aktivieren und erstes Deployment prüfen.
 - [ ] Am tatsächlichen HTTPS-Unterpfad prüfen, ob Vorlagen, Schriften, Grafiken, Manifest und Service Worker laden.
 
 ### 3. PWA und Updates

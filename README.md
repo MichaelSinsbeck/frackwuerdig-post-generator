@@ -48,3 +48,19 @@ Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy 
 3. Für die Entwickler-Vorschau den Pfad bei Bedarf zusätzlich in [catalog.json](apps/preview/catalog.json) eintragen. Im Abschnitt `fixtures` stehen die gemeinsamen Testdatensätze von Konfigurator und Vorschau.
 4. Bei Änderungen an zwischengespeicherten Dateien, auch Vorlagen und gemeinsamen Modulen, `cacheName` in [sw.js](apps/post-generator/sw.js) erhöhen. Neue Ressourcen in der statischen Pfadliste berücksichtigen. Vorlagendateien liest der Worker aus dem Manifest.
 5. Zusammengehörige Dateien gemeinsam ausliefern. Den Generator online öffnen, nach der Installation des neuen Workers alle Generatorfenster schließen und erneut öffnen. Neue Vorlage und Offline-Start prüfen.
+
+## GitHub Pages
+
+Unter Settings → Pages → Build and deployment einmalig „GitHub Actions“ als Quelle wählen. Der [Workflow](.github/workflows/pages.yml) veröffentlicht bei jedem Push auf `main` den Generator direkt im Projektverzeichnis von GitHub Pages. Über Actions lässt sich der Workflow auch manuell starten. Die Zieladresse steht im erfolgreichen Deployment.
+
+[Das Packskript](.github/build_pages.py) legt den Generator im Wurzelverzeichnis der Ausgabe ab und passt seine relativen Verweise auf `packages` und `public` an. Es übernimmt die gemeinsamen Module, die benötigten Grafiken, Schriften samt Lizenzen, CI-Daten und die im Manifest aufgeführten Rezepte. Bei neuen Ressourcen auch das Packskript und den Offline-Cache prüfen.
+
+Für einen lokalen Test unter dem Projektpfad im Projektstamm ausführen und anschließend `http://127.0.0.1:8765/frackwuerdig-post-generator/` öffnen.
+
+```sh
+ausgabe=$(mktemp -d)
+python3 .github/build_pages.py "$ausgabe/frackwuerdig-post-generator"
+python3 -m http.server 8765 --bind 127.0.0.1 --directory "$ausgabe"
+```
+
+Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Seite und ihre Bilder aus dem Index zu lassen. Es gibt keinen Zugangsschutz. Konfigurator, Entwickler-Vorschau, Tests und Dokumentation bleiben im öffentlichen Repository einsehbar.
