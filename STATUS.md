@@ -63,7 +63,9 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 ### 3. PWA und Updates
 
-- [ ] Installation und Start über den Home-Bildschirm auf Android und iOS prüfen.
+- [x] Android mit Chrome: Installation und Online-Nutzung erfolgreich.
+- [ ] Installation und Start über den Home-Bildschirm auf iOS prüfen.
+- [ ] Offline-Start auf Android erneut prüfen. Mit Cache v21 zeigte Chrome im Flugmodus „Du bist offline“. Die Ursache auf dem Gerät ist offen. Lokal scheiterte v21 bei einer Startadresse mit Zusatzparametern. Mit v22 startete die Pages-Ausgabe in Firefox nach Abschalten des Testservers unter dem Projektpfad, mit `?source=home` und über `index.html`.
 - [ ] Entscheiden, ob ein Installationsbutton oder ein Installationshinweis sinnvoll ist.
 - [ ] App über HTTPS installieren, nach „Offline verfügbar“ im Flugmodus neu öffnen und ein PNG exportieren.
 - [ ] Festlegen und umsetzen, wie neue App-Versionen aktiviert werden, ohne laufende Arbeiten zu verlieren. Den Cache-Wechsel mit einer geänderten Vorlage testen.
