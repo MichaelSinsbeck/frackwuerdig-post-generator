@@ -44,7 +44,7 @@ Fehlende optionale Elemente und leere Gruppen entfallen einschließlich Hintergr
 
 Der Standardaufbau eines Fotoposts ist ein vertikaler Container mit optionaler Logo-Kopfzeile, Textblock und Foto. In `fotopost.v1.json` belegt der Fotobereich immer die untere Hälfte der Innenhöhe. Bei 1350 px Höhe und 64 px Padding oben und unten sind das 611 px ab y = 675. Der Textblock wird darüber als Einheit vertikal zentriert. Die Engine berechnet relative Höhen direkter Wurzelkinder vor Abzug der Kopfzeile. Dadurch bleibt die Fotoposition auch beim Umschalten des Logos konstant.
 
-Das Logo muss als erstes Kind der Wurzel mit `fullBleed: true`, `width: "fill"` und `height: {"fixed": 260}` definiert sein. Die SVG enthält den Schutzraum. Sie wird proportional ohne zusätzlichen Rand oder Gap am oberen Canvasrand eingepasst. Der Generator schaltet die Kopfzeile als Ganzes ein oder aus. Die Textskalierung verändert ihre Größe nicht.
+Das Logo muss als erstes Kind der Wurzel mit `fullBleed: true`, `width: "fill"` und `height: {"fixed": 260}` definiert sein. Die [SVG](public/assets/logos/logo_header.svg) enthält den Schutzraum. Bei 1080 × 260 px liegen die sichtbaren Außenkanten von Pinguin und Wortmarke jeweils 64 px vom seitlichen Canvasrand entfernt. Das entspricht dem äußeren Textbereich auch bei randlosen Fotos. Sie wird proportional ohne zusätzlichen Rand oder Gap am oberen Canvasrand eingepasst. Der Generator schaltet die Kopfzeile als Ganzes ein oder aus. Die Textskalierung verändert ihre Größe nicht.
 
 Die randlosen Fotovorlagen verwenden einen eigenen Bildknoten mit `width: "fill"`, `height: {"fixed": 607.5}` und `fit: "cover"`. Der Textblock besitzt links und rechts 64 px Innenabstand. Der Zuschnitt bleibt bei allen Logooptionen 16:9. Für diese Fotos sind keine Modifier im Generator freigegeben.
 
@@ -61,6 +61,8 @@ Texte und Container erhalten optional eine Fläche wie `"background": {"color":"
 Alle aktiven Textrollen bilden unabhängig von ihrer Position im Elementbaum eine gemeinsame Typografiegruppe.
 
 Textknoten definieren Slot, `font` (Lexend oder Caveat Brush), `weight` (400, bei Lexend auch 700), `color` (CI-Farb-ID), `textAlign` (left, center, right), `lineHeight` als Faktor der Schriftgröße und optional `maxLines`. Manuelle Umbrüche bleiben erhalten. Im MVP gibt es keine automatische Silbentrennung.
+
+In [Nur Text](public/templates/textpost.v1.json) hat der Fließtext (`kommentar`) kein `maxLines`. Die verfügbare Höhe und die gemeinsame Skalierung begrenzen die Textmenge. Die Schriftgröße des Fließtexts beginnt bei 38 px und darf bis auf 25 px sinken. Überschrift und Unterüberschrift behalten ihre Grenzen von drei bzw. zwei Zeilen. Die Fotovorlagen behalten ihre bisherigen Vorgaben.
 
 Zunächst prüft die Engine alle Texte in ihren Standardgrößen. Passt auch nur ein Text nicht in seinen Bereich, verkleinert sie alle Texte mit demselben Faktor. Die Größenverhältnisse bleiben erhalten. Beispielsweise werden aus 80, 50 und 40 px bei Faktor 0,8 entsprechend 64, 40 und 32 px. Kurze Texte werden nie über die Standardgröße hinaus vergrößert.
 

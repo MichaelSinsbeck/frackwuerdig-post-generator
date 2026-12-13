@@ -1,15 +1,17 @@
-# Projektstand · 12. Dezember 2026
+# Projektstand · 13. Dezember 2026
 
-Ausgangspunkt ist der geprüfte Quellstand `1ac4f4f` auf `main`. Beide Haupt-Apps sind lokal nutzbar. Die Entwickler-Vorschau ist als eigenständiges Testwerkzeug abgeschlossen. Für eine Veröffentlichung oder eine Abnahme auf echten Mobilgeräten liegt noch kein Nachweis vor.
+Die Übergabe bezieht sich auf den Code in `d27ef70`. Beide Haupt-Apps sind lokal nutzbar. Die Entwickler-Vorschau ist als eigenständiges Testwerkzeug abgeschlossen. Für eine Veröffentlichung oder eine Abnahme auf echten Mobilgeräten liegt noch kein Nachweis vor.
 
 ## Einstieg für die nächste Sitzung
 
-1. `git status --short` prüfen und vorhandene Änderungen berücksichtigen. Der letzte lokale Rechner- und WLAN-Test endete mit gestoppten Servern.
+1. `git status --short` prüfen und vorhandene Änderungen berücksichtigen.
 2. [README](README.md) für Start, Adressen, Tests und Veröffentlichung lesen. Der Projektstamm öffnet die Entwickler-Vorschau. Die beiden produktiven Oberflächen haben eigene Unterpfade.
 3. Je nach Aufgabe [Anforderungen](REQUIREMENTS.md), [Architektur und Einstiegspunkte](ARCHITECTURE.md) oder [Rezeptformat](LAYOUT_SPEC.md) heranziehen. Die Designquellen liegen außerhalb des Repositories, siehe Anforderungen.
 4. Vor Änderungen einen Ausgangsfall in der betroffenen App nachvollziehen. Für reine Gestaltungsänderungen zuerst prüfen, ob eine JSON-Vorlage genügt. Nach Änderungen am Generator die Cache-Version beachten.
 
 ## Was funktioniert
+
+Beim Start und nach „Neuen Post erstellen“ sind Überschrift und Foto vorausgewählt. Das Logo ist standardmäßig sichtbar und wird unter „Anpassen“ für alle Layouts geschaltet. Die Gruppe „Foto“ enthält Zuschnitt und freigegebene Effekte.
 
 | Bereich | Aktueller Stand |
 |---|---|
@@ -18,26 +20,20 @@ Ausgangspunkt ist der geprüfte Quellstand `1ac4f4f` auf `main`. Beide Haupt-App
 | Entwickler-Vorschau | Separater Testkatalog, lokale JSON-Dateien, Hilfslinien und 100-%-Ansicht. Besteht unabhängig von den Haupt-Apps weiter. |
 | Gemeinsame Basis | Vertikale Layout-Engine, Canvas 2D, Originalschriften, transparentes Logo, kombinierbare Kanten, Befestigungen und Drehungen. Sieben Vorlagen in 1080 × 1350 px und drei Testdatensätze. |
 
+## Zuletzt abgeschlossen
+
+- Die sieben [Layoutnamen und ihre Reihenfolge](LAYOUT_SPEC.md#referenzen) sind in den Rezepten und beiden Katalogen vereinheitlicht. IDs und Dateinamen bleiben erhalten.
+- „Nur Text“ nimmt den vollständigen frackwürdig-Standardtext mit Überschrift und Unterüberschrift auf. Nur für den Fließtext dieser Vorlage entfällt die feste Zeilengrenze.
+- Die angepasste [Logo-SVG](public/assets/logos/logo_header.svg) enthält den seitlichen Abstand von 64 px bereits. Die Layouts brauchen dafür keinen zusätzlichen Rand.
+
 ## Letzter Teststand
 
-Nach Ergänzung der Textoptionen bestanden in Firefox mit temporärem Profil 101 Prüfungen der Haupt-Apps und 99 der Entwickler-Vorschau. Die Tests umfassen Live-Vorschau, manuelle Zeilenumbrüche, Layoutwechsel bei Überlauf, Invers und exportierte Textfreigaben. Alle sieben Vorlagen wurden mit drei Testdatensätzen geprüft, die neuen zusätzlich auf 16:9-Zuschnitt, Logooptionen und identische Ausgabe in Generator und Konfigurator. Der Kombinationstest prüft 270 unterschiedliche Renderings auf sichtbare Bildmitte und unterschiedliche Pixelwerte. Neun Beispiele wurden visuell geprüft. Geprüft wurden auch die direkte Fotoübernahme, Formatwahl, fester Vollbildausschnitt und getrennte Ausschnitte beim Layoutwechsel, sichtbare Navigation und Neustart.
+Die folgenden Ergebnisse stammen aus früheren Firefox-Läufen mit temporärem Profil. Bei der Dokumentationspflege wurden die Browser-Tests nicht erneut ausgeführt.
 
-Historische Ergebnisse aus Firefox mit temporärem Profil. Bei der Dokumentationsaktualisierung wurden die Browser-Tests nicht erneut ausgeführt.
-
-- `tests/apps.html` meldete **41 bestandene Prüfungen** nach der Umstellung auf vier Schritte. Geprüft wurden u. a. Auswahl durch Scrollen und Ziehen, Rücknavigation, Entwurf mit Foto, PNG des gewählten Layouts, Editoroperationen und identische Canvas-Ausgabe beider Apps im selben Browser. Sichtprüfung bei 390 und 320 CSS-Pixeln Breite.
-- `tests/preview.html` meldete **61 bestandene Prüfungen** für Geometrie, Ausschnitte, Textüberlauf, Dekorationen, Vorlagen und Export. Die Zahlen sind Momentaufnahmen. Einzelne Tests hängen von Browserfunktionen ab.
-- Ein separater Offline-Versuch mit der früheren Generatoroberfläche gelang nach Abschalten des Testservers und erneutem Öffnen der App. Die aktuelle Integration prüft den Cache. Ein kompletter Offline-Neustart nach dem Umbau auf vier Schritte steht aus.
-
-## Empfohlene nächste Arbeit
-
-Die [Arbeitsnotizen](notizen.md) sammeln konkrete Änderungswünsche für die mobile Oberfläche. Beim Start und bei „Neuen Post erstellen“ sind nur Überschrift und Foto vorausgewählt. Das Logo ist standardmäßig sichtbar und wird unter „Anpassen“ für alle Layouts geschaltet. Die Gruppe „Foto“ enthält Zuschnitt und Effekte.
-
-Für die technische Abnahme bieten sich folgende Schritte an.
-
-1. **Echte Geräte und HTTPS.** Auf Android und iOS Foto aus der Galerie, Hoch- und Querformat, Kantenanfasser, Bildschirmtastatur, freie Karussellbewegung und Zurücknavigation prüfen. PNG in der Galerie prüfen und über das native Menü teilen, soweit angeboten. Nach „Offline verfügbar“ im Flugmodus neu öffnen und exportieren.
-2. **Update und Veröffentlichung.** Ziel für statisches Hosting festlegen. GitHub Pages wurde erwogen. Unter dem tatsächlichen Unterpfad testen, ob Vorlagen, Fonts, Icons und Service Worker laden. Mit einer neuen Rezeptversion den Cache-Wechsel erproben.
-3. **Robustheit.** Große Handyfotos, Speicherbedarf mehrerer Canvas-Vorschauen und lange Texte auf schwächeren Geräten testen. Fehler bei fehlenden Assets und fehlerhaften Rezepten einzeln abfangen.
-4. **Spätere Funktionen** erst nach Abstimmung beginnen. Der getrennte Ankündigungsmodus, denkbare Textdekorationen und weitere Ausgabeformate sind in den [Anforderungen](REQUIREMENTS.md) abgegrenzt.
+- [Haupt-Apps](tests/apps.html) bestanden 104 Prüfungen, darunter den [Standardtext](tests/apps.js) mit manuellen und automatischen Umbrüchen. Weitere Fälle prüfen Zuschnitt, Layoutwechsel, Textoptionen und übereinstimmende Canvas-Ausgabe beider Apps.
+- [Entwickler-Vorschau](tests/preview.html) bestand 99 Prüfungen nach der Umbenennung der Layouts. Dieser Lauf lag vor der Änderung an Fließtext und Logo. Der Kombinationstest prüft 270 Kombinationen der Fotoeffekte.
+- Eine separate Pixelmessung der Logo-SVG aus dem Cache `frack-post-v20` ergab links und rechts jeweils 64 px. Diese Messung gehört nicht zur automatisierten Testsuite.
+- Der vollständige Offline-Neustart mit anschließendem Export steht für die aktuelle Oberfläche noch aus. Weitere offene Prüfungen stehen in der To-do-Liste am Ende dieser Datei.
 
 ## Bekannte Grenzen und Stolperstellen
 
@@ -49,18 +45,53 @@ Für die technische Abnahme bieten sich folgende Schritte an.
 
 ## To-do-Liste · Stand 13. Dezember 2026
 
-### Freier Post
+Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sammeln wir ab sofort im Feature-Backlog. Über die Umsetzung entscheiden wir nach den ersten Praxistests.
 
-- [x] „Fotopost randlos“ mit Foto unten über die gesamte Breite erstellen.
-- [x] „Foto oben randlos“ mit optionaler Logoüberlagerung und schaltbarer Hinterlegung erstellen.
-- [x] Beide Vorlagen in den Katalog aufnehmen und mit und ohne Logo, verschiedenen Fotoformaten und langen Texten prüfen.
-- [x] Textausrichtung, Vollbildposition, Hinterlegung, inverse Schrift und Textbearbeitung mit Live-Vorschau ergänzen.
-- [ ] Längere Texte in Textpost ermöglichen
-- [x] Namen der Layouts konsistent machen
-- [ ] Layoutränder mit Logo konsistent machen
-- [ ] Freiform-Dekorationen ermöglichen
+### 1. MVP festhalten
 
-### Moduswahl und Auftrittsankündigungen
+- [ ] Änderungen an der Projektdokumentation prüfen und committen.
+- [ ] Beide Browser-Testsuiten mit frischem Profil erneut ausführen und die Ergebnisse unter „Letzter Teststand“ aktualisieren.
+- [ ] Nach erfolgreicher Prüfung den getesteten Commit mit einem Git-Tag markieren, zum Beispiel `v0.1.0`.
+
+### 2. Hosting und Deployment
+
+- [ ] Sichtbarkeit des Repositorys und Zugriff auf Generator, Konfigurator und Entwickler-Vorschau getrennt klären.
+- [ ] Hosting festlegen und bei Wahl von GitHub Pages das Repository dafür vorbereiten.
+- [ ] Automatisches Deployment bei Änderungen an `main` einrichten und den Generator unter einer dauerhaften HTTPS-Adresse bereitstellen.
+- [ ] Am tatsächlichen HTTPS-Unterpfad prüfen, ob Vorlagen, Schriften, Grafiken, Manifest und Service Worker laden.
+
+### 3. PWA und Updates
+
+- [ ] Installation und Start über den Home-Bildschirm auf Android und iOS prüfen.
+- [ ] Entscheiden, ob ein Installationsbutton oder ein Installationshinweis sinnvoll ist.
+- [ ] App über HTTPS installieren, nach „Offline verfügbar“ im Flugmodus neu öffnen und ein PNG exportieren.
+- [ ] Festlegen und umsetzen, wie neue App-Versionen aktiviert werden, ohne laufende Arbeiten zu verlieren. Den Cache-Wechsel mit einer geänderten Vorlage testen.
+- [ ] Den Ablauf vom Push bis zur Aktualisierung der installierten App ohne Neuinstallation oder Löschen von Websitedaten prüfen und in der README dokumentieren.
+
+### 4. Praxistests und Robustheit
+
+- [ ] Mehrere echte frackwürdig-Posts auf dem Handy erstellen und Probleme sowie fehlende Funktionen festhalten.
+- [ ] Auf Android und iOS Galerieauswahl, Zuschnitt, Bildschirmtastatur, feste Navigation und Karussell im Hoch- und Querformat prüfen.
+- [ ] Auf beiden Plattformen PNG in der Galerie prüfen und das native Teilen testen, sofern verfügbar.
+- [ ] Auf schwächeren Geräten große Fotos, mehrere Vorschauen und lange Texte testen.
+- [ ] Fehlerhafte Vorlagen und fehlende Grafiken einzeln abfangen, damit die übrigen Vorlagen nutzbar bleiben.
+
+### Feature-Backlog
+
+#### 5. Layoutlogik und freier Post
+
+- [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
+- [ ] Freiform-Dekorationen ermöglichen. Vorab Bedienung und Auswirkungen auf Rezeptformat, Layout-Engine, Renderer und Konfigurator klären.
+- [ ] Layout-Engine vereinfachen (Es gibt nur Text-Bild, Bild-Text, Vollbild, und nur-Text). Die Position der Grenze soll in "Anpassen" verschiebbar gemacht werden. Bilder sind dann entweder gerahmt oder randlos (über die gesamte Breite). Für die Randlosen Bilder sollen auch ein paar Modifier zur Verfügung stehen.
+
+**Offene Ideen** sind noch nicht zur Umsetzung beschlossen.
+
+- [ ] Automatische Zwischenspeicherung des aktuellen Posts prüfen.
+- [ ] Textdekorationen wie Unterstreichungen, Textmarker und Rahmen besprechen.
+- [ ] Bedarf an quadratischen Posts (1:1) und Storys (9:16) klären.
+- [ ] Kontaktbogen zum Vergleich mehrerer Testfälle in der Entwickler-Vorschau erwägen.
+
+#### 6. Moduswahl und Auftrittsankündigungen
 
 Für eine spätere Ausbaustufe vorgesehen. Vor der Umsetzung die Datenfelder und das Ankündigungslayout abstimmen.
 
@@ -71,26 +102,12 @@ Für eine spätere Ausbaustufe vorgesehen. Vor der Umsetzung die Datenfelder und
 - [ ] Ankündigung nach Auswahl des Auftritts gemäß Designguide automatisch erstellen und ohne weitere Konfiguration zum Export führen.
 - [ ] Startseite mit den Auswahlkarten „Freier Post“ und „Auftrittsankündigung“ nach dem Mockup umsetzen.
 
-### Veröffentlichung und PWA
+### Bereits erledigt · Freier Post
 
-- [ ] Hosting festlegen und bei Wahl von GitHub Pages das Repository dafür vorbereiten.
-- [ ] Am tatsächlichen HTTPS-Unterpfad prüfen, ob Vorlagen, Schriften, Grafiken, Manifest und Service Worker laden.
-- [ ] Festlegen und umsetzen, wie neue App-Versionen aktiviert werden, ohne laufende Arbeiten zu verlieren. Den Cache-Wechsel mit einer geänderten Vorlage testen.
-- [ ] Entscheiden, ob ein Installationsbutton oder ein Installationshinweis sinnvoll ist.
-
-### Gerätetests und Robustheit
-
-- [ ] Auf Android und iOS Galerieauswahl, Zuschnitt, Bildschirmtastatur, feste Navigation und Karussell im Hoch- und Querformat prüfen.
-- [ ] Auf beiden Plattformen PNG in der Galerie prüfen und das native Teilen testen, sofern verfügbar.
-- [ ] App über HTTPS installieren, nach „Offline verfügbar“ im Flugmodus neu öffnen und ein PNG exportieren.
-- [ ] Auf schwächeren Geräten große Fotos, mehrere Vorschauen und lange Texte testen.
-- [ ] Fehlerhafte Vorlagen und fehlende Grafiken einzeln abfangen, damit die übrigen Vorlagen nutzbar bleiben.
-
-### Ideen zur Entscheidung
-
-Diese Punkte sind noch nicht zur Umsetzung beschlossen.
-
-- [ ] Automatische Zwischenspeicherung des aktuellen Posts prüfen.
-- [ ] Textdekorationen wie Unterstreichungen, Textmarker und Rahmen besprechen.
-- [ ] Bedarf an quadratischen Posts (1:1) und Storys (9:16) klären.
-- [ ] Kontaktbogen zum Vergleich mehrerer Testfälle in der Entwickler-Vorschau erwägen.
+- [x] „Foto unten · Randlos“ mit Foto unten über die gesamte Breite erstellen.
+- [x] „Foto oben · Randlos“ mit optionaler Logoüberlagerung und schaltbarer Hinterlegung erstellen.
+- [x] Beide Vorlagen in den Katalog aufnehmen und mit und ohne Logo, verschiedenen Fotoformaten und langen Texten prüfen.
+- [x] Textausrichtung, Vollbildposition, Hinterlegung, inverse Schrift und Textbearbeitung mit Live-Vorschau ergänzen.
+- [x] Längere Texte in „Nur Text“ ermöglichen.
+- [x] Namen der Layouts vereinheitlichen.
+- [x] Logo an den seitlichen Layouträndern ausrichten.

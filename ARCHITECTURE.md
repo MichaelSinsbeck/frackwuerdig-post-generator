@@ -7,6 +7,8 @@ Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md
 | Einstieg | Zuständigkeit |
 |---|---|
 | [Generator](apps/post-generator/main.js) | Eingabestatus, Vorlagenfilter, Vorschaukarten, Anpassungen pro Vorlage, Export und Teilen. |
+| [Textoptionen](apps/post-generator/text.js) | Textanpassungen und Bearbeitung mit Live-Vorschau im Generator. |
+| [Fotoeffekte](apps/post-generator/effects.js) | Auswahl für Kanten, Befestigung und Rotation. [modifiers.js](packages/shared/modifiers.js) definiert die Optionen, [decorations.js](packages/renderer/decorations.js) zeichnet die Effekte. |
 | [Konfigurator](apps/template-editor/main.js) | Bearbeiteter Baum, Auswahl, Verlauf, Import/Export und separate Testdaten. [fields.js](apps/template-editor/fields.js) erzeugt die Eigenschaften und Freigaben. |
 | [Entwickler-Vorschau](apps/preview/main.js) | Eigener Einstieg über [index.html](index.html) im Projektstamm. Lädt Testfälle und Rezepte unabhängig voneinander und ruft Engine und Renderer direkt auf. |
 | [Gemeinsame Schicht](packages/shared/studio.js) | Initialisierung der Haupt-Apps, Laden von Fonts, Assets und Rezepten, Validierung, Formaterkennung und Farbvarianten. [crop.js](packages/shared/crop.js) wird von allen drei Oberflächen verwendet. |
