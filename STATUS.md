@@ -72,7 +72,7 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] Unter iOS im Flugmodus über den Home-Bildschirm gestartet und ein PNG erfolgreich exportiert.
 - [x] Nach dem Ausschalten des Flugmodus lud die App auf Android die Vorlagen wieder korrekt. Der zuvor einmal beobachtete Hänger bei „Lade Vorlagen“ trat beim erneuten Test nicht auf.
 - [x] Automatische Prüfung beim Start, nach 30 Minuten im Hintergrund und bei Rückkehr ins Netz umgesetzt. Cache-Wechsel mit geänderter Vorlage lokal getestet. Vorübergehende Build-Anzeige im Export.
-- [ ] Erste Fassung mit Build-Anzeige auf den installierten Geräten übernehmen. Erst danach die zweite Fassung veröffentlichen.
+- [x] Erste Fassung mit Build-Anzeige auf einem installierten Gerät nach mehreren Anläufen bestätigt. Zweite Fassung am Platzhalter „Frack an, Bühne frei!“ im Überschriftenfeld erkennbar.
 - [ ] Den Ablauf vom Push bis zur Aktualisierung der installierten App ohne Neuinstallation oder Löschen von Websitedaten prüfen und mit der [Anleitung](README.md#updates-der-installierten-app) abgleichen.
 
 ### 4. Praxistests und Robustheit
