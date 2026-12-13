@@ -28,7 +28,7 @@ Beim Start und nach „Neuen Post erstellen“ sind Überschrift und Foto voraus
 
 ## Letzter Teststand
 
-Mit der automatischen Updatefunktion bestanden in frischen Firefox-Profilen 105 Prüfungen der Haupt-Apps und 99 der Vorschau. Der [Build-Test](tests/test_pages.py) prüft die Kennung bei Dokumentations- und Vorlagenänderungen sowie die Prüfsummen. Ein separater lokaler Firefox-Test mit mehreren Pages-Ausgaben bestätigte den Wechsel bei leerem Formular, die Prüfung nach simulierten 31 Minuten im Hintergrund, den Erhalt der Überschrift bis zum Neustart des Posts und die weitere Offline-Nutzung nach einer beschädigten Vorlage.
+Mit der automatischen Updatefunktion bestanden in frischen Firefox-Profilen 107 Prüfungen der Haupt-Apps und 99 der Vorschau. Der [Build-Test](tests/test_pages.py) prüft die Kennung bei Dokumentations- und Vorlagenänderungen sowie die Prüfsummen. Ein separater lokaler Firefox-Test mit mehreren Pages-Ausgaben bestätigte den Wechsel bei leerem Formular, die Prüfung nach simulierten 31 Minuten im Hintergrund, den Erhalt der Überschrift bis zum Neustart des Posts und die weitere Offline-Nutzung nach einer beschädigten Vorlage.
 
 Am 13. Dezember 2026 bestanden beide Testsuiten auf Commit `4ce4b16` in Firefox im Headless-Modus mit jeweils einem frischen temporären Profil.
 
@@ -73,7 +73,8 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] Nach dem Ausschalten des Flugmodus lud die App auf Android die Vorlagen wieder korrekt. Der zuvor einmal beobachtete Hänger bei „Lade Vorlagen“ trat beim erneuten Test nicht auf.
 - [x] Automatische Prüfung beim Start, nach 30 Minuten im Hintergrund und bei Rückkehr ins Netz umgesetzt. Cache-Wechsel mit geänderter Vorlage lokal getestet. Vorübergehende Build-Anzeige im Export.
 - [x] Erste Fassung mit Build-Anzeige auf einem installierten Gerät nach mehreren Anläufen bestätigt. Zweite Fassung am Platzhalter „Frack an, Bühne frei!“ im Überschriftenfeld erkennbar.
-- [ ] Den Ablauf vom Push bis zur Aktualisierung der installierten App ohne Neuinstallation oder Löschen von Websitedaten prüfen und mit der [Anleitung](README.md#updates-der-installierten-app) abgleichen.
+- [x] Automatischer Wechsel auf Android ohne Neuinstallation bestätigt. Beim Neuladen wanderte „Weiter“ aus dem sichtbaren Bereich, bis die App erneut in den Vordergrund kam.
+- [ ] Korrektur der sichtbaren Höhe nach Update auf Android prüfen. Die simulierte Verkleinerung und anschließende Wiederherstellung bestehen in Firefox.
 
 ### 4. Praxistests und Robustheit
 

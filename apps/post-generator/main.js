@@ -145,12 +145,14 @@ function showAdjustments(){
   effectMenu($("effects"),slide,app,update("modifiers"));
   textMenu(slide,update("text"));
 }
-// Einige mobile Browser verkleinern bei der Tastatur nur den sichtbaren Bereich.
-function fitKeyboard(){
+// Nach einem PWA-Neustart kann 100dvh über den sichtbaren Bereich hinausragen.
+// Beim Zoomen bleibt die Layoutbreite und -höhe des Dokuments unverändert.
+function fitViewport(){
   const view=window.visualViewport;
   const typing=document.activeElement.matches("#elements textarea");
   const reduced=typing && view?.scale===1 && view.height<window.innerHeight-80;
-  document.body.style.height=reduced?view.height+"px":"";
+  const height=view && view.scale===1 ? Math.min(view.height,innerHeight) : innerHeight;
+  document.body.style.maxHeight=height>0 ? height+"px" : "";
   const dialog=$("textDialog");
   if(view && dialog.open && view.scale===1){
     dialog.style.setProperty("--available",view.height-12+"px");
@@ -159,10 +161,19 @@ function fitKeyboard(){
   }
   if(reduced) document.activeElement.scrollIntoView({block:"nearest"});
 }
-window.visualViewport?.addEventListener("resize",fitKeyboard);
-window.visualViewport?.addEventListener("scroll",fitKeyboard);
-$("elements").addEventListener("focusin",fitKeyboard);
-$("elements").addEventListener("focusout",fitKeyboard);
+fitViewport();
+window.addEventListener("pageshow",()=>{
+  fitViewport();
+  requestAnimationFrame(fitViewport);
+});
+window.addEventListener("resize",fitViewport);
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden) requestAnimationFrame(fitViewport);
+});
+window.visualViewport?.addEventListener("resize",fitViewport);
+window.visualViewport?.addEventListener("scroll",fitViewport);
+$("elements").addEventListener("focusin",fitViewport);
+$("elements").addEventListener("focusout",fitViewport);
 function scrollArea(){
   return $(["entry","choice","adjustments","finish"][step]);
 }

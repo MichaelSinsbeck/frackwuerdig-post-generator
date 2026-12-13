@@ -31,6 +31,21 @@ async function test(){
   const defaults=()=>Array.from(g("elements").querySelectorAll("input:checked"),el=>el.dataset.field).join() === "ueberschrift,foto"
     && g("unterueberschrift").hidden && g("kommentar").hidden && !g("upload").hidden;
   check(defaults(),"Nur Überschrift und Foto beim Start");
+  // Nach einem PWA-Update kann die sichtbare Höhe kleiner als 100dvh sein.
+  const win=mobile.contentWindow, view=win.visualViewport;
+  if(view){
+    const footer=mobile.contentDocument.querySelector("footer");
+    try{
+      Object.defineProperty(view,"height",{configurable:true,value:mobile.clientHeight-64});
+      win.dispatchEvent(new Event("pageshow"));
+      await new Promise(resolve=>win.requestAnimationFrame(resolve));
+      check(footer.getBoundingClientRect().bottom<=view.height,"Fußnavigation nach Update im sichtbaren Bereich");
+    }finally{
+      delete view.height;
+      view.dispatchEvent(new Event("resize"));
+    }
+    check(Math.abs(footer.getBoundingClientRect().bottom-mobile.clientHeight)<1,"Volle Höhe nach Größenwechsel");
+  }
   const textButton=(key,value)=>g("textOptions").querySelector('[data-option="'+key+'"] [value="'+value+'"]');
   const textSelected=(key,value)=>textButton(key,value)?.getAttribute("aria-pressed")==="true";
   const draft=key=>g("textFields").querySelector('[name="'+key+'"]');
