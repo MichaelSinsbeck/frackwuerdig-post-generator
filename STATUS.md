@@ -74,7 +74,7 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] Automatische Prüfung beim Start, nach 30 Minuten im Hintergrund und bei Rückkehr ins Netz umgesetzt. Cache-Wechsel mit geänderter Vorlage lokal getestet. Vorübergehende Build-Anzeige im Export.
 - [x] Erste Fassung mit Build-Anzeige auf einem installierten Gerät nach mehreren Anläufen bestätigt. Zweite Fassung am Platzhalter „Frack an, Bühne frei!“ im Überschriftenfeld erkennbar.
 - [x] Automatischer Wechsel auf Android ohne Neuinstallation bestätigt. Beim Neuladen wanderte „Weiter“ aus dem sichtbaren Bereich, bis die App erneut in den Vordergrund kam.
-- [ ] Korrektur der sichtbaren Höhe nach Update auf Android prüfen. Die simulierte Verkleinerung und anschließende Wiederherstellung bestehen in Firefox.
+- [x] Android-Test mit Build `bd9532cd454aa23e` bestanden. „Weiter“ ist nach dem Update ohne App-Wechsel wieder an der richtigen Stelle. Der Button bewegt sich beim Neuladen kurz. Das ist vorerst akzeptiert.
 
 ### 4. Praxistests und Robustheit
 
