@@ -3,7 +3,9 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
+import subprocess
 import sys
 
 target = Path(sys.argv[1])
@@ -47,6 +49,20 @@ for name in json.loads(manifest.read_text(encoding="utf-8")):
     recipe = manifest.parent / name
     json.loads(recipe.read_text(encoding="utf-8"))
     publish(recipe)
+
+# Bei Pages das letzte erreichbare Release samt Tag-Datum verwenden.
+if Path(".git").exists():
+    def git(*args):
+        return subprocess.check_output(["git", *args], text=True).strip()
+
+    tag = git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "--always")
+    if re.fullmatch(r"v[0-9]+(?:[.][0-9]+){2}", tag):
+        date = git("for-each-ref", "--format=%(creatordate:short)", f"refs/tags/{tag}")
+        html = target / "index.html"
+        text = html.read_text(encoding="utf-8")
+        text = re.sub(r'id="version">[^<]*', f'id="version">{tag[1:]}', text)
+        text = re.sub(r'id="released" datetime="[^"]*"', f'id="released" datetime="{date}"', text)
+        html.write_text(text, encoding="utf-8")
 
 # Vor dem Einsetzen der Kennung hashen, damit der Build reproduzierbar bleibt.
 files = sorted(p for p in target.rglob("*") if p.is_file())

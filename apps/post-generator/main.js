@@ -200,7 +200,7 @@ function page(next){
   $("finish").hidden=step<2;
   $("adjustments").hidden=$("toExport").hidden=step!==2;
   $("finish").classList.toggle("editing",step===2);
-  $("png").hidden=$("restart").hidden=$("offline").hidden=step!==3;
+  $("png").hidden=$("restart").hidden=step!==3;
   $("back").hidden=step===0;
   $("share").hidden=step!==3 || !(navigator.share && navigator.canShare?.({files:[new File(["png"],"post.png",{type:"image/png"})]}));
   if(step===1) go(current);
@@ -412,7 +412,15 @@ async function exportPost(share){
 $("png").onclick=()=>exportPost(false);
 $("share").onclick=()=>exportPost(true);
 
-$("restart").onclick=()=>{
+$("info").onclick=()=>$("about").showModal();
+$("closeInfo").onclick=()=>$("about").close();
+$("freePost").onclick=()=>{
+  $("home").hidden=true;
+  $("editor").hidden=false;
+  $("homeBack").focus({preventScroll:true});
+  updateShadow();
+};
+$("homeBack").onclick=$("restart").onclick=()=>{
   request++;picking=false;
   photo=crop=preferred=undefined;
   current=0;
@@ -426,12 +434,14 @@ $("restart").onclick=()=>{
   for(const key of Object.keys(roles)) $(key).value="";
   resetFields();
   page(0);
-  steps[0].focus();
+  $("editor").hidden=true;
+  $("home").hidden=false;
+  $("freePost").focus({preventScroll:true});
   applyUpdate();
 };
 
 resetFields();
-const applyUpdate=setupUpdates($("offline"),()=>step!==0 || picking || photo ||
+const applyUpdate=setupUpdates(()=>step!==0 || picking || photo ||
   Object.keys(roles).some(key=>$(key).value) ||
   [...toggles].some(toggle=>toggle.checked!==toggle.defaultChecked));
 studio().then(value=>{

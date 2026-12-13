@@ -6,7 +6,9 @@ Gruppenmitglieder sollen ohne grafische Vorkenntnisse wiedererkennbare Posts ers
 
 ## Postgenerator · Mobile First
 
-„Freier Post“ steht als kompakte Moduszeile über den vier Schritten. Fortschritt und Fußnavigation bleiben sichtbar. Dazwischen scrollt der Arbeitsbereich. In „Anpassen“ bleibt die Vorschau über den scrollbaren Einstellungen stehen. Rücknavigation erhält alle Eingaben. Im Export beginnt „Neuen Post erstellen“ mit leeren Feldern.
+Die Startseite zeigt das Logo, den Infobutton und die Karten „Auftrittsankündigung“ (vorerst deaktiviert) und „Freier Post“. Unter ⓘ stehen Version, Release-Datum, Build, Offline-Status und die Updateprüfung.
+
+„Freier Post“ steht als kompakte Moduszeile über den vier Schritten. Fortschritt und Fußnavigation bleiben sichtbar. Dazwischen scrollt der Arbeitsbereich. In „Anpassen“ bleibt die Vorschau über den scrollbaren Einstellungen stehen. Die Rücknavigation zwischen den vier Schritten erhält alle Eingaben. Der Pfeil zur Moduswahl und „Neuen Post erstellen“ im Export verwerfen den Post und öffnen die Startseite.
 
 1. **Inhalte.** Häkchen stehen links direkt neben Überschrift, Unterüberschrift, Fließtext und Foto in dieser Reihenfolge. Überschrift und Foto sind vorausgewählt. Die Überschrift ist Pflicht. Deaktivierte Felder werden ausgeblendet und für die Gestaltung ausgelassen. Beispieltexte sind Platzhalter. „Fließtext“ ist die Bezeichnung in der mobilen Oberfläche für die Rolle `kommentar`, die im Konfigurator „Kommentar“ heißt.
 2. **Layout.** Erst nach der Eingabe passende Vorlagen mit echten Renderings zeigen. Erforderliche, optionale und nicht unterstützte Inhalte sowie das Bildformat berücksichtigen. Das Karussell lässt sich ohne Einrasten frei scrollen. Die mittigste Karte ist ausgewählt und gold markiert. Antippen und Pfeile zentrieren die gewünschte Karte. Bei keinem Treffer einen verständlichen Grund und eine Korrekturmöglichkeit nennen.
@@ -47,7 +49,7 @@ Die gestalterische Referenz ist der **frackwürdig Design Guide, Version 1, Deze
 
 ## Späterer Umfang
 
-**Moduswahl.** Später führt eine Startseite mit Auswahlkarten zu „Freier Post“ und „Auftrittsankündigung“. Bei einer Ankündigung soll die Wahl des Auftritts genügen. Die App erstellt den Post automatisch ohne weitere Konfiguration.
+**Auftrittsankündigung.** Die Karte wird nach Umsetzung dieses Modus freigeschaltet. Bei einer Ankündigung soll die Wahl des Auftritts genügen. Die App erstellt den Post automatisch ohne weitere Konfiguration.
 
 **Terminankündigungen.** Zuerst das engere Rezept und die Zuordnung der Daten verbindlich klären. Der Guide nennt Titel, Datum, Auftrittstyp, Uhrzeit, Ort und „Eintritt frei“. Geplant sind kommende Termine aus `public/data/auftritte.json`, Übernahme von Titel und Datum sowie ergänzende Angaben aus Daten oder zentralen Vorgaben. ISO-Daten als lokale Kalendertage behandeln. Ausgabe etwa „1. Juli 2027“, „20 Uhr“ oder „19:30 Uhr“. Online aktualisieren und bei Fehlern den letzten gültigen Stand mit Aktualisierungsdatum zeigen.
 

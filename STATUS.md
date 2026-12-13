@@ -11,7 +11,7 @@ Der geprüfte MVP-Stand ist `v0.1.0` (Commit `4ce4b16`). Beide Haupt-Apps sind l
 
 ## Was funktioniert
 
-Beim Start und nach „Neuen Post erstellen“ sind Überschrift und Foto vorausgewählt. Das Logo ist standardmäßig sichtbar und wird unter „Anpassen“ für alle Layouts geschaltet. Die Gruppe „Foto“ enthält Zuschnitt und freigegebene Effekte.
+Beim Einstieg in „Freier Post“ sind Überschrift und Foto vorausgewählt. Das Logo ist standardmäßig sichtbar und wird unter „Anpassen“ für alle Layouts geschaltet. Die Gruppe „Foto“ enthält Zuschnitt und freigegebene Effekte.
 
 | Bereich | Aktueller Stand |
 |---|---|
@@ -28,7 +28,7 @@ Beim Start und nach „Neuen Post erstellen“ sind Überschrift und Foto voraus
 
 ## Letzter Teststand
 
-Mit der automatischen Updatefunktion bestanden in frischen Firefox-Profilen 107 Prüfungen der Haupt-Apps und 99 der Vorschau. Der [Build-Test](tests/test_pages.py) prüft die Kennung bei Dokumentations- und Vorlagenänderungen sowie die Prüfsummen. Ein separater lokaler Firefox-Test mit mehreren Pages-Ausgaben bestätigte den Wechsel bei leerem Formular, die Prüfung nach simulierten 31 Minuten im Hintergrund, den Erhalt der Überschrift bis zum Neustart des Posts und die weitere Offline-Nutzung nach einer beschädigten Vorlage.
+Mit der automatischen Updatefunktion bestanden in frischen Firefox-Profilen 117 Prüfungen der Haupt-Apps und 99 der Vorschau. Der [Build-Test](tests/test_pages.py) prüft die Kennung bei Dokumentations- und Vorlagenänderungen sowie die Prüfsummen. Ein separater lokaler Firefox-Test mit mehreren Pages-Ausgaben bestätigte den Wechsel bei leerem Formular, die Prüfung nach simulierten 31 Minuten im Hintergrund, den Erhalt der Überschrift bis zum Neustart des Posts und die weitere Offline-Nutzung nach einer beschädigten Vorlage.
 
 Am 13. Dezember 2026 bestanden beide Testsuiten auf Commit `4ce4b16` in Firefox im Headless-Modus mit jeweils einem frischen temporären Profil.
 
@@ -101,7 +101,7 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 #### 6. Moduswahl und Auftrittsankündigungen
 
-- [ ] Informationsbutton auf der späteren Moduswahl für Version, Offline-Status und Updates ergänzen. Vorübergehende Build-Anzeige im Export dann entfernen.
+- [x] Infodialog mit Version, Release-Datum, Build, Offline-Status und manueller Updateprüfung auf der Startseite. Build-Anzeige im Export entfernt.
 
 Für eine spätere Ausbaustufe vorgesehen. Vor der Umsetzung die Datenfelder und das Ankündigungslayout abstimmen.
 
@@ -110,7 +110,7 @@ Für eine spätere Ausbaustufe vorgesehen. Vor der Umsetzung die Datenfelder und
 - [ ] Auswahl kommender Auftritte mit lokalem Datum und deutscher Zeitangabe umsetzen.
 - [ ] Termine online aktualisieren und bei Ladefehlern den letzten gültigen Stand mit Aktualisierungsdatum anzeigen.
 - [ ] Ankündigung nach Auswahl des Auftritts gemäß Designguide automatisch erstellen und ohne weitere Konfiguration zum Export führen.
-- [ ] Startseite mit den Auswahlkarten „Freier Post“ und „Auftrittsankündigung“ nach dem Mockup umsetzen.
+- [x] Moduswahl mit „Auftrittsankündigung“ (deaktiviert) und „Freier Post“. Rückkehr zur Startseite verwirft den Post.
 
 
 #### 7. Kleinigkeiten

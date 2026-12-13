@@ -27,6 +27,29 @@ const clickNode=id=>e("tree").querySelector('[data-node="'+id+'"]').click();
 const clickField=key=>g("elements").querySelector('[data-field="'+key+'"]').click();
 async function test(){
   await wait(()=>g("choose")&&!g("choose").disabled&&e("export")&&!e("export").disabled,"Start");
+  check(!g("home").hidden && g("editor").hidden && g("announcement").disabled,"Moduswahl beim Start");
+  check(g("home").querySelector("img").naturalWidth>0,"Logo auf Startseite");
+  for(const width of [320,390,430]){
+    mobile.width=width;
+    check(g("home").querySelector(".modes").scrollWidth<=width,"Moduswahl ohne Überbreite bei "+width);
+  }
+  mobile.width=390;
+  g("info").click();
+  check(g("about").open && g("version").textContent && g("released").dateTime,"Release-Information");
+  if("serviceWorker" in mobile.contentWindow.navigator){
+    await wait(()=>!g("checkUpdate").disabled,"Updateprüfung verfügbar");
+    g("checkUpdate").click();
+    await wait(()=>!g("checkUpdate").disabled,"Updateprüfung abgeschlossen");
+    check(g("updateStatus").textContent==="Die App ist aktuell.","Manuelle Updateprüfung");
+  }
+  g("closeInfo").click();
+  g("freePost").click();
+  g("ueberschrift").value="Verwerfen";
+  clickField("foto");
+  g("homeBack").click();
+  check(!g("home").hidden && g("editor").hidden,"Zurück zur Moduswahl");
+  g("freePost").click();
+  check(!g("ueberschrift").value && !g("editor").hidden,"Eingaben verworfen");
   check(mobile.contentDocument.documentElement.scrollWidth<=390,"Überbreite Eingabe");
   const defaults=()=>Array.from(g("elements").querySelectorAll("input:checked"),el=>el.dataset.field).join() === "ueberschrift,foto"
     && g("unterueberschrift").hidden && g("kommentar").hidden && !g("upload").hidden;
@@ -393,13 +416,15 @@ async function test(){
   set(e("templates"),"0");
   if("serviceWorker" in mobile.contentWindow.navigator){
     await wait(()=>g("offline").textContent.includes("Offline verfügbar"),"Service Worker");
-    check(g("offline").querySelector("small")?.textContent==="Build lokal","Lokale Build-Anzeige");
+    check(g("build").textContent==="lokal","Lokale Build-Anzeige");
     const cache=await caches.open((await caches.keys()).find(key=>key.startsWith("frack-post-")));
     check(await cache.match("../apps/post-generator/") && await cache.match("../public/templates/fotopost.v1.json") &&
       await cache.match("../public/assets/decorations/torn-edge.svg") && await cache.match("../packages/renderer/decorations.js"),"Offline-Cache");
   }
   g("choose").click();
   g("adjust").click();g("toExport").click();g("restart").click();
+  check(!g("home").hidden && g("editor").hidden,"Neuer Post führt zur Moduswahl");
+  g("freePost").click();
   check(!g("entry").hidden && !g("ueberschrift").value && g("thumb").hidden && !strip.children.length,"Neuer Post");
   check(defaults(),"Vorauswahl für neuen Post");
   output.textContent="OK · "+count+" Prüfungen";

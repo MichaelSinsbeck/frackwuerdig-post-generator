@@ -2,13 +2,16 @@
 const build="lokal";
 const pause=30*60*1000;
 
-export function setupUpdates(status,hasWork){
+export function setupUpdates(hasWork){
   const workers=navigator.serviceWorker;
-  const show=text=>{
-    const version=document.createElement("small");
-    version.textContent="Build "+build;
-    status.replaceChildren(text,document.createElement("br"),version);
-  };
+  const button=document.getElementById("checkUpdate");
+  const status=document.getElementById("offline");
+  const feedback=document.getElementById("updateStatus");
+  document.getElementById("build").textContent=build;
+  const released=document.getElementById("released");
+  released.textContent=new Intl.DateTimeFormat("de-DE",{dateStyle:"long",timeZone:"UTC"})
+    .format(new Date(released.dateTime));
+  const show=text=>{status.textContent=text;};
   if(!workers){
     show("Offline-Speicherung nicht verfügbar");
     return ()=>{};
@@ -36,7 +39,13 @@ export function setupUpdates(status,hasWork){
   function watch(worker){
     if(!worker) return;
     worker.addEventListener("statechange",()=>{
-      if(worker.state==="installed") apply();
+      if(worker.state==="installed"){
+        if(registration.active) feedback.textContent="Update bereit. Schließe ggf. weitere Fenster der App.";
+        apply();
+      }
+      if(worker.state==="redundant" && worker!==registration.active){
+        feedback.textContent="Update konnte nicht geladen werden.";
+      }
     });
   }
   function check(){
@@ -45,6 +54,27 @@ export function setupUpdates(status,hasWork){
       registration.update().catch(()=>{}); // Offline bleibt der aktive Cache nutzbar.
     }
   }
+  button.onclick=async()=>{
+    button.disabled=true;
+    feedback.textContent="Suche nach Updates …";
+    try{
+      if(!navigator.onLine){
+        feedback.textContent="Für die Suche brauchst du eine Internetverbindung.";
+        return;
+      }
+      await registration.update();
+      if(registration.waiting){
+        feedback.textContent="Update bereit. Schließe ggf. weitere Fenster der App.";
+        apply();
+      }else{
+        feedback.textContent=registration.installing ? "Update wird geladen …" : "Die App ist aktuell.";
+      }
+    }catch{
+      feedback.textContent="Die Updateprüfung ist fehlgeschlagen. Versuche es später erneut.";
+    }finally{
+      button.disabled=false;
+    }
+  };
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden){
       hiddenAt=Date.now();
@@ -62,7 +92,10 @@ export function setupUpdates(status,hasWork){
     watch(reg.installing);
     if(reg.active) check();
     return workers.ready;
-  }).then(()=>show("Offline verfügbar"))
+  }).then(()=>{
+    show("Offline verfügbar");
+    button.disabled=false;
+  })
     .catch(()=>show("Offline-Speicherung nicht verfügbar"));
   return apply;
 }
