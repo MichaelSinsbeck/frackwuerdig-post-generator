@@ -88,6 +88,7 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 #### 5. Layoutlogik und freier Post
 
+- [ ] Insta-Stories haben ein anderes Seitenverhältnis und eine andere Auflösung - wann wähle ich die?
 - [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
 - [ ] Freiform-Dekorationen ermöglichen. Vorab Bedienung und Auswirkungen auf Rezeptformat, Layout-Engine, Renderer und Konfigurator klären.
 - [ ] Layout-Engine vereinfachen (Es gibt nur Text-Bild, Bild-Text, Vollbild, und nur-Text). Die Position der Grenze soll in "Anpassen" verschiebbar gemacht werden. Bilder sind dann entweder gerahmt oder randlos (über die gesamte Breite). Für die Randlosen Bilder sollen auch ein paar Modifier zur Verfügung stehen.
