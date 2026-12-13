@@ -378,6 +378,7 @@ async function test(){
   set(e("templates"),"0");
   if("serviceWorker" in mobile.contentWindow.navigator){
     await wait(()=>g("offline").textContent.includes("Offline verfügbar"),"Service Worker");
+    check(g("offline").querySelector("small")?.textContent==="Build lokal","Lokale Build-Anzeige");
     const cache=await caches.open((await caches.keys()).find(key=>key.startsWith("frack-post-")));
     check(await cache.match("../apps/post-generator/") && await cache.match("../public/templates/fotopost.v1.json") &&
       await cache.match("../public/assets/decorations/torn-edge.svg") && await cache.match("../packages/renderer/decorations.js"),"Offline-Cache");

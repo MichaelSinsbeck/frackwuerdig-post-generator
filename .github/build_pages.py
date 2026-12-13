@@ -1,4 +1,6 @@
 """Erstellt die statische Pages-Ausgabe aus dem Projektstamm."""
+import base64
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -9,7 +11,7 @@ target.mkdir()  # Nur in ein neues Verzeichnis schreiben.
 
 # Im Deployment liegt der Generator direkt an der Projektadresse.
 app = Path("apps/post-generator")
-for name in ("index.html", "style.css", "main.js", "effects.js", "text.js",
+for name in ("index.html", "style.css", "main.js", "pwa.js", "effects.js", "text.js",
              "sw.js", "app.webmanifest", "icon-192.png", "icon-512.png"):
     source = app / name
     if source.suffix == ".png":
@@ -44,3 +46,34 @@ for name in json.loads(manifest.read_text(encoding="utf-8")):
     recipe = manifest.parent / name
     json.loads(recipe.read_text(encoding="utf-8"))
     publish(recipe)
+
+# Vor dem Einsetzen der Kennung hashen, damit der Build reproduzierbar bleibt.
+files = sorted(p for p in target.rglob("*") if p.is_file())
+digest = hashlib.sha256()
+for path in files:
+    digest.update(path.relative_to(target).as_posix().encode() + b"\0")
+    digest.update(hashlib.sha256(path.read_bytes()).digest())
+build = digest.hexdigest()[:16]
+print("Build", build)
+
+
+def replace_once(path, marker, value):
+    text = path.read_text(encoding="utf-8")
+    if text.count(marker) != 1:
+        raise ValueError(f"{path}: {marker}")
+    path.write_text(text.replace(marker, value), encoding="utf-8")
+
+
+worker = target / "sw.js"
+for path in (worker, target / "pwa.js"):
+    replace_once(path, 'const build="lokal";', f'const build="{build}";')
+
+# Prüfsummen verhindern, dass Dateien verschiedener Deployments vermischt werden.
+integrity = {}
+for path in files:
+    if path == worker or path.suffix == ".txt":
+        continue
+    checksum = hashlib.sha256(path.read_bytes()).digest()
+    integrity[path.relative_to(target).as_posix()] = "sha256-" + base64.b64encode(checksum).decode()
+integrity["./"] = integrity["index.html"]
+replace_once(worker, "const integrity=null;", f"const integrity={json.dumps(integrity)};")

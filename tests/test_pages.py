@@ -1,0 +1,51 @@
+"""Prüft die Versionsbildung ohne Schreibzugriff auf die Originalvorlagen."""
+import base64
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+class PagesBuild(unittest.TestCase):
+    def test_update(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "source"
+            for folder in ("apps/post-generator", "packages", "public"):
+                shutil.copytree(root / folder, source / folder)
+
+            def build(name):
+                target = Path(work) / name
+                subprocess.run([sys.executable, root / ".github/build_pages.py", target],
+                               cwd=source, check=True)
+                worker = (target / "sw.js").read_text(encoding="utf-8")
+                client = (target / "pwa.js").read_text(encoding="utf-8")
+                version = worker.splitlines()[0]
+                self.assertRegex(version, r'^const build="[0-9a-f]{16}";$')
+                self.assertIn(version, client)
+                hashes = json.loads(worker.split("const integrity=", 1)[1].split(";")[0])
+                self.assertEqual(hashes["./"], hashes["index.html"])
+                for path in target.rglob("*"):
+                    if not path.is_file() or path.suffix == ".txt" or path.name == "sw.js":
+                        continue
+                    digest = hashlib.sha256(path.read_bytes()).digest()
+                    self.assertEqual(hashes[path.relative_to(target).as_posix()],
+                                     "sha256-" + base64.b64encode(digest).decode())
+                return version
+
+            first = build("first")
+            (source / "README.md").write_text("Neue Dokumentation", encoding="utf-8")
+            self.assertEqual(first, build("docs"))
+            recipe = source / "public/templates/textpost.v1.json"
+            data = json.loads(recipe.read_text(encoding="utf-8"))
+            data["name"] += " Test"
+            recipe.write_text(json.dumps(data), encoding="utf-8")
+            self.assertNotEqual(first, build("changed"))
+
+
+if __name__ == "__main__":
+    unittest.main()

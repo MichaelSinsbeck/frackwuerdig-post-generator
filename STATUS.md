@@ -1,13 +1,13 @@
 # Projektstand · 13. Dezember 2026
 
-Der geprüfte MVP-Stand ist `v0.1.0` (Commit `4ce4b16`). Beide Haupt-Apps sind lokal nutzbar. Die Entwickler-Vorschau ist als eigenständiges Testwerkzeug abgeschlossen. Der Generator ist seit Commit `8fada1b` auf GitHub Pages veröffentlicht. Die Abnahme auf echten Mobilgeräten steht aus.
+Der geprüfte MVP-Stand ist `v0.1.0` (Commit `4ce4b16`). Beide Haupt-Apps sind lokal nutzbar. Die Entwickler-Vorschau ist als eigenständiges Testwerkzeug abgeschlossen. Der Generator ist seit Commit `8fada1b` auf GitHub Pages veröffentlicht. Auf Android mit Chrome gelang der Offline-Start bis zum PNG-Export. Auch unter iOS gelangen der Start über den Home-Bildschirm und der PNG-Export im Flugmodus.
 
 ## Einstieg für die nächste Sitzung
 
 1. `git status --short` prüfen und vorhandene Änderungen berücksichtigen.
 2. [README](README.md) für Start, Adressen, Tests und Veröffentlichung lesen. Lokal öffnet der Projektstamm die Entwickler-Vorschau und die beiden Haupt-Apps haben eigene Unterpfade. Auf GitHub Pages öffnet die Projektadresse direkt den Generator.
 3. Je nach Aufgabe [Anforderungen](REQUIREMENTS.md), [Architektur und Einstiegspunkte](ARCHITECTURE.md) oder [Rezeptformat](LAYOUT_SPEC.md) heranziehen. Die Designquellen liegen außerhalb des Repositories, siehe Anforderungen.
-4. Vor Änderungen einen Ausgangsfall in der betroffenen App nachvollziehen. Für reine Gestaltungsänderungen zuerst prüfen, ob eine JSON-Vorlage genügt. Nach Änderungen am Generator die Cache-Version beachten.
+4. Vor Änderungen einen Ausgangsfall in der betroffenen App nachvollziehen. Für reine Gestaltungsänderungen zuerst prüfen, ob eine JSON-Vorlage genügt. Pages versioniert den Cache automatisch. Für lokale Tests ein frisches Browserprofil verwenden.
 
 ## Was funktioniert
 
@@ -28,12 +28,14 @@ Beim Start und nach „Neuen Post erstellen“ sind Überschrift und Foto voraus
 
 ## Letzter Teststand
 
+Mit der automatischen Updatefunktion bestanden in frischen Firefox-Profilen 105 Prüfungen der Haupt-Apps und 99 der Vorschau. Der [Build-Test](tests/test_pages.py) prüft die Kennung bei Dokumentations- und Vorlagenänderungen sowie die Prüfsummen. Ein separater lokaler Firefox-Test mit mehreren Pages-Ausgaben bestätigte den Wechsel bei leerem Formular, die Prüfung nach simulierten 31 Minuten im Hintergrund, den Erhalt der Überschrift bis zum Neustart des Posts und die weitere Offline-Nutzung nach einer beschädigten Vorlage.
+
 Am 13. Dezember 2026 bestanden beide Testsuiten auf Commit `4ce4b16` in Firefox im Headless-Modus mit jeweils einem frischen temporären Profil.
 
 - [Haupt-Apps](tests/apps.html) bestanden 104 Prüfungen, darunter den [Standardtext](tests/apps.js) mit manuellen und automatischen Umbrüchen. Weitere Fälle prüfen Zuschnitt, Layoutwechsel, Textoptionen und übereinstimmende Canvas-Ausgabe beider Apps.
 - [Entwickler-Vorschau](tests/preview.html) bestand 99 Prüfungen nach der Umbenennung der Layouts. Der Kombinationstest prüfte 270 Kombinationen der Fotoeffekte.
 - Eine separate Pixelmessung der Logo-SVG aus dem Cache `frack-post-v20` ergab links und rechts jeweils 64 px. Diese Messung gehört nicht zur automatisierten Testsuite.
-- Der vollständige Offline-Neustart mit anschließendem Export steht für die aktuelle Oberfläche noch aus. Weitere offene Prüfungen stehen in der To-do-Liste am Ende dieser Datei.
+- Nach Veröffentlichung von Cache v22 ließ sich der installierte Generator unter Android mit Chrome im Flugmodus neu öffnen und ein Post vollständig bis zum PNG-Export erstellen. Die aktive Cache-Version auf dem Gerät wurde nicht ausgelesen.
 
 ## Bekannte Grenzen und Stolperstellen
 
@@ -64,12 +66,14 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 ### 3. PWA und Updates
 
 - [x] Android mit Chrome: Installation und Online-Nutzung erfolgreich.
-- [ ] Installation und Start über den Home-Bildschirm auf iOS prüfen.
-- [ ] Offline-Start auf Android erneut prüfen. Mit Cache v21 zeigte Chrome im Flugmodus „Du bist offline“. Die Ursache auf dem Gerät ist offen. Lokal scheiterte v21 bei einer Startadresse mit Zusatzparametern. Mit v22 startete die Pages-Ausgabe in Firefox nach Abschalten des Testservers unter dem Projektpfad, mit `?source=home` und über `index.html`.
+- [x] App unter iOS installiert und über den Home-Bildschirm gestartet.
+- [x] Android im Flugmodus erneut geprüft. Nach dem Update gelangen Neustart und PNG-Export. Mit Cache v21 zeigte Chrome im Flugmodus „Du bist offline“. Die Ursache auf dem Gerät ist offen. Lokal scheiterte v21 bei einer Startadresse mit Zusatzparametern. Mit v22 startete die Pages-Ausgabe in Firefox nach Abschalten des Testservers unter dem Projektpfad, mit `?source=home` und über `index.html`.
 - [ ] Entscheiden, ob ein Installationsbutton oder ein Installationshinweis sinnvoll ist.
-- [ ] App über HTTPS installieren, nach „Offline verfügbar“ im Flugmodus neu öffnen und ein PNG exportieren.
-- [ ] Festlegen und umsetzen, wie neue App-Versionen aktiviert werden, ohne laufende Arbeiten zu verlieren. Den Cache-Wechsel mit einer geänderten Vorlage testen.
-- [ ] Den Ablauf vom Push bis zur Aktualisierung der installierten App ohne Neuinstallation oder Löschen von Websitedaten prüfen und in der README dokumentieren.
+- [x] Unter iOS im Flugmodus über den Home-Bildschirm gestartet und ein PNG erfolgreich exportiert.
+- [x] Nach dem Ausschalten des Flugmodus lud die App auf Android die Vorlagen wieder korrekt. Der zuvor einmal beobachtete Hänger bei „Lade Vorlagen“ trat beim erneuten Test nicht auf.
+- [x] Automatische Prüfung beim Start, nach 30 Minuten im Hintergrund und bei Rückkehr ins Netz umgesetzt. Cache-Wechsel mit geänderter Vorlage lokal getestet. Vorübergehende Build-Anzeige im Export.
+- [ ] Erste Fassung mit Build-Anzeige auf den installierten Geräten übernehmen. Erst danach die zweite Fassung veröffentlichen.
+- [ ] Den Ablauf vom Push bis zur Aktualisierung der installierten App ohne Neuinstallation oder Löschen von Websitedaten prüfen und mit der [Anleitung](README.md#updates-der-installierten-app) abgleichen.
 
 ### 4. Praxistests und Robustheit
 
@@ -96,6 +100,8 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 #### 6. Moduswahl und Auftrittsankündigungen
 
+- [ ] Informationsbutton auf der späteren Moduswahl für Version, Offline-Status und Updates ergänzen. Vorübergehende Build-Anzeige im Export dann entfernen.
+
 Für eine spätere Ausbaustufe vorgesehen. Vor der Umsetzung die Datenfelder und das Ankündigungslayout abstimmen.
 
 - [ ] Festlegen, welche Angaben aus der Auftrittsliste kommen und welche zentral vorgegeben werden.
@@ -104,6 +110,13 @@ Für eine spätere Ausbaustufe vorgesehen. Vor der Umsetzung die Datenfelder und
 - [ ] Termine online aktualisieren und bei Ladefehlern den letzten gültigen Stand mit Aktualisierungsdatum anzeigen.
 - [ ] Ankündigung nach Auswahl des Auftritts gemäß Designguide automatisch erstellen und ohne weitere Konfiguration zum Export führen.
 - [ ] Startseite mit den Auswahlkarten „Freier Post“ und „Auftrittsankündigung“ nach dem Mockup umsetzen.
+
+
+#### 7. Kleinigkeiten
+
+Schnell behebbare Bugs und Mängel
+
+- [ ] Icon für PWA verbessern -> Pinguin größer machen.
 
 ### Bereits erledigt · Freier Post
 

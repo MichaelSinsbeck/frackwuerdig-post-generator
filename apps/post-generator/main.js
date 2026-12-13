@@ -1,3 +1,4 @@
+import {setupUpdates} from "./pwa.js";
 import { $, studio, roles, orientation, picture, editCrop, download, walk, withColors, minimumScale } from "../../packages/shared/studio.js";
 import {modifiers} from "../../packages/shared/modifiers.js";
 import {styleText,textMenu,editTexts} from "./text.js";
@@ -57,16 +58,21 @@ function updateInput(){
   }
 }
 $("removePhoto").onclick=()=>{
-  request++;photo=crop=undefined;
+  request++;picking=false;photo=crop=undefined;
   clearLayoutCrops();
   active.delete("foto");
   updateInput();note();
 };
-$("pick").onclick=()=>$("file").click();
+let picking=false;
+$("pick").onclick=()=>{
+  picking=true;
+  $("file").click();
+};
+$("file").oncancel=()=>{picking=false;};
 $("file").onchange=async e=>{
   const selected=e.target.files[0];
   e.target.value="";
-  if(!selected) return;
+  if(!selected){picking=false;return;}
   const id=++request;
   try{
     const img=await picture(selected);
@@ -76,6 +82,7 @@ $("file").onchange=async e=>{
     clearLayoutCrops();
     updateInput();note();
   }catch(e){report(e);}
+  finally{if(id===request) picking=false;}
 };
 function clearLayoutCrops(){
   for(const state of settings.values()) delete state.crop;
@@ -395,7 +402,7 @@ $("png").onclick=()=>exportPost(false);
 $("share").onclick=()=>exportPost(true);
 
 $("restart").onclick=()=>{
-  request++;
+  request++;picking=false;
   photo=crop=preferred=undefined;
   current=0;
   logoMode="on";
@@ -409,16 +416,15 @@ $("restart").onclick=()=>{
   resetFields();
   page(0);
   steps[0].focus();
+  applyUpdate();
 };
 
 resetFields();
+const applyUpdate=setupUpdates($("offline"),()=>step!==0 || picking || photo ||
+  Object.keys(roles).some(key=>$(key).value) ||
+  [...toggles].some(toggle=>toggle.checked!==toggle.defaultChecked));
 studio().then(value=>{
   app=value;
   $("choose").disabled=false;
   note();
-  if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready)
-      .then(()=>{$("offline").textContent="Offline verfügbar";})
-      .catch(()=>{$("offline").textContent="Offline-Speicherung nicht verfügbar";});
-  }
 }).catch(report);
