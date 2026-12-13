@@ -47,7 +47,7 @@ Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy 
 2. Rezept als `<id>.v<version>.json` in `public/templates/` ablegen. Bei neuer Fassung `version` erhöhen. Dateinamen in [manifest.json](public/templates/manifest.json) pflegen. Die Reihenfolge bestimmt die Reihenfolge der Vorschläge.
 3. Für die Entwickler-Vorschau den Pfad bei Bedarf zusätzlich in [catalog.json](apps/preview/catalog.json) eintragen. Im Abschnitt `fixtures` stehen die gemeinsamen Testdatensätze von Konfigurator und Vorschau.
 4. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-5. Die geänderte Vorlage und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht im Export „Build lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v1` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+5. Die geänderte Vorlage und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht im Export „Build lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v2` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 

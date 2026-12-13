@@ -12,7 +12,8 @@ target.mkdir()  # Nur in ein neues Verzeichnis schreiben.
 # Im Deployment liegt der Generator direkt an der Projektadresse.
 app = Path("apps/post-generator")
 for name in ("index.html", "style.css", "main.js", "pwa.js", "effects.js", "text.js",
-             "sw.js", "app.webmanifest", "icon-192.png", "icon-512.png"):
+             "sw.js", "app.webmanifest", "pinguin-180.png", "pinguin-192.png",
+             "pinguin-512.png", "pinguin-1024.png"):
     source = app / name
     if source.suffix == ".png":
         shutil.copyfile(source, target / name)
