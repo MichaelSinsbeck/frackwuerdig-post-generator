@@ -29,6 +29,9 @@ class PagesBuild(unittest.TestCase):
                 self.assertIn(version, client)
                 hashes = json.loads(worker.split("const integrity=", 1)[1].split(";")[0])
                 self.assertEqual(hashes["./"], hashes["index.html"])
+                for resource in ("announcement.js", "public/data/auftritte.json",
+                                 "public/assets/backgrounds/background.png"):
+                    self.assertIn(resource, hashes)
                 for path in target.rglob("*"):
                     if not path.is_file() or path.suffix == ".txt" or path.name == "sw.js":
                         continue

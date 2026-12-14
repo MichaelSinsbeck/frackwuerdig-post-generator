@@ -6,3 +6,7 @@
   - Update-Regelung implementieren lassen
   - Install-Button oder ähnliches?
 
+
+
+
+- Automatische Textgrößenanpassung -> Ist aktuell noch manuell

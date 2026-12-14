@@ -1,13 +1,13 @@
 const build="lokal";
 const integrity=null;
 const prefix="frack-post-"+self.registration.scope+"-";
-const cacheName=prefix+(integrity ? build : "local-v9");
+const cacheName=prefix+(integrity ? build : "local-v14");
 
-const paths=["./","index.html","style.css","main.js","pwa.js","effects.js","text.js","app.webmanifest","pinguin-180.png","pinguin-192.png","pinguin-512.png","pinguin-1024.png",
+const paths=["./","index.html","style.css","main.js","pwa.js","effects.js","text.js","announcement.js","app.webmanifest","pinguin-180.png","pinguin-192.png","pinguin-512.png","pinguin-1024.png",
   ...["base.css","studio.js","crop.js","modifiers.js"].map(p=>"../../packages/shared/"+p),
   "../../packages/layout-engine/layout.js","../../packages/layout-engine/free-post.js","../../packages/renderer/canvas.js","../../packages/renderer/decorations.js",
   ...["torn-edge","notebook-tear","notebook-tear-02","notebook-tear-03","paperclip-front","paperclip-back","photo-corner","tape-02","tape-03"].map(n=>"../../public/assets/decorations/"+n+".svg"),
-  "../../public/data/ci.json",
+  "../../public/data/ci.json","../../public/data/auftritte.json","../../public/assets/backgrounds/background.png",
   ...["logos/logo_header.svg","decorations/tape.svg","fonts/Lexend-Regular.ttf","fonts/Lexend-Bold.ttf","fonts/CaveatBrush-Regular.ttf"].map(p=>"../../public/assets/"+p)];
 self.oninstall=e=>e.waitUntil((async()=>{
   const cache=await caches.open(cacheName);

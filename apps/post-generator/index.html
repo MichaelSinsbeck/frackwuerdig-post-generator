@@ -26,7 +26,7 @@
 <div class="modes">
 <h1>Was möchtest du erstellen?</h1>
 <p>Wähle den passenden Modus für deinen Post.</p>
-<button class="modeCard" id="announcement" disabled>
+<button class="modeCard" id="announcement">
 <svg viewBox="0 0 64 64" aria-hidden="true">
 <path fill-rule="evenodd" d="M13 11h38a8 8 0 0 1 8 8v32a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8V19a8 8 0 0 1 8-8Zm-3 15v25a3 3 0 0 0 3 3h38a3 3 0 0 0 3-3V26ZM15 11v5a4 4 0 0 0 8 0v-5Zm26 0v5a4 4 0 0 0 8 0v-5Z"/>
 <rect x="17" y="4" width="4" height="14" rx="2"/><rect x="43" y="4" width="4" height="14" rx="2"/>
@@ -34,8 +34,7 @@
 </svg>
 <span class="cardText">
 <strong>Auftritts&shy;ankündigung</strong>
-<span>Kündige euren nächsten Auftritt mit Datum, Uhrzeit und Ort an.</span>
-<small>Demnächst</small>
+<span>Wähle einen Termin oder gib die Auftrittsdaten selbst ein.</span>
 </span>
 </button>
 <button class="modeCard" id="freePost">
@@ -67,14 +66,27 @@
 <button id="homeBack" aria-label="Zur Moduswahl und Post verwerfen">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
 </button>
-Freier Post
+<span id="modeTitle">Freier Post</span>
 </div>
 <nav class="steps" aria-label="Post erstellen">
-<button aria-current="step"><span>1</span>Inhalte</button>
+<button aria-current="step"><span>1</span><strong id="stepName">Inhalte</strong></button>
 <button disabled><span>2</span>Layout</button>
 <button disabled><span>3</span>Anpassen</button>
 <button disabled><span>4</span>Export</button>
 </nav>
+<section id="events" hidden>
+<h1>Welchen Auftritt kündigst du an?</h1>
+<form id="eventForm">
+<button type="button" class="eventCard" id="manual" aria-expanded="false" aria-controls="manualFields">Termin selbst eingeben</button>
+<fieldset id="manualFields" disabled hidden>
+<label>Titel<textarea id="eventTitle" rows="2" required maxlength="160"></textarea></label>
+<label>Datum<input type="date" id="eventDate" required max="9999-12-31"></label>
+<label>Auftrittstyp<select id="eventType"><option>Improshow</option><option>Improlangform</option></select></label>
+</fieldset>
+<p id="eventNotice" hidden>Keine Termine verfügbar. Gib den Auftritt selbst ein.</p>
+<div id="eventList"></div>
+</form>
+</section>
 <section id="entry">
 <h1>Was soll in deinen Post?</h1>
 <p>Wähle die gewünschten Elemente aus und gib die Texte ein.</p>

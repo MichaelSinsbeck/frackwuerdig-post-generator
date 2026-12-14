@@ -4,7 +4,7 @@ Der geprüfte MVP-Stand ist `v0.1.0` (Commit `4ce4b16`). Beide Haupt-Apps sind l
 
 ## Einstieg für die nächste Sitzung
 
-**Nächster Schritt** ist der Praxistest des dynamischen Layouts auf Android und iOS. Für die spätere Auftrittsankündigung zunächst Seite 20 des Designguides abstimmen.
+**Nächster Schritt** ist der Praxistest des dynamischen Layouts auf Android und iOS. Dabei auch die neue Auftrittsankündigung mit Listenauswahl und manueller Eingabe offline prüfen.
 
 1. `git status --short` prüfen und vorhandene Änderungen berücksichtigen.
 2. [README](README.md) für Start, Adressen, Tests und Veröffentlichung lesen. Lokal öffnet der Projektstamm die Entwickler-Vorschau und die beiden Haupt-Apps haben eigene Unterpfade. Auf GitHub Pages öffnet die Projektadresse direkt den Generator.
@@ -17,12 +17,17 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 
 | Bereich | Aktueller Stand |
 |---|---|
-| Postgenerator | Vier frei anwählbare Schritte mit Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG in 1080 × 1350 px. PWA mit Offline-Cache und bedingter Dateifreigabe. |
+| Auftrittsankündigung | Terminkarten öffnen direkt die Exportansicht. Nur das aufklappbare Formular benötigt „Weiter zum Export“. |
+| Freier Post | Vier frei anwählbare Schritte mit Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG in 1080 × 1350 px. PWA mit Offline-Cache und bedingter Dateifreigabe. |
 | Layoutkonfigurator | Desktop-Oberfläche mit Elementbaum, Canvas-Auswahl, Eigenschaften und Testinhalten. Neu, Duplizieren, Verschachteln, Umordnen, Rückgängig/Wiederholen, JSON-Import und -Export sowie PNG-Probe. |
 | Entwickler-Vorschau | Separater Testkatalog, lokale JSON-Dateien, Hilfslinien und 100-%-Ansicht. Besteht unabhängig von den Haupt-Apps weiter. |
 | Gemeinsame Basis | Vertikale Layout-Engine, Canvas 2D, Originalschriften, transparentes Logo, kombinierbare Kanten, Befestigungen und Drehungen. Sieben Vorlagen in 1080 × 1350 px und drei Testdatensätze. |
 
 ## Zuletzt abgeschlossen
+
+- Terminkarten mit direktem Wechsel zur Vorschau, Rückkehr zur Scrollposition und Fokus auf der Karte. Manuelle Eingaben schalten den Export erst bei gültigem Titel und Datum frei.
+
+- 14. Dezember 2026 · [Auftrittsankündigung](apps/post-generator/announcement.js) nach dem Python-Skript umgesetzt. Elf CSV-Termine als [JSON](public/data/auftritte.json) übernommen. Hintergrundbild und Schriften stimmen mit der Vorlage überein. Titel und Datum werden gemeinsam skaliert und über dem Pinguin zentriert. Der Grundlinienabstand vor dem Datum ist 24 px größer als im Titel. „Improvisierte Langform“ steht zweizeilig auf dem Plakat.
 
 - 14. Dezember 2026 · Rechtsbündige Ausrichtung für alle freien Posts und vier Textfarben für Vollbild ohne Hinterlegung. Schwarz und Weiß gelten auch für die Überschrift.
 
@@ -36,7 +41,7 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 
 ## Letzter Teststand
 
-Am 14. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 428 Prüfungen der Haupt-Apps und 99 der Vorschau. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Der Pages-Build-Test bestand. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
+Am 14. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 477 Prüfungen der Haupt-Apps und 99 der Vorschau. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
 
 ### Frühere Tests
 
@@ -117,14 +122,14 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 - [x] Infodialog mit Version, Release-Datum, Build, Offline-Status und manueller Updateprüfung auf der Startseite. Build-Anzeige im Export entfernt.
 
-- [ ] Als Nächstes das Layout für die Auftrittsankündigung mit einem Beispielauftritt umsetzen und prüfen.
+- [x] Das Layout für die Auftrittsankündigung mit einem Beispielauftritt umsetzen und prüfen.
 
-- [ ] Festlegen, welche Angaben aus der Auftrittsliste kommen und welche zentral vorgegeben werden.
-- [ ] `public/data/auftritte.json` mit Beispieldaten für kommende Auftritte anlegen.
-- [ ] Auswahl kommender Auftritte mit lokalem Datum und deutscher Zeitangabe umsetzen.
+- [x] Festlegen, welche Angaben aus der Auftrittsliste kommen und welche zentral vorgegeben werden.
+- [x] `public/data/auftritte.json` mit Beispieldaten für kommende Auftritte anlegen.
+- [x] Auswahl kommender Auftritte mit lokalem Datum und deutscher Zeitangabe umsetzen.
 - [ ] Termine online aktualisieren und bei Ladefehlern den letzten gültigen Stand mit Aktualisierungsdatum anzeigen.
-- [ ] Ankündigung nach Auswahl des Auftritts gemäß Designguide automatisch erstellen und ohne weitere Konfiguration zum Export führen.
-- [x] Moduswahl mit „Auftrittsankündigung“ (deaktiviert) und „Freier Post“. Rückkehr zur Startseite verwirft den Post.
+- [x] Ankündigung nach Auswahl des Auftritts gemäß Designguide automatisch erstellen und ohne weitere Konfiguration zum Export führen.
+- [x] Moduswahl mit „Auftrittsankündigung“ und „Freier Post“. Rückkehr zur Startseite verwirft den Post.
 
 
 #### 7. Kleinigkeiten

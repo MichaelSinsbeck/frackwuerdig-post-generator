@@ -163,3 +163,22 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
   #home header{padding-block:env(safe-area-inset-top) 0}
   .brand{width:148px}
 }
+
+.steps.two{grid-template-columns:repeat(2,1fr)}
+#stepName{font-weight:inherit}
+#eventForm{margin-top:16px}
+.eventCard{
+  display:flex;justify-content:space-between;width:100%;gap:14px;padding:14px 16px;margin-bottom:9px;
+  background:white;border:1px solid var(--line);border-radius:10px;text-align:left;overflow-wrap:anywhere
+}
+.eventCard::after{
+  content:"";flex:none;width:9px;height:9px;border:solid currentColor;
+  border-width:3px 3px 0 0;transform:rotate(45deg)
+}
+.eventCard:active,#manual[aria-expanded=true]{background:#f0c15120;border-color:#ad7800}
+#manual[aria-expanded=true]::after{transform:rotate(135deg)}
+#eventList button{font-weight:400}
+#eventList strong{display:block;font-size:14px;margin-bottom:3px}
+#manualFields{border:0;padding:0;margin:12px 0 22px;min-width:0}
+#manualFields label{display:block;font-weight:700;margin-bottom:12px}
+#manualFields :is(input,textarea,select){display:block;font-weight:400;margin-top:4px;min-height:44px}

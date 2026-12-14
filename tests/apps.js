@@ -1,3 +1,4 @@
+import {announcementBlock} from "../apps/post-generator/announcement.js";
 import {testFreePost} from "./free-post.js";
 const output=document.querySelector("pre");
 const mobile=document.getElementById("mobile"),desktop=document.getElementById("desktop");
@@ -26,10 +27,94 @@ function upload(input,file){
 }
 const clickNode=id=>e("tree").querySelector('[data-node="'+id+'"]').click();
 const clickField=key=>g("elements").querySelector('[data-field="'+key+'"]').click();
+async function testAnnouncements(){
+  const ctx=mobile.contentDocument.createElement("canvas").getContext("2d");
+  let initialSize;
+  for(const title of ["Impro","Bühne\nVorhang","Überraschung\nfür die Bühne\nmit Pinguin\nund Frack"]){
+    const rows=announcementBlock(ctx,title,"1. September 2027");
+    const sizes=rows.map(row=>row.font.match(/[\d.]+px/)[0]);
+    check(new Set(sizes).size===1,"Gekoppelte Schriftgrößen");
+    initialSize??=parseFloat(sizes[0]);
+    if(rows.length===5) check(parseFloat(sizes[0])<initialSize,"Mehrzeiliger Block wird verkleinert");
+    const bounds=rows.map(row=>{
+      ctx.font=row.font;
+      const m=ctx.measureText(row.text);
+      return {top:row.baseline-m.actualBoundingBoxAscent,bottom:row.baseline+m.actualBoundingBoxDescent};
+    });
+    check(Math.abs(bounds[0].top+bounds.at(-1).bottom-461)<.1 && bounds[0].top>=56,"Zentrierung über dem Pinguin");
+    const step=parseFloat(sizes[0])*1.14;
+    check(rows.slice(1).every((row,i)=>Math.abs(row.baseline-rows[i].baseline-step-(row.isDate?24:0))<.1),"Grundlinienabstände");
+  }
+  const december=announcementBlock(ctx,"Komme später, fangt schon mal an!","2. Dezember 2027");
+  check(december.length===3 && december[2].baseline-december[1].baseline >
+    december[1].baseline-december[0].baseline,"Dezemberplakat mit größerem Abstand vor dem Datum");
+  g("announcement").click();
+  const data=await (await fetch("../public/data/auftritte.json")).json();
+  await wait(()=>g("eventList").children.length===data.length,"JSON-Termine");
+  const steps=mobile.contentDocument.querySelectorAll(".steps button:not([hidden])");
+  check(steps.length===2 && steps[0].textContent.includes("Termin wählen"),"Zwei Schritte");
+  const footer=mobile.contentDocument.querySelector("footer");
+  check(footer.hidden && g("choose").hidden && steps[1].disabled,"Terminliste ohne Weiterbutton");
+  for(const card of g("eventList").children){
+    g("events").scrollTop=card.offsetTop;
+    const scroll=g("events").scrollTop;
+    card.click();
+    await wait(()=>!g("png").hidden,"Termin direkt exportieren");
+    check(!footer.hidden && g("adjustments").hidden && g("choice").hidden && card.textContent.includes(g("description").textContent.split(" · ")[0]),"Datum und Export");
+    g("back").click();
+    check(!g("events").hidden && g("events").scrollTop===scroll && mobile.contentDocument.activeElement===card,"Scrollposition und Fokus erhalten");
+  }
+  g("events").scrollTop=0;
+  g("manual").click();
+  mobile.width=320;
+  check(!g("manualFields").hidden && g("events").scrollWidth<=320,"Manuelle Eingabe auf kleinem Display");
+  check(!footer.hidden && !g("choose").hidden && g("choose").disabled && steps[1].disabled,"Leeres Formular gesperrt");
+  set(g("eventTitle"),"  ","input");
+  set(g("eventDate"),"2028-02-29");
+  check(g("choose").disabled && steps[1].disabled,"Leerzeichen reichen nicht");
+  set(g("eventDate"),"");
+  set(g("eventTitle"),"Frack / Bühne");
+  check(g("choose").disabled && steps[1].disabled,"Datum erforderlich");
+  set(g("eventDate"),"2028-02-29");
+  set(g("eventType"),"Improlangform");
+  check(!g("choose").disabled && !steps[1].disabled,"Gültige manuelle Angaben");
+  g("manual").click();
+  check(footer.hidden && steps[1].disabled,"Eingeklapptes Formular sperrt Export");
+  g("manual").click();
+  g("choose").click();
+  await wait(()=>!g("png").hidden,"Manueller Export");
+  check(g("description").textContent.startsWith("29. Februar 2028"),"Deutscher Schalttag");
+  const labelPixels=g("preview").getContext("2d").getImageData(750,500,330,130).data;
+  const hasOrange=(start,end)=>labelPixels.subarray(start*330*4,end*330*4).some((v,i)=>i%4===0 && v>200);
+  check(hasOrange(0,60) && hasOrange(65,130),"Improvisierte Langform in zwei Zeilen");
+  check(!labelPixels.some((v,i)=>i%4===0 && (i/4)%330>=290 && v>200),"Mindestens 40 px rechter Rand bei Langform");
+  const link=mobile.contentWindow.HTMLAnchorElement.prototype,original=link.click;
+  let url,name;
+  link.click=function(){url=this.href;name=this.download;};
+  try{
+    g("png").click();
+    await wait(()=>url,"Ankündigung als PNG");
+    check(name==="2028_02_29_Frack___Bühne.png","Dateiname nach Python-Vorlage");
+    const file=await (await fetch(url)).blob();
+    const image=await createImageBitmap(file);
+    check(image.width===1080 && image.height===1350,"Postergröße");
+    image.close();
+    const png=new DataView(await file.arrayBuffer());
+    let pos=8;
+    while(pos<png.byteLength && png.getUint32(pos+4)!==0x70485973) pos+=png.getUint32(pos)+12;
+    check(pos<png.byteLength && png.getUint32(pos+8)===11811 && png.getUint32(pos+12)===11811,"300 dpi");
+  }finally{link.click=original;}
+  g("back").click();
+  check(!g("manualFields").hidden && g("eventType").value==="Improlangform","Manuelle Angaben erhalten");
+  g("homeBack").click();
+  check(!g("eventTitle").value && g("manualFields").hidden,"Termin zurückgesetzt");
+  mobile.width=390;
+}
+
 async function test(){
   await wait(()=>g("choose")&&!g("choose").disabled&&e("export")&&!e("export").disabled,"Start");
   await testFreePost(check);
-  check(!g("home").hidden && g("editor").hidden && g("announcement").disabled,"Moduswahl beim Start");
+  check(!g("home").hidden && g("editor").hidden && !g("announcement").disabled,"Moduswahl beim Start");
   check(g("home").querySelector("img").naturalWidth>0,"Logo auf Startseite");
   for(const width of [320,390,430]){
     mobile.width=width;
@@ -45,6 +130,7 @@ async function test(){
     check(g("updateStatus").textContent==="Die App ist aktuell.","Manuelle Updateprüfung");
   }
   g("closeInfo").click();
+  await testAnnouncements();
   g("freePost").click();
   g("ueberschrift").value="Verwerfen";
   clickField("foto");
@@ -363,7 +449,7 @@ async function test(){
     await wait(()=>g("offline").textContent.includes("Offline verfügbar"),"Service Worker");
     check(g("build").textContent==="lokal","Lokale Build-Anzeige");
     const cache=await caches.open((await caches.keys()).find(key=>key.startsWith("frack-post-")));
-    check(await cache.match("../apps/post-generator/") && await cache.match("../packages/layout-engine/free-post.js") &&
+    check(await cache.match("../public/data/auftritte.json") && await cache.match("../public/assets/backgrounds/background.png") && await cache.match("../apps/post-generator/announcement.js") && await cache.match("../apps/post-generator/") && await cache.match("../packages/layout-engine/free-post.js") &&
       await cache.match("../public/assets/decorations/torn-edge.svg") && await cache.match("../packages/renderer/decorations.js"),"Offline-Cache");
   }
   g("choose").click();

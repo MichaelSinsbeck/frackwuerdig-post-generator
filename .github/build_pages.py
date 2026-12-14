@@ -13,7 +13,7 @@ target.mkdir()  # Nur in ein neues Verzeichnis schreiben.
 
 # Im Deployment liegt der Generator direkt an der Projektadresse.
 app = Path("apps/post-generator")
-for name in ("index.html", "style.css", "main.js", "pwa.js", "effects.js", "text.js",
+for name in ("index.html", "style.css", "main.js", "pwa.js", "effects.js", "text.js", "announcement.js",
              "sw.js", "app.webmanifest", "pinguin-180.png", "pinguin-192.png",
              "pinguin-512.png", "pinguin-1024.png"):
     source = app / name
@@ -40,6 +40,8 @@ for pattern in ("packages/shared/*.js", "packages/shared/base.css",
         publish(path)
 
 publish(Path("public/data/ci.json"))
+publish(Path("public/data/auftritte.json"))
+publish(Path("public/assets/backgrounds/background.png"))
 publish(Path("public/assets/logos/logo_header.svg"))
 
 # Bei Pages das letzte erreichbare Release samt Tag-Datum verwenden.

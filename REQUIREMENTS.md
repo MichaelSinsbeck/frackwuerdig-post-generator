@@ -2,11 +2,11 @@
 
 ## Ziel und Geltungsbereich
 
-Gruppenmitglieder sollen ohne grafische Vorkenntnisse wiedererkennbare Posts erstellen. Gestalter legen Regeln und zulässige Anpassungen in wiederverwendbaren Vorlagen fest. Die erste Version umfasst freie Foto- und Textposts für den Feed. Ein Auftritt kann Thema eines freien Posts sein. Die standardisierte Terminankündigung ist ein eigener, späterer Modus.
+Gruppenmitglieder sollen ohne grafische Vorkenntnisse wiedererkennbare Posts erstellen. Gestalter legen Regeln und zulässige Anpassungen in wiederverwendbaren Vorlagen fest. Die erste Version umfasst freie Foto- und Textposts für den Feed. Ein Auftritt kann Thema eines freien Posts sein. Die standardisierte Terminankündigung hat einen eigenen Modus.
 
 ## Postgenerator · Mobile First
 
-Die Startseite zeigt das Logo, den Infobutton und die Karten „Auftrittsankündigung“ (vorerst deaktiviert) und „Freier Post“. Unter ⓘ stehen Version, Release-Datum, Build, Offline-Status und die Updateprüfung.
+Die Startseite zeigt das Logo, den Infobutton und die Karten „Auftrittsankündigung“ und „Freier Post“. Unter ⓘ stehen Version, Release-Datum, Build, Offline-Status und die Updateprüfung.
 
 „Freier Post“ steht als kompakte Moduszeile über den vier Schritten. Fortschritt und Fußnavigation bleiben sichtbar. Dazwischen scrollt der Arbeitsbereich. In „Anpassen“ bleibt die Vorschau über den scrollbaren Einstellungen stehen. Die Rücknavigation zwischen den vier Schritten erhält alle Eingaben. Der Pfeil zur Moduswahl und „Neuen Post erstellen“ im Export verwerfen den Post und öffnen die Startseite.
 
@@ -47,11 +47,14 @@ Die gestalterische Referenz ist der **frackwürdig Design Guide, Version 1, Deze
 - Klare Hierarchie und bewusst gewählte Freiräume haben Vorrang. Handschriftliche Details und Tape vermitteln das „geordnete Chaos“. Lesbarkeit vor Fotos und ästhetische Qualität bleiben Gegenstand einer Sichtprüfung.
 - Den Namen `frackwürdig` immer klein mit ü schreiben. Direkte, freundliche Ansprache, normale Groß- und Kleinschreibung. Authentische Fotos bevorzugen und vor Veröffentlichung die Zustimmung abgebildeter Personen einholen.
 
+## Auftrittsankündigung
+
+1. **Termin wählen.** Jede Karte aus der chronologischen Liste in `public/data/auftritte.json` öffnet direkt die Exportansicht. „Zurück“ stellt Scrollposition und Tastaturfokus wieder her. „Termin selbst eingeben“ klappt das Formular für Titel, Datum und Auftrittstyp (Improshow oder Improlangform) auf. Nur dann erscheint „Weiter zum Export“. Der Button und der Export-Schritt sind erst bei gültigen Angaben aktiv. Eingaben bleiben beim Einklappen und beim Zurückgehen erhalten.
+2. **Export.** Automatisch erzeugtes Plakat mit deutschem Datum, festem Hintergrund und Lexend-Schriften anzeigen. Titel und Datum gemeinsam skalieren und im oberen 461 px hohen Bereich vertikal zentrieren. Der Grundlinienabstand im Titel beträgt 114 % der Schriftgröße. Vor dem Datum kommen 24 px hinzu. Bei „Improlangform“ steht „Improvisierte“ 53 px über „Langform“. Die zweite Zeile hat dieselbe Grundlinie wie „Improshow“. Ohne Anpassung als PNG mit 1080 × 1350 Pixeln und 300 dpi speichern oder bei vorhandener Dateifreigabe teilen.
+
 ## Späterer Umfang
 
-**Auftrittsankündigung.** Die Karte wird nach Umsetzung dieses Modus freigeschaltet. Bei einer Ankündigung soll die Wahl des Auftritts genügen. Die App erstellt den Post automatisch ohne weitere Konfiguration.
-
-**Terminankündigungen.** Zuerst das engere Rezept und die Zuordnung der Daten verbindlich klären. Der Guide nennt Titel, Datum, Auftrittstyp, Uhrzeit, Ort und „Eintritt frei“. Geplant sind kommende Termine aus `public/data/auftritte.json`, Übernahme von Titel und Datum sowie ergänzende Angaben aus Daten oder zentralen Vorgaben. ISO-Daten als lokale Kalendertage behandeln. Ausgabe etwa „1. Juli 2027“, „20 Uhr“ oder „19:30 Uhr“. Online aktualisieren und bei Fehlern den letzten gültigen Stand mit Aktualisierungsdatum zeigen.
+Die Terminliste unabhängig vom App-Update online aktualisieren und bei Fehlern den letzten gültigen Stand mit Aktualisierungsdatum zeigen.
 
 **Weitere Ideen ohne festgelegte Reihenfolge.** Textdekorationen wie Unterstreichung, Textmarker und Rahmen, Kontaktbogen für mehrere Testfälle und eigene Vorlagen für 1:1 und 9:16. Für die aktuelle Fassung sind weder Rich Text noch automatische Silbentrennung, freie Transformationen oder horizontale und Overlay-Container vorgesehen.
 

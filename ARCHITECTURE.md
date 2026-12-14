@@ -7,6 +7,7 @@ Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md
 | Einstieg | Zuständigkeit |
 |---|---|
 | [Generator](apps/post-generator/main.js) | Inhalte, Layoutparameter, Ausschnitte, Anpassungen, Vorschau, Export und Teilen. |
+| [Auftrittsankündigung](apps/post-generator/announcement.js) | Lädt die JSON-Termine, validiert Eingaben und zeichnet das feste Plakat direkt in den Export-Canvas. Ergänzt die PNG-Auflösung von 300 dpi. |
 | [Textoptionen](apps/post-generator/text.js) | Textanpassungen und Bearbeitung mit Live-Vorschau im Generator. |
 | [Fotoeffekte](apps/post-generator/effects.js) | Auswahl für Kanten, Befestigung und Rotation. [modifiers.js](packages/shared/modifiers.js) definiert die Optionen, [decorations.js](packages/renderer/decorations.js) zeichnet die Effekte. |
 | [Konfigurator](apps/template-editor/main.js) | Bearbeiteter Baum, Auswahl, Verlauf, Import/Export und separate Testdaten. [fields.js](apps/template-editor/fields.js) erzeugt die Eigenschaften und Freigaben. |
@@ -25,7 +26,7 @@ Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md
 
 **Vertikale Stapel genügen.** Typische Posts bestehen aus Kopfzeile, Text und Foto. Ein Foto als Canvas-Hintergrund und Flächen hinter Texten decken auch die Vollbildfälle ab. Damit entfallen horizontale Container, frei positionierbare Überlagerungen, Anker und eine allgemeine Flexbox-Bibliothek. Die kleinere Regelsprache macht Reihenfolge und Platzverteilung im Editor nachvollziehbar. Der Generator erzeugt diesen Baum bei jeder Änderung neu.
 
-## Weg vom Inhalt zum PNG
+## Weg vom Inhalt zum PNG für freie Posts
 
 1. Beide Haupt-Apps laden über `studio()` den [CI-Datensatz](public/data/ci.json), lokale Assets und Schriften. Nur der Konfigurator lädt das [Vorlagenmanifest](public/templates/manifest.json).
 2. [freePost()](packages/layout-engine/free-post.js) erzeugt den vertikalen Baum aus zentralen Typografieregeln und Layoutparametern. Nach dem Textumbruch interpoliert die Engine zwischen Mindesthöhe, automatischer und maximaler Fotohöhe. Die Mindesthöhe beträgt 270 px, bei überlagertem Logo bleibt darunter mindestens 135 px Foto sichtbar. Vollbild positioniert den Text im freien Raum. Der Regler startet je Modus bei 0,5 oder bei 1 für Vollbild.
