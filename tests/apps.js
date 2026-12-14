@@ -219,6 +219,10 @@ async function test(){
   const logoLabels=()=>[...g("logoMode").children].filter(b=>!b.hidden).map(b=>b.textContent).join();
   check(logoLabels()==="Ohne,Mit Logo","Logo beim Textpost");
   check(g("photoLayout").hidden && !g("choice").hidden,"Textpost ohne Fotosteuerung");
+  check(g("postType").querySelector('[aria-pressed=true]').value==="feed","Feed als Vorgabe");
+  select("postType","story");
+  check(g("preview").width===1080 && g("preview").height===1920,"Story ohne Foto");
+  select("postType","feed");
   nav[0].click();
   clickField("ueberschrift");
   for(const key of ["ueberschrift","unterueberschrift","kommentar"]) g(key).value=fixture.content[key];
@@ -368,6 +372,35 @@ async function test(){
     compare.getContext("2d").drawImage(decoded,0,0);
     check(compare.toDataURL()===coverAfter,"Exportierte Auswahl");
     decoded.close();
+    nav[1].click();
+    select("postType","story");
+    for(const mode of ["classic","edge","full"]){
+      select("photoMode",mode);
+      check(!g("message").textContent && g("preview").height===1920,"Story mit "+mode);
+    }
+    g("adjust").click();
+    g("recrop").click();
+    check(g("ratios").textContent.includes("9:16"),"Vollbildzuschnitt für Story");
+    dragCrop(.5,.4);
+    await closeCrop("apply");
+    const story=png();
+    g("toExport").click();
+    check(g("description").textContent.includes("1080 × 1920"),"Story-Exportmaß");
+    url=null;
+    g("png").click();
+    await wait(()=>url,"Story-PNG");
+    const image=await createImageBitmap(await (await fetch(url)).blob());
+    check(image.width===1080 && image.height===1920,"Story-PNG in 9:16");
+    compare.height=image.height;
+    compare.getContext("2d").drawImage(image,0,0);
+    check(compare.toDataURL()===story,"Story-PNG entspricht Vorschau");
+    image.close();
+    nav[1].click();
+    select("postType","feed");
+    check(png()===coverAfter,"Feed-Zuschnitt erhalten");
+    select("postType","story");
+    check(png()===story,"Story-Zuschnitt erhalten");
+    select("postType","feed");
   }finally{download.click=originalClick;}
 
   nav[0].click();

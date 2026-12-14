@@ -7,7 +7,7 @@ const textRules=[
 export const defaults={classic:.5,edge:.5,full:1};
 const labels={classic:"Klassisch",edge:"Randlos",full:"Vollbild",none:"Textpost"};
 
-export function freePost({photoMode:mode,textPosition,balance}){
+export function freePost({postType="feed",photoMode:mode,textPosition,balance}){
   const full=mode==="full", edge=mode==="edge", split=edge || mode==="classic";
   const top=textPosition==="top";
   const slots={logo:{type:"asset"}}, typography={};
@@ -37,7 +37,7 @@ export function freePost({photoMode:mode,textPosition,balance}){
       block.margin={left:64,right:64};
     }else editable.foto={modifiers:["edge","mount","position"]};
   }else root.justifyContent="center";
-  return {id:"freier-post",version:1,name:labels[mode],canvas:{width:1080,height:1350},
+  return {id:"freier-post",version:1,name:labels[mode],canvas:{width:1080,height:postType==="story"?1920:1350},
     background:full?{type:"image",slot:"foto"}:{type:"color",color:"frackschwarz"},
     slots,typography,root,editable};
 }

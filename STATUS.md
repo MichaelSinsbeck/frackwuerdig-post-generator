@@ -18,12 +18,14 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 | Bereich | Aktueller Stand |
 |---|---|
 | Auftrittsankündigung | Terminkarten öffnen direkt die Exportansicht. Nur das aufklappbare Formular benötigt „Weiter zum Export“. |
-| Freier Post | Vier frei anwählbare Schritte mit Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG in 1080 × 1350 px. PWA mit Offline-Cache und bedingter Dateifreigabe. |
+| Freier Post | Vier frei anwählbare Schritte mit Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
 | Layoutkonfigurator | Desktop-Oberfläche mit Elementbaum, Canvas-Auswahl, Eigenschaften und Testinhalten. Neu, Duplizieren, Verschachteln, Umordnen, Rückgängig/Wiederholen, JSON-Import und -Export sowie PNG-Probe. |
 | Entwickler-Vorschau | Separater Testkatalog, lokale JSON-Dateien, Hilfslinien und 100-%-Ansicht. Besteht unabhängig von den Haupt-Apps weiter. |
 | Gemeinsame Basis | Vertikale Layout-Engine, Canvas 2D, Originalschriften, transparentes Logo, kombinierbare Kanten, Befestigungen und Drehungen. Sieben Vorlagen in 1080 × 1350 px und drei Testdatensätze. |
 
 ## Zuletzt abgeschlossen
+
+- Freie Posts unterstützen Feed und Story mit und ohne Foto. Beide PNG-Formate im Browser mit der jeweiligen Vorschau verglichen. Auftrittsankündigungen bleiben bei 4:5.
 
 - Terminkarten mit direktem Wechsel zur Vorschau, Rückkehr zur Scrollposition und Fokus auf der Karte. Manuelle Eingaben schalten den Export erst bei gültigem Titel und Datum frei.
 
@@ -41,7 +43,7 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 
 ## Letzter Teststand
 
-Am 14. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 477 Prüfungen der Haupt-Apps und 99 der Vorschau. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
+Am 14. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 488 Prüfungen der Haupt-Apps und 99 der Vorschau. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
 
 ### Frühere Tests
 
@@ -106,7 +108,7 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 #### 5. Layoutlogik und freier Post
 
 - [x] Für „Freier Post“ Layoutvorlagen und Matching durch sechs dynamisch berechnete Grundvarianten ersetzen. Schrittnavigation, kontextabhängigen Schieberegler und Logoauswahl anpassen. Details und Abnahmekriterien in [LAYOUT_REFACTORING.md](LAYOUT_REFACTORING.md).
-- [ ] Insta-Stories haben ein anderes Seitenverhältnis und eine andere Auflösung - wann wähle ich die?
+- [x] Posttyp „Feed“ oder „Story“ unter „Layout“ für freie Posts wählen. Bildausschnitte bleiben pro Format erhalten.
 - [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
 - [ ] Freiform-Dekorationen als separates, optionales Feature ermöglichen (siehe [Abschnitt 3, Schritt 4](LAYOUT_REFACTORING.md#3-benutzerführung)). Vorab Bedienung und Auswirkungen auf Rezeptformat, Layout-Engine, Renderer und Konfigurator klären.
 - [ ] Zusätzliche Optionen für randlose Bilder klären.
@@ -115,7 +117,7 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 - [ ] Automatische Zwischenspeicherung des aktuellen Posts prüfen.
 - [ ] Textdekorationen wie Unterstreichungen, Textmarker und Rahmen besprechen.
-- [ ] Bedarf an quadratischen Posts (1:1) und Storys (9:16) klären.
+- [ ] Bedarf an quadratischen Posts (1:1) klären.
 - [ ] Kontaktbogen zum Vergleich mehrerer Testfälle in der Entwickler-Vorschau erwägen.
 
 #### 6. Moduswahl und Auftrittsankündigungen

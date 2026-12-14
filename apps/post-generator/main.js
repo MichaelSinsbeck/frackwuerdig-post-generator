@@ -11,7 +11,7 @@ let eventMode=false;
 let app,photo,crop,post,request=0,step=0;
 function initialState(){
   return {
-    photoMode:"classic",textPosition:"top",logoMode:"on",balances:{...defaults},
+    postType:"feed",photoMode:"classic",textPosition:"top",logoMode:"on",balances:{...defaults},
     crops:{},scale:100,modifiers:modifiers(),
     text:{align:"left",background:"normal",color:"normal"}
   };
@@ -211,7 +211,7 @@ function page(next){
   if(step){
     $("finishTitle").textContent=["","Wähle dein Layout","Passe deinen Post an","Dein Post ist fertig!"][step];
     $("description").hidden=step!==3;
-    $("description").textContent=post.t.name+" · 1080 × 1350 px";
+    $("description").textContent=post.t.name+" · "+post.canvas.width+" × "+post.canvas.height+" px";
     if(step===1) syncLayout();
     if(step===2) showAdjustments();
   }
@@ -268,8 +268,8 @@ async function exportEvent(event,card){
 function render(canvas,texts={}){
   const data={...input(),...texts};
   const mode=data.foto ? state.photoMode : "none";
-  const key=mode==="full" ? mode : mode+"-"+state.textPosition;
-  const t=freePost({photoMode:mode,textPosition:state.textPosition,balance:state.balances[mode]});
+  const key=state.postType+"-"+(mode==="full" ? mode : mode+"-"+state.textPosition);
+  const t=freePost({postType:state.postType,photoMode:mode,textPosition:state.textPosition,balance:state.balances[mode]});
   const options=t.editable.foto?.modifiers ?? [];
   if(options.length) t.root.children.find(n=>n.type==="image").modifiers=state.modifiers;
   styleText(t,state.text);
@@ -312,7 +312,7 @@ function change(patch){
   }
   syncLayout();
 }
-const groups=["photoMode","textPosition","logoMode"];
+const groups=["postType","photoMode","textPosition","logoMode"];
 function syncLayout(){
   const mode=state.photoMode,full=mode==="full";
   $("photoLayout").hidden=!post.t.slots.foto;
@@ -377,7 +377,7 @@ async function exportPost(share){
     let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
     if(!blob) throw Error("PNG konnte nicht erstellt werden.");
     if(filename) blob=await printResolution(blob);
-    const name=filename ?? "frackwürdig-"+t.id+".png";
+    const name=filename ?? "frackwürdig-"+t.id+(state.postType==="story"?"-story":"")+".png";
     if(share) await navigator.share({files:[new File([blob],name,{type:blob.type})]});
     else download(blob,name);
   }catch(e){if(e.name!=="AbortError") report(e);}

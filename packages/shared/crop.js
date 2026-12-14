@@ -16,7 +16,7 @@ export function editCrop(image, initial, commit, cancel=()=>{}, {fixed,formats}=
     const choices={"Frei":0,"1:1":1,"3:4":3/4,"4:3":4/3,"4:5":4/5,"16:9":16/9};
     if (fixed) {
       ratio=fixed*relative;
-      const label=Object.keys(choices).find(key=>Math.abs(choices[key]-fixed)<1e-8);
+      const label=fixed===9/16?"9:16":Object.keys(choices).find(key=>Math.abs(choices[key]-fixed)<1e-8);
       segments.textContent="Festes Bildformat · "+(label ?? fixed.toLocaleString("de-DE",{maximumFractionDigits:3})+" : 1");
     } else {
       ratio=choices[preset]*relative;

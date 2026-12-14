@@ -1,7 +1,7 @@
 const build="lokal";
 const integrity=null;
 const prefix="frack-post-"+self.registration.scope+"-";
-const cacheName=prefix+(integrity ? build : "local-v14");
+const cacheName=prefix+(integrity ? build : "local-v15");
 
 const paths=["./","index.html","style.css","main.js","pwa.js","effects.js","text.js","announcement.js","app.webmanifest","pinguin-180.png","pinguin-192.png","pinguin-512.png","pinguin-1024.png",
   ...["base.css","studio.js","crop.js","modifiers.js"].map(p=>"../../packages/shared/"+p),
