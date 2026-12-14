@@ -40,10 +40,10 @@ class PagesBuild(unittest.TestCase):
             first = build("first")
             (source / "README.md").write_text("Neue Dokumentation", encoding="utf-8")
             self.assertEqual(first, build("docs"))
-            recipe = source / "public/templates/textpost.v1.json"
-            data = json.loads(recipe.read_text(encoding="utf-8"))
-            data["name"] += " Test"
-            recipe.write_text(json.dumps(data), encoding="utf-8")
+            self.assertFalse((Path(work) / "first/public/templates").exists())
+            engine = source / "packages/layout-engine/free-post.js"
+            with engine.open("a", encoding="utf-8") as file:
+                file.write("\n// Test")
             self.assertNotEqual(first, build("changed"))
 
 

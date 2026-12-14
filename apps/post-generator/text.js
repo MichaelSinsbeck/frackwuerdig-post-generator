@@ -1,10 +1,9 @@
 import { $,roles,walk } from "../../packages/shared/studio.js";
 
 const controls={
-  align:["Ausrichtung",{left:"Links",center:"Zentriert"}],
-  position:["Position",{start:"Oben",center:"Mitte",end:"Unten"}],
+  align:["Ausrichtung",{left:"Links",center:"Zentriert",right:"Rechts"}],
   background:["Hinterlegung",{off:"Aus",normal:"Normal",strong:"Stark"}],
-  color:["Textfarbe",{normal:"Normal",inverse:"Invers"}]
+  color:["Textfarbe",{normal:"Normal",inverse:"Invers",black:"Schwarz",white:"Weiß"}]
 };
 
 function textOptions(t){
@@ -16,16 +15,17 @@ export function styleText(recipe,style){
   const options=textOptions(recipe);
   const align=options.includes("align");
   const background=options.includes("background")?style.background:"normal";
-  if(options.includes("position")) recipe.root.justifyContent=style.position;
+
   walk(recipe.root,n=>{
     if(n.type==="text"){
       if(align){
         n.textAlign=style.align;
-        if(n.width==="content") n.alignSelf=style.align==="center"?"center":"start";
+        if(n.width==="content") n.alignSelf={left:"start",center:"center",right:"end"}[style.align];
       }
-      if(background==="off"){
-        if(n.slot==="ueberschrift") n.color="schnabelgold";
-        else if(n.color==="bauchweiss" && style.color==="inverse" && options.includes("color")) n.color="frackschwarz";
+      if(background==="off" && options.includes("color")){
+        if(style.color==="black") n.color="frackschwarz";
+        else if(style.color==="white") n.color="bauchweiss";
+        else if(style.color==="inverse" && n.slot!=="ueberschrift") n.color="frackschwarz";
       }
     }
     if(n.background && (n.type==="text" || n.type==="container")){
@@ -82,7 +82,6 @@ export function editTexts(active,render,commit){
     field.name=key;
     field.rows=key==="kommentar"?4:2;
     field.value=$(key).value;
-    field.required=key==="ueberschrift";
     label.append(key==="kommentar"?"Fließtext":name,field);
     fields.append(label);
     inputs.set(key,field);
@@ -95,7 +94,7 @@ export function editTexts(active,render,commit){
     const draft=Object.fromEntries(Object.entries(values()).map(([k,v])=>[k,v.trim()]));
     let warning="",invalid=false;
     try{
-      if(!draft.ueberschrift) throw Error("Gib eine Überschrift ein.");
+      if(!Object.values(draft).some(Boolean)) throw Error("Gib mindestens einen Text ein.");
       warning=render(draft,canvas);
     }catch(error){
       invalid=true;
@@ -108,14 +107,12 @@ export function editTexts(active,render,commit){
   }
   fields.oninput=()=>{
     clearTimeout(timer);
-    $("applyTexts").disabled=!inputs.get("ueberschrift").value.trim();
+    $("applyTexts").disabled=![...inputs.values()].some(field=>field.value.trim());
     timer=setTimeout(refresh,120);
   };
   $("applyTexts").onclick=()=>{
     if(timer!==undefined){
       refresh();
-      // Einen gerade erst ermittelten Layoutwechsel zuerst in der Vorschau zeigen.
-      if($("textWarning").textContent) return;
     }
     if(!valid) return;
     dialog.close();

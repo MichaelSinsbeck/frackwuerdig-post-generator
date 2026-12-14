@@ -21,7 +21,7 @@ Mit Strg+C im Serverterminal beenden. Module, JSON und Assets werden über HTTP 
 ## Prüfen
 
 - [Tests der Haupt-Apps](http://127.0.0.1:8765/tests/apps.html) und [Tests der Entwickler-Vorschau](http://127.0.0.1:8765/tests/preview.html) im Browser öffnen und jeweils die Meldung über der eingebetteten Anwendung abwarten. Für reproduzierbare Ergebnisse ein separates Browserprofil verwenden. Die Tests der Haupt-Apps verwenden den Service Worker.
-- Für einen manuellen Vergleich im Generator nur die Überschrift ausfüllen und „Foto“ ausschalten. Danach ein Foto aktivieren, den Ausschnitt wählen, die Layouts wechseln und ein PNG speichern. Im Konfigurator dieselbe Vorlage mit denselben Texten, Einstellungen und demselben Ausschnitt prüfen.
+- Für einen manuellen Vergleich im Generator nur ein Textfeld ausfüllen und direkt „Export“ wählen. Danach ein Foto hinzufügen, die Fotomodi wechseln, den Regler an beiden Enden prüfen und das PNG mit der Vorschau vergleichen.
 - In der Entwickler-Vorschau lassen sich Vorlagen und Testdaten unabhängig kombinieren. Startbeispiele sind [Fotopost](public/templates/fotopost.v1.json) und [Testinhalt](tests/fixtures/fotopost.json). Die Auswahlliste hat Vorrang vor der optionalen `template`-Angabe. Bei katalogisierten Testdaten ist `foto.src` relativ zur JSON-Datei. Bei einer per Dateidialog geöffneten JSON-Datei das Foto separat auswählen.
 - Die farbigen Ränder von [testbild.svg](tests/fixtures/testbild.svg) zeigen Beschnitt, der Kreis zeigt Verzerrungen. „Zurücksetzen“ lädt den Testinhalt neu. Bei Änderungen an den JSON-Dateien die Vorschau neu laden.
 
@@ -41,13 +41,18 @@ Nur im vertrauenswürdigen WLAN verwenden. Andere Geräte können während des T
 
 Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy HTTPS verwenden. Nach „Offline verfügbar“ die App schließen, die Verbindung trennen und erneut starten. Der aktuelle Post bleibt nur während der Sitzung erhalten.
 
-## Vorlage bereitstellen
+## Vorlagen für Konfigurator und Entwickler-Vorschau bereitstellen
+
+Der Generator verwendet [dynamische Layoutregeln](packages/layout-engine/free-post.js). JSON-Vorlagen werden nur von den beiden Entwicklungswerkzeugen geladen.
 
 1. Im Konfigurator mit mehreren Testinhalten prüfen und „JSON exportieren“ wählen. Der Download ändert die bereitgestellten Vorlagen nicht.
-2. Rezept als `<id>.v<version>.json` in `public/templates/` ablegen. Bei neuer Fassung `version` erhöhen. Dateinamen in [manifest.json](public/templates/manifest.json) pflegen. Die Reihenfolge bestimmt die Reihenfolge der Vorschläge.
+2. Rezept als `<id>.v<version>.json` in `public/templates/` ablegen. Bei neuer Fassung `version` erhöhen. Dateinamen in [manifest.json](public/templates/manifest.json) pflegen. Der Konfigurator öffnet den ersten Eintrag.
 3. Für die Entwickler-Vorschau den Pfad bei Bedarf zusätzlich in [catalog.json](apps/preview/catalog.json) eintragen. Im Abschnitt `fixtures` stehen die gemeinsamen Testdatensätze von Konfigurator und Vorschau.
-4. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-5. Die geänderte Vorlage und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v3` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+
+## Generator aktualisieren
+
+1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v9` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
@@ -80,6 +85,6 @@ Beim Start, nach mindestens 30 Minuten im Hintergrund und bei Rückkehr ins Netz
 ### Auf dem Handy prüfen
 
 1. Beim ersten Wechsel von v22 die App online öffnen, den Download abwarten, alle Generatorfenster einschließlich Browser-Tabs schließen und neu starten. Auf der Startseite unter ⓘ die Build-Kennung mit dem letzten Packschritt vergleichen.
-2. Für den nächsten Test einen Post anfangen. Eine geänderte Vorlage auf `main` veröffentlichen und das erfolgreiche Deployment abwarten. Die App kurz offline und wieder online bringen. Prüfen, dass der angefangene Post erhalten bleibt.
-3. PNG exportieren und „Neuen Post erstellen“ wählen. Unter ⓘ die neue Kennung prüfen und im freien Post die geänderte Vorlage öffnen. Bei leerem Formular soll der Wechsel beim Online-Start automatisch erfolgen.
+2. Für den nächsten Test einen Post anfangen. Eine Änderung am Generator auf `main` veröffentlichen und das erfolgreiche Deployment abwarten. Die App kurz offline und wieder online bringen. Prüfen, dass der angefangene Post erhalten bleibt.
+3. PNG exportieren und „Neuen Post erstellen“ wählen. Unter ⓘ die neue Kennung prüfen und im freien Post die Änderung prüfen. Bei leerem Formular soll der Wechsel beim Online-Start automatisch erfolgen.
 4. App nach dem Export schließen, im Flugmodus erneut starten und ein PNG erstellen. Weder Neuinstallation noch Löschen der Websitedaten gehören zum Update.

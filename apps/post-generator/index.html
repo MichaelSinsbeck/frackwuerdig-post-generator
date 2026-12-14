@@ -79,8 +79,8 @@ Freier Post
 <h1>Was soll in deinen Post?</h1>
 <p>Wähle die gewünschten Elemente aus und gib die Texte ein.</p>
 <div id="elements">
-<label><input type="checkbox" data-field="ueberschrift" checked disabled><span>Überschrift *</span></label>
-<textarea aria-label="Überschrift" id="ueberschrift" rows="1" placeholder="Frack an, Bühne frei!" required></textarea>
+<label><input type="checkbox" data-field="ueberschrift" checked><span>Überschrift</span></label>
+<textarea aria-label="Überschrift" id="ueberschrift" rows="1" placeholder="Frack an, Bühne frei!"></textarea>
 <label><input type="checkbox" data-field="unterueberschrift"><span>Unterüberschrift</span></label>
 <textarea aria-label="Unterüberschrift" id="unterueberschrift" hidden rows="1" placeholder="Improvisationstheater"></textarea>
 <label><input type="checkbox" data-field="kommentar"><span>Fließtext</span></label>
@@ -94,23 +94,30 @@ Freier Post
 <button id="pick"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1"/><circle cx="8" cy="8" r="1.5"/><path d="m3 19 5-6 3 3 4-6 7 9"/></svg> Foto auswählen</button>
 </div></div>
 </section>
-<section id="choice" hidden>
-<h1>Wähle dein Layout</h1>
-<p id="hint">Scrolle durch die Vorschläge und wähle dein Layout aus.</p>
-<div id="carousel" aria-label="Layoutvorschläge" tabindex="0"></div>
-<div class="bar pager"><button id="prev" aria-label="Vorheriges Layout">‹</button><div><h2 id="layoutName"></h2><small id="position"></small></div><button id="next" aria-label="Nächstes Layout">›</button></div>
-</section>
 <section id="finish" hidden>
 <h1 id="finishTitle"></h1>
 <p id="description"></p>
 <canvas id="preview" aria-label="Ausgewählter Post"></canvas>
+<div id="guide" hidden aria-hidden="true"></div>
+<div id="choice" hidden>
+<div id="photoLayout">
+<h3>Fotomodus</h3>
+<div id="photoMode" class="angles" role="group" aria-label="Fotomodus">
+<button value="classic">Klassisch</button><button value="edge">Randlos</button><button value="full">Vollbild</button>
+</div>
+<div id="textPosition" class="angles" role="group" aria-label="Textposition">
+<button value="top">Text oben</button><button value="bottom">Text unten</button>
+</div>
+<div class="balanceRow"><label id="balanceLabel" for="balance"></label><button id="resetBalance">Zurücksetzen</button></div>
+<input type="range" min="0" max="1" step="0.01" id="balance" aria-describedby="balanceEnds">
+<div id="balanceEnds"></div>
+</div>
+<h3>Logo</h3>
+<div id="logoMode" class="angles" role="group" aria-label="Logo">
+<button value="off">Ohne</button><button value="on">Overlay</button><button value="backed">Hinterlegt</button>
+</div>
+</div>
 <div id="adjustments">
-<div id="logoSettings">
-<h3 id="logoTitle">Logo</h3>
-<div id="logoMode" class="angles" role="group" aria-labelledby="logoTitle">
-<button value="off">Ohne</button><button value="on">Mit</button><button value="backed" hidden>Hinterlegt</button>
-</div>
-</div>
 <div id="photoSettings" hidden>
 <h3>Foto</h3>
 <button id="recrop">Bildausschnitt ändern</button>
@@ -122,16 +129,16 @@ Freier Post
 <button id="editTexts">Texte bearbeiten</button>
 </div>
 <div id="options">
-<label hidden>Schriftgröße <output id="percent"></output><input type="range" min="85" max="100" id="scale"></label>
-<label hidden>Farbvariante<select id="variant"></select></label>
+<label>Schriftgröße <output id="percent"></output><input type="range" min="85" max="100" id="scale"></label>
+
 </div>
 </div>
 <button id="restart" hidden>Neuen Post erstellen</button>
 </section>
-<p id="message" role="status">Vorlagen werden geladen …</p>
+<p id="message" role="status">Schriften und Bilder werden geladen …</p>
 <footer>
 <button id="back" aria-label="Zurück" hidden>‹</button>
-<button class="primary forward" id="choose" disabled>Weiter zur Layoutauswahl</button>
+<button class="primary forward" id="choose" disabled>Weiter zum Layout</button>
 <button class="primary forward" id="adjust" hidden>Weiter zum Anpassen</button>
 <button class="primary forward" id="toExport" hidden>Weiter zum Export</button>
 <button id="png" class="primary" hidden>PNG speichern</button><button id="share" hidden>Teilen</button>

@@ -86,12 +86,6 @@ export function layout(template, content, images, ci, metrics) {
   check(["color","image"].includes(bg.type), "Unbekannter Hintergrund.");
   const background = color(bg.type==="color" ? bg.color ?? ci.defaultBackgroundColor : ci.defaultBackgroundColor);
   const underlay = [];
-  if (bg.type==="image") {
-    const key = bg.slot ?? "foto";
-    check(images[key] && template.slots[key]?.type==="image", "Hintergrundfoto fehlt.");
-    underlay.push(picture(source(images[key],content[key]?.crop),{fit:"cover"},0,0,width,height));
-  }
-
   const ids = new Set();
   let minimum = 0;
   function prepare(n, depth=0) {
@@ -144,14 +138,25 @@ export function layout(template, content, images, ci, metrics) {
   const root = prepare(template.root);
   check(root.type==="container","Root muss ein Container sein.");
   const header = root.children[0]?.fullBleed ? root.children.shift() : null;
+  if (bg.type==="image") {
+    const key = bg.slot ?? "foto";
+    check(images[key] && template.slots[key]?.type==="image", "Hintergrundfoto fehlt.");
+    const top=root.verticalPosition!=null && header && content.logoBackground ? header.height.fixed : 0;
+    underlay.push(picture(source(images[key],content[key]?.crop),{fit:"cover"},0,top,width,height-top));
+  }
+
   let overlayLogo;
   if (header) {
     check(header.type==="asset" && header.height.fixed>0 && header.height.fixed<height,"Ungültige Kopfzeile.");
     const backdrop = content.logoBackground ? header.optionalBackground ?? header.background : header.background;
-    if (backdrop) underlay.push({fill:color(backdrop.color),alpha:backdrop.opacity ?? 1,rect:[0,0,width,header.height.fixed]});
+    const backing=backdrop && {fill:color(backdrop.color),alpha:backdrop.opacity ?? 1,rect:[0,0,width,header.height.fixed]};
     const logo=picture(header.src,header,0,0,width,header.height.fixed);
-    if(header.overlayFirstPhoto && !backdrop && root.children[0]?.type==="image") overlayLogo=logo;
-    else underlay.push(logo);
+    if(header.overlayFirstPhoto && !backdrop && root.children[0]?.type==="image"){
+      overlayLogo=logo;
+    }else{
+      if(backing) underlay.push(backing);
+      underlay.push(logo);
+    }
   }
 
   function attempt(scale) {
@@ -214,14 +219,28 @@ export function layout(template, content, images, ci, metrics) {
         const gaps = gap*Math.max(0,items.length-1);
         const total = () => items.reduce((sum,i)=>sum+i.h+i.m.top+i.m.bottom,gaps);
         if (total()>ih+epsilon) overflow(n);
-        distribute(items,ih-total());
+        // Erst nach dem Umbruch steht fest, wie viel Platz das Bild bekommen kann.
+        if(n.photoBalance!=null){
+          const image=items.find(i=>i.c.type==="image");
+          const text=items.find(i=>i.c.type==="container");
+          const max=ih-total();
+          const frame=image.c.frame;
+          const min=Math.max(270, (overlayLogo ? header.height.fixed-p.top : 0)+135)
+            +frame.top+frame.bottom;
+          if(max<min) overflow(n);
+          const auto=clamp(ih*.55,min+(max-min)*.35,min+(max-min)*.75);
+          const b=n.photoBalance;
+          image.h=b<=.5 ? min+(auto-min)*2*b : auto+(max-auto)*(2*b-1);
+          image.weight=0;
+          text.h+=max-image.h;
+        }else distribute(items,ih-total());
         needed = total();
         if (needed>ih+epsilon) overflow(n);
         const free = finite(ih) ? Math.max(0,ih-needed) : 0;
         const mode = n.justifyContent;
         const even = mode==="space-evenly" ? free/(items.length+1) : 0;
         const extra = mode==="space-between" && items.length>1 ? free/(items.length-1) : even;
-        let y = p.top+even+offset(mode,free);
+        let y = p.top+even+(n.verticalPosition==null ? offset(mode,free) : free*n.verticalPosition);
         for (const i of items) {
           const child = i.box?.h===i.h ? i.box : measure(i.c,i.w,i.h);
           child.x = p.left+i.m.left+offset(i.c.alignSelf ?? n.alignItems,iw-i.w-i.m.left-i.m.right);
@@ -296,6 +315,25 @@ export function layout(template, content, images, ci, metrics) {
     return {width,height,commands,boxes,background,scale};
   }
 
+  // Bei freiem Text ist der Platzbedarf mit kleinerer Schrift monoton fallend.
+  // Auch bei langen Eingaben bleiben so höchstens zwölf Messdurchläufe nötig.
+  if(template.id==="freier-post"){
+    function fit(scale){
+      try{return attempt(scale);}
+      catch(error){if(!(error instanceof Overflow)) throw error;}
+    }
+    const normal=fit(1);
+    if(normal) return normal;
+    let low=minimum,high=1,best=fit(low);
+    if(!best) throw Error("Der Text passt nicht in den Post. Kürze ihn oder füge einen Umbruch in ein langes Wort ein.");
+    while(high-low>.001){
+      const mid=(low+high)/2;
+      const scene=fit(mid);
+      if(scene){best=scene;low=mid;}
+      else high=mid;
+    }
+    return best;
+  }
   for (let i=1000;i>=0;i--) {
     const factor = Math.max(minimum,i/1000);
     try { return attempt(factor); }

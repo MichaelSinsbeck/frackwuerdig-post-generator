@@ -141,9 +141,9 @@ export function minimumScale(t){
   return minimum;
 }
 
-export async function studio(){
+export async function studio({loadTemplates=true}={}){
   const [ci,files,dialog]=await Promise.all([
-    json(asset("data/ci.json")),json(asset("templates/manifest.json")),
+    json(asset("data/ci.json")),loadTemplates ? json(asset("templates/manifest.json")) : [],
     $("crop") ? "" : fetch(new URL("./crop.html",import.meta.url)).then(r=>r.text())
   ]);
   document.body.insertAdjacentHTML("beforeend",dialog);

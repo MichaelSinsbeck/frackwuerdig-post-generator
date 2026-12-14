@@ -41,14 +41,6 @@ for pattern in ("packages/shared/*.js", "packages/shared/base.css",
 
 publish(Path("public/data/ci.json"))
 publish(Path("public/assets/logos/logo_header.svg"))
-manifest = Path("public/templates/manifest.json")
-publish(manifest)
-for name in json.loads(manifest.read_text(encoding="utf-8")):
-    if Path(name).name != name or not name.endswith(".json"):
-        raise ValueError(name)
-    recipe = manifest.parent / name
-    json.loads(recipe.read_text(encoding="utf-8"))
-    publish(recipe)
 
 # Bei Pages das letzte erreichbare Release samt Tag-Datum verwenden.
 if Path(".git").exists():

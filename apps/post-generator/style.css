@@ -44,33 +44,30 @@ footer{flex:none;background:var(--paper);display:flex;gap:8px;border-top:1px sol
 footer button{border-radius:11px;min-height:46px;font-size:clamp(15px,4.1vw,18px);padding:8px 12px}
 footer .primary{flex:1}
 .forward:after{content:"";border:solid currentColor;border-width:2px 2px 0 0;width:10px;height:10px;transform:rotate(45deg);margin-left:10px}
-#back,.pager button{font:30px/1 Arial;width:46px;padding:0}
-#carousel{display:flex;gap:24px;overflow-x:auto;overscroll-behavior-x:contain;margin:20px calc(-1 * var(--edge)) 12px;padding:6px max(16.25%,calc(50% - 18dvh)) 12px;scrollbar-width:thin;scrollbar-color:#b9b6b1 transparent;position:relative}
-#carousel button{padding:0;flex:0 0 100%;border:none;overflow:hidden;border-radius:7px;box-shadow:0 3px 9px #0002;margin-block:auto}
-#carousel button:first-child{margin-left:auto}
-#carousel button:last-child{margin-right:auto}
-#carousel [aria-pressed=true]{outline:3px solid #f5bb28;outline-offset:2px}
-#carousel canvas{width:100%;pointer-events:none}
-.pager{text-align:center}
-.pager h2{font-size:16px}
-.pager div{flex:1}
+#back{font:30px/1 Arial;width:46px;padding:0}
+#choice h3{margin:6px 0;font-size:16px}
+#textPosition{margin-top:8px}
+.balanceRow,#balanceEnds{display:flex;align-items:center;justify-content:space-between}
+.balanceRow label{font-weight:bold;font-size:15px}
+#balanceEnds,#resetBalance{font-size:13px}
+#resetBalance{border:0;text-decoration:underline;padding:0}
+#balance{display:block;width:100%;margin:0;accent-color:var(--ink);height:26px}
+#balanceEnds{margin-bottom:12px}
+#photoMode button{flex:1}
 #options label{display:block;margin-top:12px}
 #options select,#scale{display:block;width:100%;margin-top:5px}
+#guide{position:fixed;pointer-events:none;height:2px;background:var(--gold);box-shadow:0 0 0 1px #0009;transform:translateY(-50%)}
 #preview{display:block;margin:16px auto;width:100%;max-height:47dvh;object-fit:contain}
 #recrop{width:100%}
 @media(max-width:365px){:root{--indent:31px}#pick{font-size:13px;padding:7px;gap:4px}#pick svg{width:17px}#upload{gap:9px}}
 
-#carousel button{cursor:grab}
-#carousel.dragging,#carousel.dragging button{cursor:grabbing}
-#carousel button:only-child{cursor:pointer}
-#carousel button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #removePhoto::before{content:"";position:absolute;inset:-8px}
 
 #adjustments h3{margin:6px 0 9px;font-size:19px}
 #photoSettings,#textSettings{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
 #effects{margin-bottom:16px}
 #logoMode button:last-of-type{flex:1.55}
-#logoMode button:nth-child(2):has(+ [hidden]){border-radius:0 8px 8px 0}
+#logoMode button:has(+ [hidden]){border-radius:0 8px 8px 0}
 #effects h4,#textOptions h4{margin:14px 0 6px;font-size:15px}
 .samples,.angles{display:flex}
 .samples{position:relative;overflow-x:auto;gap:8px;padding:4px 3px 8px;scrollbar-width:thin;overscroll-behavior-x:contain}
@@ -91,7 +88,7 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #message{flex:none;max-height:18dvh;overflow:auto}
 #finish.editing{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
 .editing #preview{min-height:0;max-height:34dvh;flex:0 1 auto;margin:10px auto}
-#adjustments{min-height:min(20dvh,145px);overflow-y:auto;flex:1 0 0;padding:6px var(--edge) 18px;margin:0 calc(-1 * var(--edge));border-top:1px solid var(--line)}
+#choice,#adjustments{min-height:min(20dvh,145px);overflow-y:auto;flex:1 0 0;padding:6px var(--edge) 18px;margin:0 calc(-1 * var(--edge));border-top:1px solid var(--line)}
 #restart{display:flex;margin:14px auto 4px;border:0;text-decoration:underline;text-underline-offset:3px}
 @media(max-height:540px){
   .mode{padding-top:2px;font-size:13px}

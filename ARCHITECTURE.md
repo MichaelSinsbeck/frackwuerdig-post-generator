@@ -1,12 +1,12 @@
 # Architektur und Entscheidungen
 
-Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md) enthält Abnahmestand, Einschränkungen und nächste Aufgaben. Die genauen Layoutregeln stehen in [LAYOUT_SPEC.md](LAYOUT_SPEC.md).
+Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md) enthält Abnahmestand, Einschränkungen und nächste Aufgaben. Für freie Posts gilt [LAYOUT_REFACTORING.md](LAYOUT_REFACTORING.md), für die JSON-Rezepte [LAYOUT_SPEC.md](LAYOUT_SPEC.md).
 
 ## Anwendungen und Zuständigkeiten
 
 | Einstieg | Zuständigkeit |
 |---|---|
-| [Generator](apps/post-generator/main.js) | Eingabestatus, Vorlagenfilter, Vorschaukarten, Anpassungen pro Vorlage, Export und Teilen. |
+| [Generator](apps/post-generator/main.js) | Inhalte, Layoutparameter, Ausschnitte, Anpassungen, Vorschau, Export und Teilen. |
 | [Textoptionen](apps/post-generator/text.js) | Textanpassungen und Bearbeitung mit Live-Vorschau im Generator. |
 | [Fotoeffekte](apps/post-generator/effects.js) | Auswahl für Kanten, Befestigung und Rotation. [modifiers.js](packages/shared/modifiers.js) definiert die Optionen, [decorations.js](packages/renderer/decorations.js) zeichnet die Effekte. |
 | [Konfigurator](apps/template-editor/main.js) | Bearbeiteter Baum, Auswahl, Verlauf, Import/Export und separate Testdaten. [fields.js](apps/template-editor/fields.js) erzeugt die Eigenschaften und Freigaben. |
@@ -23,13 +23,13 @@ Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md
 
 **Inhalt vor Vorlage.** Die Eingabe enthält Rollen, optionales Logo und einen Bildausschnitt. Das Rezept beschreibt die Platzverteilung und Gestaltung. Die CI liefert Farben und Assetnamen. Testinhalte und Fotos werden getrennt gehalten. Dadurch kann derselbe Inhalt mehrere Vorlagen durchlaufen und ein Rezept ohne personenbezogene Bilddaten weitergegeben werden.
 
-**Vertikale Stapel genügen.** Typische Posts bestehen aus Kopfzeile, Text und Foto. Ein Foto als Canvas-Hintergrund und Flächen hinter Texten decken auch die Vollbildfälle ab. Damit entfallen horizontale Container, frei positionierbare Überlagerungen, Anker und eine allgemeine Flexbox-Bibliothek. Die kleinere Regelsprache macht Reihenfolge und Platzverteilung im Editor nachvollziehbar. Neue Anordnungen innerhalb dieser Regeln gehören in JSON.
+**Vertikale Stapel genügen.** Typische Posts bestehen aus Kopfzeile, Text und Foto. Ein Foto als Canvas-Hintergrund und Flächen hinter Texten decken auch die Vollbildfälle ab. Damit entfallen horizontale Container, frei positionierbare Überlagerungen, Anker und eine allgemeine Flexbox-Bibliothek. Die kleinere Regelsprache macht Reihenfolge und Platzverteilung im Editor nachvollziehbar. Der Generator erzeugt diesen Baum bei jeder Änderung neu.
 
 ## Weg vom Inhalt zum PNG
 
-1. Die Haupt-Apps laden über `studio()` den [CI-Datensatz](public/data/ci.json), das [Vorlagenmanifest](public/templates/manifest.json), die lokalen Assets und die in [base.css](packages/shared/base.css) registrierten Schriften. Die echten Schriftmetriken müssen vor dem Umbruch verfügbar sein.
-2. Der Generator prüft in `matches()` Pflichtfelder, nicht unterstützte Eingaben und das Format des Ausschnitts. `makeSlide()` rendert jeden Kandidaten mit seinen Einstellungen. Nur erfolgreiche Ergebnisse gelangen ins Karussell. Der Editor rendert dagegen das bearbeitete Rezept mit gewählten Testdaten.
-3. `withColors()` wendet eine benannte Farbabbildung an. `studio().render` prüft Rezept und Format und berücksichtigt eine freigegebene Textskalierung. Die Engine verarbeitet dann den aktiven Baum, misst den Text und berechnet die Zeichenliste samt Elementgrenzen.
+1. Beide Haupt-Apps laden über `studio()` den [CI-Datensatz](public/data/ci.json), lokale Assets und Schriften. Nur der Konfigurator lädt das [Vorlagenmanifest](public/templates/manifest.json).
+2. [freePost()](packages/layout-engine/free-post.js) erzeugt den vertikalen Baum aus zentralen Typografieregeln und Layoutparametern. Nach dem Textumbruch interpoliert die Engine zwischen Mindesthöhe, automatischer und maximaler Fotohöhe. Die Mindesthöhe beträgt 270 px, bei überlagertem Logo bleibt darunter mindestens 135 px Foto sichtbar. Vollbild positioniert den Text im freien Raum. Der Regler startet je Modus bei 0,5 oder bei 1 für Vollbild.
+3. `studio().render` validiert den Baum und berücksichtigt die Textskalierung. Die Engine berechnet Zeichenliste und Elementgrenzen. Bei Überlauf sucht sie für den freien Post binär bis zur kleinsten zulässigen Schriftgröße.
 4. `draw()` zeichnet in Zielauflösung. Editor und Vorschau legen Hilfslinien auf einen zweiten Canvas. Im Generator stammen Anpassungsvorschau und PNG vom ausgewählten gerenderten Layout. Die visuelle Verkleinerung per CSS ändert das Exportmaß nicht.
 
 **Erkenntnis zur Schärfe.** Bei einem Vergleich in Firefox brachten das Runden der Textkoordinaten und 2×/4×-Supersampling keinen eindeutigen Schärfegewinn. Beide Versuche wurden zurückgebaut. Bei Schärfefragen zuerst den PNG-Ausschnitt in der 100-%-Ansicht der Entwickler-Vorschau vergleichen. Browser und Betriebssystem können Schrift unterschiedlich rastern.
@@ -37,8 +37,8 @@ Dieses Dokument beschreibt die umgesetzten Entscheidungen. [STATUS.md](STATUS.md
 ## Speicherung und Auslieferung
 
 - Die Arbeitskopie bleibt im Speicher. „Neuen Post erstellen“ setzt Inhalte, Foto, Ausschnitte und Layoutoptionen zurück. Der Generator greift nicht mehr auf die frühere Entwurfsdatenbank zu.
-- JSON-Export im Konfigurator und Veröffentlichung sind getrennt. Nur das gepflegte Manifest bestimmt das Angebot der Haupt-Apps. Die Vorschau liest [catalog.json](apps/preview/catalog.json). Auch der Konfigurator bezieht daraus seine Testdatensätze. Beim Bereitstellen des Editors gehören daher Katalog und Fixtures mit auf den Server.
-- Der [Service Worker](apps/post-generator/sw.js) kontrolliert nur den Generator. Er lädt bei der Installation die aufgelisteten Ressourcen sowie alle manifestierten Rezepte und beantwortet spätere Anfragen zuerst aus dem versionierten Cache. Damit werden gemeinsame Dateien auch offline nutzbar, während Editor und Vorschau außerhalb des Gültigkeitsbereichs bleiben. Das [PWA-Manifest](apps/post-generator/app.webmanifest) beschreibt die installierbare App und ist unabhängig vom Vorlagenmanifest.
+- JSON-Export im Konfigurator und Veröffentlichung sind getrennt. Das Vorlagenmanifest bestimmt das Angebot des Konfigurators. Die Vorschau liest [catalog.json](apps/preview/catalog.json). Auch der Konfigurator bezieht daraus seine Testdatensätze. Beim Bereitstellen des Editors gehören daher Katalog und Fixtures mit auf den Server.
+- Der [Service Worker](apps/post-generator/sw.js) kontrolliert nur den Generator. Er lädt bei der Installation die aufgelisteten Ressourcen einschließlich der dynamischen Layoutregeln und beantwortet spätere Anfragen zuerst aus dem versionierten Cache. Damit werden gemeinsame Dateien auch offline nutzbar, während Editor und Vorschau außerhalb des Gültigkeitsbereichs bleiben. Das [PWA-Manifest](apps/post-generator/app.webmanifest) beschreibt die installierbare App und ist unabhängig vom Vorlagenmanifest.
 - Die Dateipfade sind relativ zum Projekt aufgebaut. Für GitHub Pages legt das [Packskript](.github/build_pages.py) den Generator direkt im Ausgabeverzeichnis ab und passt seine Verweise auf `packages` und `public` an. Die Verzeichnisstruktur innerhalb dieser beiden Ordner bleibt erhalten. Das Verfahren für neue Vorlagen und Cache-Updates steht in der [README](README.md).
 
 ### Automatische Updates auf GitHub Pages
