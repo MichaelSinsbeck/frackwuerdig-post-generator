@@ -112,6 +112,7 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
 - [ ] Freiform-Dekorationen als separates, optionales Feature ermöglichen (siehe [Abschnitt 3, Schritt 4](LAYOUT_REFACTORING.md#3-benutzerführung)). Vorab Bedienung und Auswirkungen auf Rezeptformat, Layout-Engine, Renderer und Konfigurator klären.
 - [ ] Zusätzliche Optionen für randlose Bilder klären.
+- [ ] Konfiguration der Schriftgrößen - manuell lassen oder smarte Logik implementieren?
 
 **Offene Ideen** sind noch nicht zur Umsetzung beschlossen.
 

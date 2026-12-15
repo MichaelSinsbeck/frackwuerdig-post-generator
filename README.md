@@ -82,6 +82,28 @@ Die Texte in [index.html](apps/post-generator/index.html) stehen unter dem Komme
 
 Der Pfeil in der Moduszeile und „Neuen Post erstellen“ führen zur Startseite und verwerfen alle Eingaben. Die Navigation innerhalb des freien Posts behält die Eingaben.
 
+## Neue Version veröffentlichen
+
+Nach wichtigen Features fragt Codex, ob eine neue Version entstehen soll, und zeigt die passenden Git-Befehle. Als Orientierung wird aus `v0.1.0` für neue Funktionen `v0.2.0` und für reine Fehlerkorrekturen `v0.1.1`.
+
+Vor dem Vorschlag den letzten erreichbaren Release-Tag, die bereits vergebenen Nummern und den vorgesehenen Commit prüfen.
+
+```bash
+git status -sb
+git tag --list 'v*' --sort=-version:refname
+git describe --tags --abbrev=0 --match 'v[0-9]*'
+```
+
+Beispiel für einen getesteten, bereits lokal committeten Stand auf `main`. Falls noch Änderungen zum Release gehören, zuerst gezielt aufnehmen und committen. Den Tag vor dem Push von `main` erstellen, damit Pages ihn beim Build sieht.
+
+```bash
+git log -1 --oneline
+git tag -a v0.2.0 -m "v0.2.0 – Dynamische Layouts, Auftrittsankündigungen und Stories"
+git push --atomic origin main refs/tags/v0.2.0
+```
+
+Ist der Commit bereits auf `origin/main`, genügt `git push origin refs/tags/v0.2.0`. Ein reiner Tag-Push löst keinen Pages-Build aus. In diesem Fall den Workflow „Postgenerator veröffentlichen“ in GitHub Actions für `main` manuell starten. Anschließend unter ⓘ Version und Release-Datum prüfen.
+
 ## Updates der installierten App
 
 Der Workflow prüft mit `python3 tests/test_pages.py` die Versionsbildung und Prüfsummen. Im Protokoll des anschließenden Packschritts steht die veröffentlichte Build-Kennung. Sie steht unter ⓘ auf der Startseite. Version und Release-Datum stammen bei Pages vom letzten erreichbaren Git-Tag im Format `v0.1.0`. Bei unveränderten App-Dateien bleibt sie gleich, auch wenn ein neuer Commit die Dokumentation aktualisiert.
