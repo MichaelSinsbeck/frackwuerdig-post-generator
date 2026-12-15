@@ -1,0 +1,174 @@
+import {createMotif,dimensions,geometry,paint,penWidth} from "../packages/renderer/motifs.js";
+
+export async function testDeko(mobile,check){
+  const doc=mobile.contentDocument;
+  const g=id=>doc.getElementById(id);
+  const nav=doc.querySelectorAll(".steps button");
+  const png=()=>g("preview").toDataURL();
+  const colors=(await (await fetch("../public/data/ci.json")).json()).colors;
+  const item=createMotif(3,0,0,colors);
+  await doc.fonts.ready;
+  const initial=dimensions(item);
+  item.text+="\n\nX";
+  check(dimensions(item).h>initial.h && dimensions(item).w===initial.w,"Manuelle Umbrüche und Leerzeilen");
+  item.w=initial.w+100;
+  item.text="";
+  check(dimensions(item).w===item.w && dimensions(item).h===initial.h,"Manuelle Mindestbreite");
+  const probe=doc.createElement("canvas").getContext("2d");
+  const ticket=createMotif(5,0,0,colors);
+  for(const text of ["A","Ein sehr langer Veranstaltungstitel","Eintritt\nheute"]){
+    ticket.text=text;
+    for(const width of [0,1400]){
+      ticket.w=width;
+      const {detail,w,h,textX}=geometry(ticket);
+      check(probe.isPointInStroke(detail,h-w/2,0) && textX===h/2,"Quadratischer Ticketabriss und zentrierter Text");
+    }
+    const voice=createMotif(11,0,0,colors);
+    voice.text=text;
+    const {w,h}=dimensions(voice);
+    for(const [x,y] of [[w/2,0],[-w/2,0],[0,h/2],[0,-h/2]]){
+      voice.target={x:x*2,y:y*2};
+      check(probe.isPointInStroke(geometry(voice).path,x,y),"Pfeilansatz an der zugewandten Textseite");
+    }
+  }
+  const bubble=createMotif(8,0,0,colors);
+  bubble.text="Na sowas!\nHeute schon?";
+  for(const [x,y] of [[450,0],[-450,0],[0,350],[0,-350]]){
+    bubble.target={x,y};
+    const {path,w,h}=geometry(bubble);
+    check(probe.isPointInStroke(path,x,y) && probe.isPointInPath(path,0,0) &&
+      !probe.isPointInPath(path,-w/2+1,-h/2+1),"Sprechblase mit versetzten Ecken und beweglicher Spitze");
+  }
+  const base=png();
+  const add=type=>{
+    g("dekoAdd").click();
+    g("dekoList").querySelector('[data-type="'+type+'"]').click();
+  };
+  const input=value=>{
+    g("dekoText").value=value;
+    g("dekoText").dispatchEvent(new Event("input"));
+  };
+  check(nav.length===5 && !g("handles").hidden && g("handles").clientHeight>250,"Deko-Arbeitsfläche");
+  g("dekoAdd").click();
+  const types=[...g("dekoList").querySelectorAll("[data-type]")].map(b=>+b.dataset.type);
+  check(types.length===27 && !types.some(t=>[21,26,28].includes(t)),"27 freigegebene Motive");
+  g("closeDeko").click();
+  for(const type of types){
+    add(type);
+    check(!g("dekoDelete").hidden && g("dekoText").hidden===(type>11),"Werkzeuge "+type);
+    check(g("dekoColors").childElementCount===([8,9].includes(type)?0:[2,6,7].includes(type)?2:1),"Farben "+type);
+    const motif=createMotif(type,220,210,colors);
+    const canvas=doc.createElement("canvas");
+    canvas.width=440;canvas.height=420;
+    const ctx=canvas.getContext("2d");
+    if(type<=11) motif.text="Hey!";
+    paint(ctx,motif,colors);
+    check(ctx.getImageData(0,0,440,420).data.some(v=>v),"Sichtbares Motiv "+type);
+    g("dekoDelete").click();
+  }
+  check(base===png(),"Entfernen stellt den unveränderten Post wieder her");
+  const tracks=createMotif(30,0,0,colors);
+  const footprints=geometry(tracks).path;
+  check(Array.from({length:6},(_,i)=>probe.isPointInPath(footprints,(i-2.5)*tracks.w/6,(i%2?1:-1)*25.6)).every(Boolean),"Sechs Fußabdrücke auf der Standardstrecke");
+  tracks.w=1;
+  check(geometry(tracks).path && penWidth>0,"Sehr kurze Pinguinspur");
+  add(2);
+  check(g("dekoText").value==="[Text eingeben]","Platzhalter");
+  input("Bühne\nfrei");
+  const gold=png();
+  g("dekoColors").lastChild.lastChild.click();
+  check(gold!==png(),"Separate Schriftfarbe");
+  const red=png();
+  g("dekoColors").firstChild.lastChild.click();
+  check(red!==png(),"Separate Konturfarbe");
+  g("dekoDelete").click();
+  add(10);input("");
+  check(png()===base,"Leere Second Voice");
+  g("dekoLayers").click();
+  g("dekoList").querySelector(".layerRow button:last-child").click();
+  input("Zurück");
+  check(png()!==base,"Leeres Element über Ebenen wiederhergestellt");
+  g("dekoDelete").click();
+
+  add(20);
+  add(22);
+  const overlay=g("handles");
+  function drag(x,y,dx,dy){
+    const box=overlay.getBoundingClientRect();
+    const cx=box.left+box.width/2+x,cy=box.top+box.height/2+y;
+    for(const name of ["pointerdown","pointermove","pointerup"]){
+      const start=name==="pointerdown";
+      overlay.dispatchEvent(new mobile.contentWindow.PointerEvent(name,{
+        clientX:cx+(start?0:dx),clientY:cy+(start?0:dy),pointerId:17,pointerType:"touch"
+      }));
+    }
+  }
+  const centered=png();
+  drag(0,0,40,75);
+  check(centered!==png(),"Herz verschoben");
+  const moved=png();
+  const s=Math.min(overlay.clientWidth/1080,overlay.clientHeight/1350);
+  drag(40,75-135*s-32,40,20);
+  check(moved!==png(),"Drehgriff");
+  const rotated=png();
+  const Pointer=mobile.contentWindow.PointerEvent;
+  g("dekoLayers").click();
+  const list=g("dekoList");
+  check(list.children[0].textContent.includes("Herz") && list.children[2].textContent.includes("Textmarker"),"Standardebenen");
+  const divider=list.children[1].getBoundingClientRect();
+  list.firstChild.firstChild.dispatchEvent(new Pointer("pointerdown",{pointerId:18,pointerType:"touch"}));
+  for(const name of ["pointermove","pointerup"]){
+    list.dispatchEvent(new Pointer(name,{pointerId:18,pointerType:"touch",clientY:divider.bottom+1}));
+  }
+  check(list.children[1].textContent.includes("Herz"),"Über feste Gruppe verschieben");
+  list.children[1].firstChild.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowUp"}));
+  list.children[0].lastChild.click();
+  check(png()===rotated,"Auswahl und Anfasser außerhalb des PNG");
+  g("toExport").click();
+  check(g("handles").hidden && png()===rotated,"Export mit Deko");
+  const link=mobile.contentWindow.HTMLAnchorElement.prototype;
+  const original=link.click;
+  let resolve;
+  const url=new Promise(done=>{resolve=done;});
+  link.click=function(){resolve(this.href);};
+  try{
+    g("png").click();
+    const blob=await (await fetch(await url)).blob();
+    const image=await createImageBitmap(blob);
+    const copy=doc.createElement("canvas");
+    copy.width=image.width;copy.height=image.height;
+    copy.getContext("2d").drawImage(image,0,0);
+    image.close();
+    check(copy.toDataURL()===rotated,"Gespeicherte PNG-Datei mit Deko entspricht der Vorschau");
+  }finally{link.click=original;}
+  nav[1].click();
+  const story=g("postType").lastElementChild;
+  story.click();
+  check(g("formatDialog").open && png()===rotated,"Formatwechsel wartet");
+  g("formatDialog").querySelector("button").click();
+  check(g("preview").height===1350 && png()===rotated,"Abbrechen erhält Deko");
+  story.click();g("formatApply").click();
+  check(g("preview").height===1920,"Formatwechsel bestätigt");
+  nav[3].click();g("dekoLayers").click();
+  check(!list.querySelector(".layerRow"),"Alle Dekorationen gelöscht");
+  g("closeDeko").click();
+  add(13);
+  const storyScale=Math.min(overlay.clientWidth/1080,overlay.clientHeight/1920);
+  const curved=png();
+  drag(0,Math.max(26,85*storyScale),0,44);
+  check(png()!==curved,"Krümmung am Mittelgriff ändern");
+  const bent=png();
+  drag(220*storyScale,0,55,14);
+  check(png()!==bent,"Endpunkt des Pfeils");
+  g("dekoDelete").click();
+  add(11);input("Heute!");
+  const targetScale=Math.min(overlay.clientWidth/1080,overlay.clientHeight/1920);
+  const comment=png();
+  drag(240*targetScale,220*targetScale,32,14);
+  check(png()!==comment,"Ziel der Second Voice");
+  mobile.width=320;mobile.height=480;
+  check(g("dekoTools").scrollWidth<=g("dekoTools").clientWidth && overlay.clientHeight>=60,"Werkzeuge bei 320 × 480");
+  mobile.width=390;mobile.height=844;
+  g("toExport").click();
+  check(!g("png").hidden && g("preview").height===1920,"Story mit Second Voice");
+}

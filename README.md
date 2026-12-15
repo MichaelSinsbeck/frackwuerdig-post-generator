@@ -40,7 +40,7 @@ Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy 
 ## Generator aktualisieren
 
 1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v18` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v22` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
@@ -57,6 +57,14 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory "$ausgabe"
 ```
 
 Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Seite und ihre Bilder aus dem Index zu lassen. Es gibt keinen Zugangsschutz. Tests und Dokumentation bleiben im öffentlichen Repository einsehbar.
+
+## Freie Dekorationen
+
+Im freien Post öffnet Schritt 4 „Deko“ die Bearbeitung. Der direkte Sprung zum Export bleibt möglich. **+** setzt ein Motiv in die Mitte. Ziehe es zum Verschieben und nutze die Punkte für Größe, Drehung oder einzelne Anker. Mit **Ebenen** kannst du auch verdeckte Motive auswählen und am Griff vor oder hinter Texte und Logo ziehen. Die Pfeiltasten am Griff ändern ebenfalls die Reihenfolge.
+
+Bei Motiven mit Schrift den Platzhalter ersetzen oder leeren. Zeilenumbrüche setzt du selbst. Der Papierkorb löscht die Auswahl. Änderungen am Grundlayout erhalten die Dekorationen. Beim Wechsel zwischen Feed und Story löscht die App alle Dekorationen nach Bestätigung.
+
+[Motivkatalog und Bedienung](DECORATIONS.md) · [Gestaltungsentwürfe](docs/dekorationen.html)
 
 ## Auftrittstermine pflegen
 

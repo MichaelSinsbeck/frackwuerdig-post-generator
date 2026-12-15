@@ -1,10 +1,10 @@
 # Projektstand · 15. Dezember 2026
 
-Der letzte Release ist `v0.3.0` (Commit `00eb73a`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.3.1` (Commit `222afa5`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
-**Nächster Schritt** ist der Praxistest des dynamischen Layouts auf Android und iOS. Dabei auch die neue Auftrittsankündigung mit Listenauswahl und manueller Eingabe offline prüfen.
+**Nächster Schritt** ist der Praxistest des Deko-Editors und des dynamischen Layouts auf Android und iOS. Besonders kleine Griffe, Bildschirmtastatur, Ebenensortierung und den Export angeschnittener Motive prüfen. Dabei auch die neue Auftrittsankündigung mit Listenauswahl und manueller Eingabe offline prüfen.
 
 1. `git status --short` prüfen und vorhandene Änderungen berücksichtigen.
 2. [README](README.md) für Start, Tests und Veröffentlichung lesen. Der Projektstamm öffnet den Postgenerator.
@@ -18,9 +18,11 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 | Bereich | Aktueller Stand |
 |---|---|
 | Auftrittsankündigung | Listentermine öffnen direkt den Export. „Bearbeiten“ oder Schritt 2 öffnet das gleiche Formular wie die manuelle Eingabe. |
-| Freier Post | Vier frei anwählbare Schritte mit Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
+| Freier Post | Fünf frei anwählbare Schritte mit 27 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
 
 ## Zuletzt abgeschlossen
+
+- 15. Dezember 2026 · [Deko-Editor](DECORATIONS.md) für freie Posts mit sichtbaren Anfassern, Ebenenmenü und Caveat Brush. Der bestätigte Wechsel zwischen Feed und Story entfernt die Dekorationen.
 
 - Entwicklervorschau, Vorlageneditor und JSON-Rezepte entfernt. [Regeln für freie Posts](packages/layout-engine/free-post.js) und [Layoutberechnung](packages/layout-engine/layout.js) arbeiten direkt mit den Optionen des Generators. Keine Datenmigration erforderlich.
 - 15. Dezember 2026 · Optionale Bearbeitung für Listentermine. „Zurück“ vom Export führt je nach Einstieg zur Terminliste oder zu „Anpassen“. Unvollständige Entwürfe öffnen direkt die Bearbeitung.
@@ -41,7 +43,7 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 
 ## Letzter Teststand
 
-Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 524 Prüfungen des Generators einschließlich des [Kombinationstests für 270 Fotoeffekte](tests/effects.js). Bei 172 Vergleichen mit dem Stand vor dem Aufräumen waren die SHA-256-Prüfsummen der Canvas-Pixel identisch. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. In Firefox wurden der lokale Einstieg und die Pages-Ausgabe unter einem Unterpfad geprüft. Nach simuliertem Serverausfall erreichten beide Modi die Exportansicht. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
+Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 655 Prüfungen des Generators einschließlich des [Kombinationstests für 270 Fotoeffekte](tests/effects.js). Die [Deko-Tests](tests/deko.js) prüfen alle 27 Motive und vergleichen den PNG-Download mit der Vorschau. Die lokale Pages-Ausgabe startete nach simuliertem Serverausfall unter dem Unterpfad mit `?source=home` und exportierte ein Ticket als Teil des Posts. Vor dem Deko-Umbau waren bei 172 Vergleichen mit dem Stand vor dem Aufräumen die SHA-256-Prüfsummen der Canvas-Pixel identisch. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. In Firefox wurden der lokale Einstieg und die Pages-Ausgabe unter einem Unterpfad geprüft. Nach simuliertem Serverausfall erreichten beide Modi die Exportansicht. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
 
 ## Bekannte Grenzen und Stolperstellen
 
@@ -93,7 +95,10 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] Für „Freier Post“ Layoutvorlagen und Matching durch sechs dynamisch berechnete Grundvarianten ersetzen. Schrittnavigation, kontextabhängigen Schieberegler und Logoauswahl anpassen. Details und Abnahmekriterien in [LAYOUT_REFACTORING.md](LAYOUT_REFACTORING.md).
 - [x] Posttyp „Feed“ oder „Story“ unter „Layout“ für freie Posts wählen. Bildausschnitte bleiben pro Format erhalten.
 - [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
-- [ ] Freiform-Dekorationen als separates, optionales Feature ermöglichen (siehe [Abschnitt 3, Schritt 4](LAYOUT_REFACTORING.md#3-benutzerführung)). Vorab Bedienung und Auswirkungen auf Layout-Engine und Renderer klären.
+- [x] [Freiform-Dekorationen](DECORATIONS.md) als optionalen vierten Schritt mit [27 Motiven](docs/dekorationen.html) umgesetzt.
+  - [ ] Später ergänzen – einzelne Dekorationen duplizieren.
+  - [ ] Später ergänzen – Änderungen an Dekorationen rückgängig machen und wiederholen.
+  - [ ] Später ergänzen – Dekorationen spiegeln.
 - [ ] Zusätzliche Optionen für randlose Bilder klären.
 - [ ] Konfiguration der Schriftgrößen - manuell lassen oder smarte Logik implementieren?
 
@@ -112,7 +117,7 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] Festlegen, welche Angaben aus der Auftrittsliste kommen und welche zentral vorgegeben werden.
 - [x] `public/data/auftritte.json` mit Beispieldaten für kommende Auftritte anlegen.
 - [x] Auswahl kommender Auftritte mit lokalem Datum und deutscher Zeitangabe umsetzen.
-- [ ] Termine online aktualisieren und bei Ladefehlern den letzten gültigen Stand mit Aktualisierungsdatum anzeigen.
+- [x] Die Terminliste wird über das bestehende PWA-Update aktualisiert. Da sich die Termine voraussichtlich nur einmal im Jahr ändern, verzichten wir auf eine separate Online-Aktualisierung und die Anzeige des Aktualisierungsdatums.
 - [x] Ankündigung automatisch erstellen und vor dem Export optionale Änderungen in „Anpassen“ ermöglichen.
 - [x] Moduswahl mit „Auftrittsankündigung“ und „Freier Post“. Rückkehr zur Startseite verwirft den Post.
 

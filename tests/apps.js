@@ -1,3 +1,4 @@
+import {testDeko} from "./deko.js";
 import {testEffects} from "./effects.js";
 import {announcementBlock} from "../apps/post-generator/announcement.js";
 import {testFreePost} from "./free-post.js";
@@ -251,7 +252,7 @@ async function test(){
   const png=()=>g("preview").toDataURL();
   clickField("ueberschrift");
   g("kommentar").value="Nur Fließtext";
-  nav[3].click();
+  nav[4].click();
   check(!g("png").hidden && g("photoSettings").hidden,"Direktexport ohne Überschrift oder Foto");
   nav[1].click();
   const logoLabels=()=>[...g("logoMode").children].filter(b=>!b.hidden).map(b=>b.textContent).join();
@@ -341,12 +342,12 @@ async function test(){
   const firstCrop=png();
   check(firstCrop===beforeScale,"Schriftgröße zurücksetzen");
   mobile.width=640;mobile.height=320;
-  check(footerVisible("toExport") && g("preview").clientHeight>50 && g("adjustments").clientHeight>50,"Vorschau und Einstellungen im Querformat");
+  check(footerVisible("toDeko") && g("preview").clientHeight>50 && g("adjustments").clientHeight>50,"Vorschau und Einstellungen im Querformat");
   mobile.width=390;mobile.height=844;
   const previewTop=g("preview").getBoundingClientRect().top;
   g("adjustments").scrollTop=500;
   check(g("adjustments").scrollTop>0 && g("preview").getBoundingClientRect().top===previewTop,"Vorschau bleibt beim Scrollen sichtbar");
-  check(g("toExport").getBoundingClientRect().bottom<=mobile.clientHeight,"Weiter sichtbar");
+  check(g("toDeko").getBoundingClientRect().bottom<=mobile.clientHeight,"Weiter sichtbar");
   const effect=(key,value)=>g("effects").querySelector('[data-key="'+key+'"][data-value="'+value+'"]');
   check(g("effects").querySelectorAll("button").length===20,"Alle drei Gruppen der Fotogestaltung");
   effect("mount","tape").click();
@@ -393,7 +394,7 @@ async function test(){
   const coverAfter=g("preview").toDataURL();
   check(coverAfter!==coverBefore,"Vollbild verschieben");
 
-  g("toExport").click();
+  g("toDeko").click();g("toExport").click();
   check(!g("png").hidden && g("adjustments").hidden && png()===coverAfter,"Exportschritt");
   const download=mobile.contentWindow.HTMLAnchorElement.prototype;
   const originalClick=download.click;
@@ -422,7 +423,7 @@ async function test(){
     dragCrop(.5,.4);
     await closeCrop("apply");
     const story=png();
-    g("toExport").click();
+    g("toDeko").click();g("toExport").click();
     check(g("description").textContent.includes("1080 × 1920"),"Story-Exportmaß");
     url=null;
     g("png").click();
@@ -443,18 +444,20 @@ async function test(){
 
   nav[0].click();
   g("ueberschrift").value="X".repeat(90);
-  nav[3].click();
+  nav[4].click();
   check(!g("entry").hidden && g("message").textContent.includes("passt nicht"),"Überlauf");
   g("ueberschrift").value=fixture.ueberschrift;
   if("serviceWorker" in mobile.contentWindow.navigator){
     await wait(()=>g("offline").textContent.includes("Offline verfügbar"),"Service Worker");
     check(g("build").textContent==="lokal","Lokale Build-Anzeige");
     const cache=await caches.open((await caches.keys()).find(key=>key.startsWith("frack-post-")));
-    check(await cache.match("../public/data/auftritte.json") && await cache.match("../public/assets/backgrounds/background.png") && await cache.match("../apps/post-generator/announcement.js") && await cache.match("../apps/post-generator/") && await cache.match("../packages/layout-engine/free-post.js") &&
+    check(await cache.match("../apps/post-generator/deko.js") && await cache.match("../packages/renderer/motifs.js") && await cache.match("../public/assets/fonts/CaveatBrush-Regular.ttf") && await cache.match("../public/data/auftritte.json") && await cache.match("../public/assets/backgrounds/background.png") && await cache.match("../apps/post-generator/announcement.js") && await cache.match("../apps/post-generator/") && await cache.match("../packages/layout-engine/free-post.js") &&
       await cache.match("../public/assets/decorations/torn-edge.svg") && await cache.match("../packages/renderer/decorations.js"),"Offline-Cache");
   }
   g("choose").click();
-  g("adjust").click();g("toExport").click();g("restart").click();
+  g("adjust").click();g("toDeko").click();
+  await testDeko(mobile,check);
+  g("restart").click();
   check(!g("home").hidden && g("editor").hidden,"Neuer Post führt zur Moduswahl");
   g("freePost").click();
   check(!g("entry").hidden && !g("ueberschrift").value && g("thumb").hidden,"Neuer Post");

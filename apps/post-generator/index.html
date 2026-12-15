@@ -72,7 +72,8 @@
 <button aria-current="step"><span>1</span><strong id="stepName">Inhalte</strong></button>
 <button disabled><span>2</span>Layout</button>
 <button disabled><span>3</span>Anpassen</button>
-<button disabled><span>4</span>Export</button>
+<button disabled><span>4</span>Deko</button>
+<button disabled><span>5</span>Export</button>
 </nav>
 <section id="events" hidden>
 <h1>Welchen Auftritt kündigst du an?</h1>
@@ -102,7 +103,21 @@
 <section id="finish" hidden>
 <h1 id="finishTitle"></h1>
 <p id="description"></p>
+<div id="previewArea">
 <canvas id="preview" aria-label="Ausgewählter Post"></canvas>
+<canvas id="handles" hidden aria-label="Dekorationen bearbeiten"></canvas>
+</div>
+<div id="dekoTools" hidden>
+<div class="dekoBar">
+<button id="dekoAdd" aria-label="Dekoration hinzufügen" aria-haspopup="dialog">+</button>
+<button id="dekoLayers" aria-haspopup="dialog">Ebenen</button>
+<div id="dekoColors"></div>
+<button id="dekoDelete" hidden aria-label="Dekoration löschen">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+</button>
+</div>
+<textarea id="dekoText" aria-label="Dekorationstext" rows="2" wrap="off" hidden></textarea>
+</div>
 <div id="guide" hidden aria-hidden="true"></div>
 <div id="choice" hidden>
 <h3>Posttyp</h3>
@@ -161,10 +176,20 @@ Bearbeiten</button>
 <button id="back" aria-label="Zurück" hidden>‹</button>
 <button class="primary forward" id="choose" disabled>Weiter zum Layout</button>
 <button class="primary forward" id="adjust" hidden>Weiter zum Anpassen</button>
+<button class="primary forward" id="toDeko" hidden>Weiter zur Deko</button>
 <button class="primary forward" id="toExport" hidden>Weiter zum Export</button>
 <button id="png" class="primary" hidden>PNG speichern</button><button id="share" hidden>Teilen</button>
 </footer>
 </main>
+<dialog id="dekoSheet" aria-labelledby="dekoHeading">
+<div class="aboutHead"><h2 id="dekoHeading"></h2><button id="closeDeko" aria-label="Schließen">×</button></div>
+<div id="dekoList"></div>
+</dialog>
+<dialog id="formatDialog" aria-labelledby="formatTitle">
+<h2 id="formatTitle">Postformat ändern?</h2>
+<p>Beim Wechsel des Postformats werden alle Dekorationen gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.</p>
+<form method="dialog" class="bar"><button autofocus>Abbrechen</button><button class="primary" id="formatApply">Format ändern</button></form>
+</dialog>
 <dialog id="textDialog" aria-labelledby="textHeading">
 <h2 id="textHeading">Texte bearbeiten</h2>
 <canvas id="textPreview" aria-label="Live-Vorschau"></canvas>

@@ -2,8 +2,8 @@
 body{max-width:580px;height:100vh;height:100dvh;overflow:hidden;margin:auto;background:var(--surface);box-shadow:0 0 28px #292f3310}
 button{min-height:42px;font-weight:400;border-color:#989898}
 button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);padding:8px 2.5% 12px;box-shadow:0 6px 12px #292f3305}
-.steps button{display:flex;position:relative;flex-direction:column;gap:2px;border:0;padding:0;line-height:1.35;font-size:clamp(13px,3.55vw,16px);color:#4b4c4e}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);padding:8px 2.5% 12px;box-shadow:0 6px 12px #292f3305}
+.steps button{display:flex;position:relative;flex-direction:column;gap:2px;border:0;padding:0;line-height:1.35;font-size:clamp(11px,3.35vw,16px);color:#4b4c4e}
 .steps button:disabled{opacity:1}
 .steps span{border:1.5px solid #a6a6a6;border-radius:50%;display:grid;place-items:center;width:29px;height:29px;font-size:15px}
 .steps button+button:before{content:"";position:absolute;top:14px;left:calc(-50% + 20px);width:calc(100% - 40px);height:1.5px;background:#c5c2bf}
@@ -186,3 +186,47 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #eventForm :is(input,textarea,select){display:block;font-weight:400;margin-top:4px;min-height:44px;width:100%}
 #eventForm input[type=range]{padding:0}
 #eventPercent{font-weight:400}
+
+/* Die Auswahl liegt über dem unveränderten Export-Canvas. */
+#previewArea{display:contents}
+#finish.decorating{display:flex;flex-direction:column;padding:4px 8px;overflow:hidden}
+.decorating #finishTitle{display:none}
+.decorating #previewArea{display:block;position:relative;flex:1;min-height:60px}
+.decorating #preview,#handles{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0}
+#handles{touch-action:none;cursor:grab}
+#handles:active{cursor:grabbing}
+#dekoTools{padding:5px 0;overflow:auto;flex-shrink:0;max-height:60%}
+.dekoBar,#dekoColors>div{display:flex;align-items:center;justify-content:center;gap:4px}
+.dekoBar{flex-wrap:wrap}
+.dekoBar button{padding:4px 7px;font-size:14px}
+#dekoAdd,#dekoDelete,#closeDeko{width:42px;padding:0;font:28px Arial}
+#dekoColors:empty{display:none}
+#dekoColors>div{justify-content:flex-end;font-size:12px}
+#dekoColors button{width:34px;height:36px;min-height:36px;background:var(--swatch);border:1px solid #292f3344;border-radius:50%}
+#dekoColors button[aria-pressed=true]{box-shadow:inset 0 0 0 2px white,inset 0 0 0 4px #292f33;border-color:var(--ink)}
+#dekoText{margin:4px auto 0;padding:4px 8px;font-size:16px;resize:none}
+#dekoSheet{margin:auto auto 0;width:min(100%,580px);max-height:78dvh;padding:0 12px max(16px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:var(--surface);overscroll-behavior:contain}
+#dekoSheet .aboutHead{position:sticky;top:0;background:var(--surface);padding:8px 0;z-index:1}
+#dekoHeading,#formatTitle{font-size:19px;margin:0}
+#closeDeko{border:0}
+#dekoList h3{margin:12px 0 6px;font-size:15px}
+.motifGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.motifGrid button{flex-direction:column;padding:0 0 4px;justify-content:flex-start;overflow-wrap:anywhere;font-size:12px;line-height:1.2;border:0}
+.motifGrid canvas{width:100%;border-radius:7px;background:var(--ink)}
+.layerRow{display:flex;gap:6px;margin-block:4px}
+.layerRow button{border:0;padding:4px 6px}
+.layerRow button:first-child{touch-action:none;cursor:grab;width:42px;font-size:24px}
+.layerRow button:last-child{flex:1;justify-content:flex-start;text-align:left;font-size:14px;overflow-wrap:anywhere}
+.layerRow canvas{width:62px;background:#888;border-radius:6px}
+.layerRow [aria-pressed=true],.layerRow.dragging{background:#f0c15155}
+.locked{text-align:center;background:#292f3310;padding:9px;border-radius:6px}
+#formatDialog p{margin-top:12px}
+#formatDialog button{font-size:14px;padding:6px}
+@media(max-width:385px){
+  #dekoColors>div{gap:2px}
+  #dekoColors button{width:29px;height:29px;min-height:29px}
+  #dekoAdd,#dekoDelete{width:34px}
+  .dekoBar{gap:2px}
+  .dekoBar button{font-size:13px;padding:3px}
+  .motifGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

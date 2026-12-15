@@ -29,7 +29,8 @@ class PagesBuild(unittest.TestCase):
                 self.assertIn(version, client)
                 hashes = json.loads(worker.split("const integrity=", 1)[1].split(";")[0])
                 self.assertEqual(hashes["./"], hashes["index.html"])
-                for resource in ("announcement.js", "public/data/auftritte.json",
+                for resource in ("deko.js", "packages/renderer/motifs.js", "public/assets/fonts/CaveatBrush-Regular.ttf",
+                                 "announcement.js", "public/data/auftritte.json",
                                  "public/assets/backgrounds/background.png"):
                     self.assertIn(resource, hashes)
                 for path in target.rglob("*"):

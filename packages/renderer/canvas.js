@@ -1,11 +1,16 @@
 import {drawPhoto} from "./decorations.js";
-export function draw(canvas, {width, height, background, commands}) {
+import {paint} from "./motifs.js";
+
+export function draw(canvas, {width,height,background,commands,photoEnd}, layers=[], colors) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = background;
   ctx.fillRect(0,0,width,height);
-  for (const item of commands) {
+  // Die feste Text- und Logogruppe trennt die beiden Bereiche im Ebenenmenü.
+  const divider=layers.indexOf(null);
+  for (const [index,item] of commands.entries()) {
+    if(index===photoEnd) for(let i=0;i<divider;i++) paint(ctx,layers[i],colors);
     if (item.style) drawPhoto(ctx,item);
     else if (item.image) ctx.drawImage(item.image, ...item.rect);
     else if (item.fill) {
@@ -22,4 +27,5 @@ export function draw(canvas, {width, height, background, commands}) {
       ctx.fillText(item.text, item.x, item.y);
     }
   }
+  for(let i=divider+1;i<layers.length;i++) paint(ctx,layers[i],colors);
 }

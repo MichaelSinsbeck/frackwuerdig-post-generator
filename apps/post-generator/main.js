@@ -6,16 +6,22 @@ import {effectMenu} from "./effects.js";
 
 import {freePost,defaults} from "../../packages/layout-engine/free-post.js";
 
+import {decorationEditor} from "./deko.js";
+import {draw} from "../../packages/renderer/canvas.js";
+
 let eventMode=false;
 let app,photo,crop,post,request=0,step=0;
 function initialState(){
   return {
     postType:"feed",photoMode:"classic",textPosition:"top",logoMode:"on",balances:{...defaults},
-    crops:{},scale:100,modifiers:{edge:"none",mount:"none",position:"none"},
+    layers:[null],crops:{},scale:100,modifiers:{edge:"none",mount:"none",position:"none"},
     text:{align:"left",background:"normal",color:"normal"}
   };
 }
 let state=initialState();
+const setDeko=decorationEditor(()=>state.layers,()=>app.ci.colors,()=>{
+  draw(post.canvas,post.scene,state.layers,app.ci.colors);
+});
 const active=new Set();
 const steps=[...document.querySelectorAll(".steps button")];
 function note(text="",error=false){
@@ -129,7 +135,7 @@ function showAdjustments(){
 // Beim Zoomen bleibt die Layoutbreite und -höhe des Dokuments unverändert.
 function fitViewport(){
   const view=window.visualViewport;
-  const typing=document.activeElement.matches("#elements textarea, #eventForm input, #eventForm textarea");
+  const typing=document.activeElement.matches("#dekoText, #elements textarea, #eventForm input, #eventForm textarea");
   const reduced=typing && view?.scale===1 && view.height<window.innerHeight-80;
   const height=view && view.scale===1 ? Math.min(view.height,innerHeight) : innerHeight;
   document.body.style.maxHeight=height>0 ? height+"px" : "";
@@ -157,7 +163,7 @@ $("elements").addEventListener("focusout",fitViewport);
 function scrollArea(){
   if(eventMode && !step) return $("events");
   if(eventMode && step===2) return $("eventForm");
-  return $(["entry","choice","adjustments","finish"][step]);
+  return $(["entry","choice","adjustments","finish","finish"][step]);
 }
 function updateShadow(){
   const area=scrollArea();
@@ -172,16 +178,16 @@ let eventScroll=0,returnCard,eventExportOrigin=0;
 const drafts=new Map();
 function updateEventNavigation(){
   const blocked=eventMode && (step===0 || !post);
-  steps[3].disabled=!app || blocked;
+  steps[4].disabled=!app || blocked;
   $("toExport").disabled=blocked;
 }
 function page(next){
   hideGuide();
-  if(eventMode && next===3 && step!==3) eventExportOrigin=step;
+  if(eventMode && next===4 && step!==4) eventExportOrigin=step;
   step=next;
   note();
   steps.forEach((b,i)=>{
-    b.hidden=eventMode && i===1;
+    b.hidden=eventMode && (i===1 || i===3);
     b.disabled=!app || (eventMode && !step && i===2);
     b.classList.toggle("done",i<step);
     if(i===step) b.setAttribute("aria-current","step");
@@ -191,7 +197,7 @@ function page(next){
   $("modeTitle").textContent=eventMode?"Auftrittsankündigung":"Freier Post";
   $("stepName").textContent=eventMode?"Termin wählen":"Inhalte";
   steps[2].firstElementChild.textContent=eventMode?"2":"3";
-  steps[3].firstElementChild.textContent=eventMode?"3":"4";
+  steps[4].firstElementChild.textContent=eventMode?"3":"5";
   $("entry").hidden=eventMode || step!==0;
   $("events").hidden=!eventMode || step!==0;
   $("choose").hidden=eventMode || step!==0;
@@ -202,16 +208,19 @@ function page(next){
   $("finish").hidden=step===0;
   $("adjustments").hidden=eventMode || step!==2;
   $("eventForm").hidden=!eventMode || step!==2;
-  $("toExport").hidden=step!==2;
+  $("toDeko").hidden=eventMode || step!==2;
+  $("toExport").hidden=step!==(eventMode?2:3);
+  $("finish").classList.toggle("decorating",step===3);
+  setDeko(step===3);
   $("finish").classList.toggle("editing",step===1 || step===2);
-  $("png").hidden=$("restart").hidden=step!==3;
-  $("editEvent").hidden=!eventMode || step!==3 || returnCard===$("manual");
+  $("png").hidden=$("restart").hidden=step!==4;
+  $("editEvent").hidden=!eventMode || step!==4 || returnCard===$("manual");
   $("back").hidden=step===0;
-  $("share").hidden=step!==3 || !(navigator.share && navigator.canShare?.({files:[new File(["png"],"post.png",{type:"image/png"})]}));
+  $("share").hidden=step!==4 || !(navigator.share && navigator.canShare?.({files:[new File(["png"],"post.png",{type:"image/png"})]}));
   if(step){
-    $("finishTitle").textContent=["","Wähle dein Layout","Passe deinen Post an","Dein Post ist fertig!"][step];
-    $("description").hidden=step!==3;
-    if(step===3) $("description").textContent=post.t.name+" · "+post.canvas.width+" × "+post.canvas.height+" px";
+    $("finishTitle").textContent=["","Wähle dein Layout","Passe deinen Post an","Deko","Dein Post ist fertig!"][step];
+    $("description").hidden=step!==4;
+    if(step===4) $("description").textContent=post.t.name+" · "+post.canvas.width+" × "+post.canvas.height+" px";
     if(step===1) syncLayout();
     if(step===2 && !eventMode) showAdjustments();
     if(step===2 && eventMode) drawEvent();
@@ -229,14 +238,15 @@ steps.forEach((b,i)=>b.onclick=()=>{
 });
 $("back").onclick=()=>{
   if(!eventMode) page(step-1);
-  else page(step===3 ? eventExportOrigin : 0);
+  else page(step===4 ? eventExportOrigin : 0);
 };
 $("editEvent").onclick=()=>{
   page(2);
   steps[2].focus({preventScroll:true});
 };
 $("adjust").onclick=()=>page(2);
-$("toExport").onclick=()=>page(3);
+$("toDeko").onclick=()=>page(3);
+$("toExport").onclick=()=>page(4);
 $("choose").onclick=()=>choose(1);
 
 $("manual").onclick=()=>{
@@ -262,7 +272,7 @@ async function editEvent(event,card){
     const fromList=card!==$("manual");
     if(fromList) drawEvent();
     // Unvollständige Entwürfe müssen vor dem Export korrigiert werden.
-    page(fromList && post ? 3 : 2);
+    page(fromList && post ? 4 : 2);
     steps[step].focus({preventScroll:true});
   }catch(error){if(id===request) report(error);}
 }
@@ -301,13 +311,13 @@ function render(canvas,texts={}){
   const hasOverlay=mode==="edge" || mode==="full";
   data.logoBackground=hasOverlay && state.logoMode==="backed";
   if(data.foto && state.crops[key]) data.foto.crop=state.crops[key];
-  const scene=app.render(t,data,photo,canvas,state.scale/100);
+  const scene=app.render(t,data,photo,canvas,state.scale/100,state.layers);
   const block=scene.boxes.find(box=>box.id==="textblock");
   const frame=scene.boxes.find(box=>box.id==="foto");
   // Mitte des Abstands zwischen den Bereichen, im Vollbild Oberkante des Textblocks.
   const guideY=!frame ? block.y : frame.y<block.y
     ? (frame.y+frame.h+block.y)/2 : (block.y+block.h+frame.y)/2;
-  return {canvas,t,state,key,options,guideY,hasOverlay,source:()=>scene.commands.find(c=>c.image===photo)};
+  return {canvas,scene,t,state,key,options,guideY,hasOverlay,source:()=>scene.commands.find(c=>c.image===photo)};
 }
 function choose(target){
   if(picking){
@@ -357,7 +367,12 @@ function syncLayout(){
   }
 }
 for(const key of groups) for(const button of $(key).children)
-  button.onclick=()=>change({[key]:button.value});
+  button.onclick=()=>{
+    if(key==="postType" && button.value!==state.postType && state.layers.length>1){
+      $("formatApply").onclick=()=>change({postType:button.value,layers:[null]});
+      $("formatDialog").showModal();
+    }else change({[key]:button.value});
+  };
 function balance(value){
   change({balances:{...state.balances,[state.photoMode]:value}});
 }
@@ -445,7 +460,7 @@ $("homeBack").onclick=$("restart").onclick=()=>{
 };
 
 resetFields();
-const applyUpdate=setupUpdates(()=>eventMode || step!==0 || picking || photo ||
+const applyUpdate=setupUpdates(()=>eventMode || step!==0 || state.layers.length>1 || picking || photo ||
   Object.keys(roles).some(key=>$(key).value) ||
   [...toggles].some(toggle=>toggle.checked!==toggle.defaultChecked));
 studio().then(value=>{

@@ -134,6 +134,7 @@ export function layout(post,content,images,ci,metrics,scale=1){
     }
     commands.push(image);
   }
+  const photoEnd=commands.length;
   if(header){
     if(backed) commands.push({fill:colors.frackschwarz,alpha:1,rect:[0,0,width,logoHeight]});
     commands.push(picture(source(header),false,0,0,width,logoHeight));
@@ -154,5 +155,5 @@ export function layout(post,content,images,ci,metrics,scale=1){
       y+=step;
     }
   }
-  return {width,height,commands,boxes,background:colors.frackschwarz};
+  return {width,height,commands,photoEnd,boxes,background:colors.frackschwarz};
 }

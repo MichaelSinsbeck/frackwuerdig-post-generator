@@ -37,18 +37,18 @@ export async function studio(){
     picture(asset("assets/logos/"+ci.assets.logo)),
     picture(asset("assets/decorations/"+ci.assets.tape)),
     loadDecorations(picture),
-    ...["400 32px Lexend","700 32px Lexend"].map(async font=>{
+    ...["400 32px Lexend","700 32px Lexend","400 60px CaveatBrush"].map(async font=>{
       if(!(await document.fonts.load(font)).length) throw Error("Schrift fehlt: "+font);
     })
   ]);
   decorations.tape=tape;
   const ctx=document.createElement("canvas").getContext("2d");
-  function render(post,content,foto,canvas,scale){
+  function render(post,content,foto,canvas,scale,layers){
     const scene=layout(post,content,{logo,foto,decorations},ci,(font,text)=>{
       ctx.font=font;
       return ctx.measureText(text);
     },scale);
-    draw(canvas,scene);
+    draw(canvas,scene,layers,ci.colors);
     return scene;
   }
   return {ci,render,decorations};

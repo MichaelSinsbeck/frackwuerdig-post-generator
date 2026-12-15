@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deko · frackwürdig</title>
+<style>
+@font-face{font-family:Lexend;src:url("../public/assets/fonts/Lexend-Regular.ttf")}
+@font-face{font-family:Lexend;src:url("../public/assets/fonts/Lexend-Bold.ttf");font-weight:700}
+*{box-sizing:border-box}
+body{margin:auto;padding:28px 4%;max-width:1550px;background:#F4F1EA;color:#292f33;font:15px Lexend,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3vw,42px);margin:4px 0;letter-spacing:-.04em}
+small{font-weight:bold;letter-spacing:.13em;text-transform:uppercase}
+button{font:inherit;color:inherit;background:none;border:1px solid;border-radius:22px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#292f33;color:#F4F1EA}
+main{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}
+figure{margin:0;min-width:0;background:var(--ground,#292f33);color:#f0c151;border-radius:10px;overflow:hidden}
+/* Gemeinsame Stiftbreite in SVG-Einheiten. Referenz: 3.3 für 24 px Caveat Brush. */
+main{--pen-width:3.3px}
+svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:var(--pen-width);stroke-linecap:round;stroke-linejoin:round}
+text{font-family:"Caveat Brush",cursive;font-size:calc(var(--pen-width) * 24 / 3.3);text-anchor:middle;stroke:none;fill:#292f33}
+.paper,.light text{fill:#F4F1EA}
+.ink{stroke:#292f33}
+.solid{fill:currentColor;stroke:none}
+figcaption{background:#292f33;color:#F4F1EA;font-size:clamp(12px,1vw,16px);padding:8px 12px;display:flex;gap:9px;align-items:baseline}
+b{color:#f0c151;font-size:11px}
+footer{font-size:13px}
+@media(max-width:1050px){main{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){main{grid-template-columns:repeat(2,1fr)}figcaption{padding:7px;gap:5px}}
+@media(max-width:350px){main{grid-template-columns:1fr}}
+</style>
+<header><div><small>frackwürdig &nbsp; / &nbsp; Entwurf 02</small><h1>27 Dekorationen</h1></div>
+<div role="group" aria-label="Hintergrund der Motive">
+<button aria-pressed="true" data-color="#292f33">Dunkel</button>
+<button aria-pressed="false" data-color="#F4F1EA">Hell</button>
+<button aria-pressed="false" data-color="#e55c2a">Rostrot</button>
+</div></header>
+<main>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><g transform="rotate(-5 120 60)">
+<path class="solid" d="M56 14L184 12V85L161 107H57Z"/>
+<path fill="#292f33" opacity=".3" stroke="none" d="M161 107L160 84L184 85Z"/>
+<text x="120" y="52">Diesen</text><text x="120" y="77">Donnerstag</text></g></svg><figcaption><b>01</b>Post-it-Note</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><g class="light" transform="rotate(-6 120 60)">
+<path d="M47 35C88 4 220 9 222 54S100 115 42 91C-9 68 37 19 124 17S249 64 192 88Q160 106 94 102"/>
+<text x="120" y="54">Morgen auf</text><text x="120" y="79">der Bühne</text></g></svg><figcaption><b>02</b>Kringel</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><g transform="rotate(-6 120 60)">
+<path class="solid" d="M14 34L225 32L221 39L227 46L222 54L226 62L221 70L227 80L223 87L13 86L18 76L13 66L19 58L14 47L20 41Z"/>
+<text x="120" y="68">Improshow · 14. Januar</text></g></svg><figcaption><b>03</b>Tape-Streifen</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><g transform="rotate(-5 120 60)">
+<path class="solid" d="M22 39L63 33L29 32Q115 24 217 31L202 35L229 38L215 43L225 46L207 50L230 51L217 57L225 63L209 66L226 69L210 74L221 77L190 81L204 84L20 89L41 84L12 82L25 76L10 73L27 68L16 64L24 57L11 55L29 48L19 45L43 40Z"/>
+<text x="120" y="66">Heute · 20 Uhr</text></g></svg><figcaption><b>04</b>Pinselstrich</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><g transform="rotate(-5 120 60)">
+<path class="solid" d="M17 20H223V48a12 12 0 0 0 0 24V100H17V72a12 12 0 0 0 0-24Z"/>
+<g class="ink"><path stroke-dasharray="5 6" d="M86 26V95"/>
+</g>
+<text x="154" y="55">Improshow</text><text x="154" y="81">14. Januar</text></g></svg><figcaption><b>05</b>Ticket</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><g class="light"><path d="M21 57L48 43L36 24L76 30L86 9L111 22L138 6L151 25L192 15L186 37L220 46L195 63L217 81L178 84L177 107L142 95L121 115L99 97L65 109L63 88L23 92L46 71Z"/>
+<text x="120" y="55">Noch 3-mal</text><text x="120" y="81">schlafen</text></g></svg><figcaption><b>06</b>Sternchen</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><g class="light" transform="rotate(-4 120 60)"><path d="M10 36Q120 22 230 36L214 60L229 90Q120 78 11 90L26 60Z"/><text x="120" y="66">Diesen Donnerstag</text></g></svg><figcaption><b>07</b>Banner</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path class="paper ink" d="M26 27Q116 18 213 25L215 86L79 88L46 110L53 88L25 90Z"/><text x="120" y="64">Na sowas!</text></svg><figcaption><b>08</b>Sprechblase</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><g class="paper ink"><path d="M44 76Q10 59 40 39Q43 14 81 24Q104 4 128 22Q165 5 178 26Q216 24 207 49Q230 79 187 80Q166 101 141 85Q111 105 93 86Q58 98 44 76Z"/><circle cx="54" cy="94" r="6"/><circle cx="41" cy="106" r="3"/></g><text x="122" y="62">Was wäre, wenn?</text></svg><figcaption><b>09</b>Gedankenblase</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><text style="fill:currentColor" transform="rotate(-7 120 60)" x="120" y="68">Psst … weitersagen!</text></svg><figcaption><b>10</b>Second Voice</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><text style="fill:currentColor" x="103" y="39">Hier geht’s los!</text><path d="M103 50Q132 106 211 81M194 76L211 81L201 96"/></svg><figcaption><b>11</b>Second Voice mit Pfeil</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M28 89L211 31L190 25M211 31L199 49"/></svg><figcaption><b>12</b>Gerader Pfeil</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M28 36Q112 126 211 40L190 43M211 40L205 61"/></svg><figcaption><b>13</b>Gebogener Pfeil</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M23 77C161 92 137 8 104 29S129 130 215 36L194 41M215 36L211 57"/></svg><figcaption><b>14</b>Schleifenpfeil</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M24 64Q112 52 216 59"/></svg><figcaption><b>15</b>Unterstreichung</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M24 57Q112 45 216 52M28 71Q138 56 213 66"/></svg><figcaption><b>16</b>Doppelte Unterstreichung</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M125 21C-12 9 4 102 121 101S254 12 104 19"/></svg><figcaption><b>17</b>Kreis</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M41 24L198 21L201 96L39 99Z"/></svg><figcaption><b>18</b>Rahmen</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M40 43L41 22H64M175 23L199 21V45M201 75L199 97L175 98M64 96L40 98V76"/></svg><figcaption><b>19</b>Rahmenecken</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path class="solid" opacity=".55" d="M23 48L214 36L220 51L215 75L27 87L20 72Z"/></svg><figcaption><b>20</b>Textmarker</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path transform="translate(70 10)" d="M50 83 C38 70 8 50 12 30 C16 8 42 13 50 34 C62 7 88 12 90 34 C92 52 65 74 50 83 Z"/></svg><figcaption><b>22</b>Herz</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path transform="translate(70 10)" d="M49 8 L61 36 L91 39 L69 59 L75 89 L49 73 L22 88 L28 58 L7 39 L38 35 Z"/></svg><figcaption><b>23</b>Stern</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path transform="translate(70 10)" d="M40 8L62 5L56 65L43 66ZM42 78L56 77L55 92L41 91Z"/></svg><figcaption><b>24</b>Ausrufezeichen</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path transform="translate(70 10)" d="M20 30C21 0 80 -5 80 28C80 50 56 48 56 65L42 66C40 43 63 43 63 29C63 17 38 18 36 33ZM42 78L56 77L55 92L41 91Z"/></svg><figcaption><b>25</b>Fragezeichen</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path transform="translate(70 10)" d="M8 70 C3 20 80 7 88 45 C96 85 34 88 34 53 C34 30 66 29 66 49 C66 61 48 65 47 53"/></svg><figcaption><b>27</b>Schnörkel</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M24.6 63 Q47.92 38 73.36 61 T122.12 62 T173 60 T217.52 59"/></svg><figcaption><b>29</b>Welle</figcaption></figure>
+<figure><svg viewBox="0 0 240 120" aria-hidden="true"><path class="solid" transform="translate(32 66) rotate(54)" d="M-12 -4L-6 -1L0 -12L5 -2L12 -7L9 6Q0 16 -9 6Z"/><path class="solid" transform="translate(67 87) rotate(91)" d="M-12 -4L-6 -1L0 -12L5 -2L12 -7L9 6Q0 16 -9 6Z"/><path class="solid" transform="translate(101 48) rotate(54)" d="M-12 -4L-6 -1L0 -12L5 -2L12 -7L9 6Q0 16 -9 6Z"/><path class="solid" transform="translate(137 69) rotate(91)" d="M-12 -4L-6 -1L0 -12L5 -2L12 -7L9 6Q0 16 -9 6Z"/><path class="solid" transform="translate(170 30) rotate(54)" d="M-12 -4L-6 -1L0 -12L5 -2L12 -7L9 6Q0 16 -9 6Z"/><path class="solid" transform="translate(206 51) rotate(91)" d="M-12 -4L-6 -1L0 -12L5 -2L12 -7L9 6Q0 16 -9 6Z"/></svg><figcaption><b>30</b>Pinguinspuren</figcaption></figure>
+</main>
+<footer>Die Hintergrundwahl ändert nur die Ansicht. <span id="font"></span></footer>
+<script>
+const buttons=document.querySelectorAll("button");
+for(const button of buttons) button.onclick=()=>{
+  document.body.style.setProperty("--ground",button.dataset.color);
+  for(const item of buttons) item.setAttribute("aria-pressed",item===button);
+};
+new FontFace("Probe",'local("Caveat Brush")').load().then(()=>{
+  document.querySelector("#font").textContent="Handschrift · Caveat Brush";
+}).catch(()=>{
+  document.querySelector("#font").textContent="Caveat Brush fehlt lokal. Die Ersatzschrift kann breiter ausfallen.";
+});
+</script>
+</html>

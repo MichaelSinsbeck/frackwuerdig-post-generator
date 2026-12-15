@@ -1,5 +1,6 @@
 @font-face{font-family:Lexend;src:url('../../public/assets/fonts/Lexend-Regular.ttf')}
 @font-face{font-family:Lexend;font-weight:700;src:url('../../public/assets/fonts/Lexend-Bold.ttf')}
+@font-face{font-family:CaveatBrush;src:url('../../public/assets/fonts/CaveatBrush-Regular.ttf')}
 :root{--ink:#292f33;--paper:#f4f1ea;--gold:#f0c151;--red:#e55c2a;--line:#292f332e;color:var(--ink);background:var(--paper);font:16px/1.45 Lexend,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
