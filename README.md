@@ -40,7 +40,7 @@ Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy 
 ## Generator aktualisieren
 
 1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v24` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v26` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
@@ -65,6 +65,8 @@ Der Standardweg führt von „Inhalte“ über „Layout“ und „Anpassen“ z
 ## Freie Dekorationen
 
 Im freien Post öffnet Schritt 4 „Deko“ die Bearbeitung. Der direkte Sprung zum Export bleibt möglich. **+** setzt ein Motiv in die Mitte. Ziehe es zum Verschieben und nutze die Punkte für Größe, Drehung oder einzelne Anker. Mit **Ebenen** kannst du auch verdeckte Motive auswählen und am Griff vor oder hinter Texte und Logo ziehen. Die Pfeiltasten am Griff ändern ebenfalls die Reihenfolge.
+
+Unter **+ → Logos** stehen Bildmarke, Wortmarke und die Wort-Bild-Marke neben- oder übereinander zur Auswahl. Alle vier Logos lassen sich verschieben und proportional skalieren. Sie bleiben aufrecht und behalten ihre Originalfarben. Das Logo in der Kopfzeile lässt sich weiterhin unabhängig unter „Layout“ ein- und ausschalten.
 
 Bei Motiven mit Schrift den Platzhalter ersetzen oder leeren. Zeilenumbrüche setzt du selbst. Der Papierkorb löscht die Auswahl. Änderungen am Grundlayout erhalten die Dekorationen. Beim Wechsel zwischen Feed und Story löscht die App alle Dekorationen nach Bestätigung.
 

@@ -29,7 +29,11 @@ class PagesBuild(unittest.TestCase):
                 self.assertIn(version, client)
                 hashes = json.loads(worker.split("const integrity=", 1)[1].split(";")[0])
                 self.assertEqual(hashes["./"], hashes["index.html"])
-                for resource in ("deko.js", "packages/renderer/motifs.js", "public/assets/fonts/CaveatBrush-Regular.ttf",
+                for resource in ("public/assets/logos/bildmarke.svg",
+                                 "public/assets/logos/wortmarke.svg",
+                                 "public/assets/logos/wortbildmarke nebeneinander.svg",
+                                 "public/assets/logos/wortbildmarke uebereinander.svg",
+                                 "deko.js", "packages/renderer/motifs.js", "public/assets/fonts/CaveatBrush-Regular.ttf",
                                  "announcement.js", "public/data/auftritte.json",
                                  "public/assets/backgrounds/background.png"):
                     self.assertIn(resource, hashes)

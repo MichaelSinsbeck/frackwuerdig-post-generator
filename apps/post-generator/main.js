@@ -19,7 +19,7 @@ function initialState(){
   };
 }
 let state=initialState();
-const setDeko=decorationEditor(()=>state.layers,()=>app.ci.colors,()=>{
+const setDeko=decorationEditor(()=>state.layers,()=>app,()=>{
   draw(post.canvas,post.scene,state.layers,app.ci.colors);
 });
 const active=new Set();

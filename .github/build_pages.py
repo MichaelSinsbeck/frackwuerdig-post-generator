@@ -42,7 +42,9 @@ for pattern in ("packages/shared/*.js", "packages/shared/base.css",
 publish(Path("public/data/ci.json"))
 publish(Path("public/data/auftritte.json"))
 publish(Path("public/assets/backgrounds/background.png"))
-publish(Path("public/assets/logos/logo_header.svg"))
+for logo in ("logo_header.svg", "bildmarke.svg", "wortmarke.svg",
+             "wortbildmarke nebeneinander.svg", "wortbildmarke uebereinander.svg"):
+    publish(Path("public/assets/logos") / logo)
 
 # Bei Pages das letzte erreichbare Release samt Tag-Datum verwenden.
 if Path(".git").exists():

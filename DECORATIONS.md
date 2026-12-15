@@ -1,6 +1,6 @@
 # Freie Dekorationen im Postgenerator
 
-Bedienung und technische Regeln · 15. Dezember 2026 · [Galerie mit allen 27 Entwürfen](docs/dekorationen.html)
+Bedienung und technische Regeln · 15. Dezember 2026 · [Galerie mit allen 31 Entwürfen](docs/dekorationen.html)
 
 Die Galerie lässt sich direkt im Browser öffnen. Dunkel, Hell und Rostrot wechseln den Untergrund. Die Nummern entsprechen dem Katalog unten. Die Beispiele zeigen Formen mit festem Beispieltext und festen Abmessungen. Die App berechnet die Motive dynamisch im Schritt „Deko“.
 
@@ -84,8 +84,12 @@ Flache Vektoren mit leicht unregelmäßigen Linien. Einzelne Details wie die umg
 | 27 | Schnörkel | Proportional | Einfarbig |
 | 29 | Welle | Linear, nur entlang der Laufrichtung strecken | Einfarbig |
 | 30 | Pinguinspuren | Linear, Anzahl und Position der Füße dynamisch | Einfarbig |
+| 31 | Bildmarke | Proportional, ohne Drehgriff | Originalfarben |
+| 32 | Wortmarke | Proportional, ohne Drehgriff | Originalfarben |
+| 33 | Wort-Bild-Marke nebeneinander | Proportional, ohne Drehgriff | Originalfarben |
+| 34 | Wort-Bild-Marke übereinander | Proportional, ohne Drehgriff | Originalfarben |
 
-01–07 bilden die Kategorie „Auftrittshinweise“. Tape und Post-it erscheinen dort nur einmal. 08–11 sind Kommentare, 12–14 Pfeile, 15–17 und 20 Markierungen, 18–19 Rahmen, 22–25 Reaktionen, 27 und 29 Kritzeleien und 30 Marke.
+01–07 bilden die Kategorie „Auftrittshinweise“. Tape und Post-it erscheinen dort nur einmal. 08–11 sind Kommentare, 12–14 Pfeile, 15–17 und 20 Markierungen, 18–19 Rahmen, 22–25 Reaktionen, 27 und 29 Kritzeleien, 30 Marke und 31–34 Logos.
 
 Die Pinguinspuren laufen vom Start zum Ende. Die Füße bleiben gleich groß, wechseln links und rechts und zeigen leicht nach außen. Der Algorithmus verteilt ganze Abdrücke möglichst gleichmäßig. Auch für sehr kurze Strecken muss die Berechnung stabil bleiben.
 
@@ -128,7 +132,7 @@ Abbrechen erhält den vollständigen bisherigen Zustand. Bestätigen löscht all
 
 ## 8. Checkliste für die manuelle Abnahme
 
-- [ ] Alle 27 Motive in Feed und Story auch mehrfach einfügen, auswählen, bearbeiten und löschen. Freier Post ohne Deko bleibt pixelgleich. Direktexport und Auftrittsankündigung bleiben nutzbar.
+- [ ] Alle 31 Motive in Feed und Story auch mehrfach einfügen, auswählen, bearbeiten und löschen. Freier Post ohne Deko bleibt pixelgleich. Direktexport und Auftrittsankündigung bleiben nutzbar.
 - [ ] Alle Griffe per Einfingerbedienung und Maus prüfen, auch nach Drehung. Beim Verschieben bleiben Anker relativ zum Objekt an derselben Stelle. Pinguinspuren kurz, lang und in umgekehrter Richtung testen.
 - [ ] Interne Stiftbreite um 10 % erhöhen. Alle Konturen und Deko-Schriftgrößen wachsen um 10 %. Die regulären Posttexte bleiben unverändert. Verhältnis in Miniatur, Vorschau und Export vergleichen.
 - [ ] Text mit Leerzeilen, langer Zeile und leerem Inhalt testen. Nach Vergrößern, Verlängern und Kürzen stimmen Mindestmaße, Zentrierung und Schriftgröße.

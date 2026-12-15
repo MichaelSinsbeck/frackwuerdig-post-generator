@@ -1,5 +1,6 @@
 import {loadDecorations} from "../renderer/decorations.js";
 import {layout} from "../layout-engine/layout.js";
+import {logoFiles} from "../renderer/motifs.js";
 import {draw} from "../renderer/canvas.js";
 export {editCrop} from "./crop.js";
 
@@ -33,10 +34,15 @@ export function orientation(img,crop){
 
 export async function studio(){
   const ci=await json(asset("data/ci.json"));
+  const logos={};
   const [logo,tape,decorations]=await Promise.all([
     picture(asset("assets/logos/"+ci.assets.logo)),
     picture(asset("assets/decorations/"+ci.assets.tape)),
     loadDecorations(picture),
+    ...Object.entries(logoFiles).map(async ([type,file])=>{
+      // Einzelne fehlende Logos sollen den übrigen Generator nicht blockieren.
+      logos[type]=await picture(asset("assets/logos/"+file)).catch(()=>null);
+    }),
     ...["400 32px Lexend","700 32px Lexend","400 60px CaveatBrush"].map(async font=>{
       if(!(await document.fonts.load(font)).length) throw Error("Schrift fehlt: "+font);
     })
@@ -51,5 +57,5 @@ export async function studio(){
     draw(canvas,scene,layers,ci.colors);
     return scene;
   }
-  return {ci,render,decorations};
+  return {ci,render,decorations,logos};
 }

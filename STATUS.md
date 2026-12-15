@@ -1,6 +1,6 @@
 # Projektstand · 15. Dezember 2026
 
-Der letzte Release ist `v0.3.1` (Commit `222afa5`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.4.0` (Commit `fd2294f`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -18,7 +18,7 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 | Bereich | Aktueller Stand |
 |---|---|
 | Auftrittsankündigung | Listentermine öffnen direkt den Export. „Bearbeiten“ oder Schritt 2 öffnet das gleiche Formular wie die manuelle Eingabe. |
-| Freier Post | Fünf frei anwählbare Schritte mit 27 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
+| Freier Post | Fünf frei anwählbare Schritte mit 31 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
 
 ## Zuletzt abgeschlossen
 
@@ -43,7 +43,7 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 
 ## Letzter Teststand
 
-Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 655 Prüfungen des Generators einschließlich des [Kombinationstests für 270 Fotoeffekte](tests/effects.js). Die [Deko-Tests](tests/deko.js) prüfen alle 27 Motive und vergleichen den PNG-Download mit der Vorschau. Die lokale Pages-Ausgabe startete nach simuliertem Serverausfall unter dem Unterpfad mit `?source=home` und exportierte ein Ticket als Teil des Posts. Vor dem Deko-Umbau waren bei 172 Vergleichen mit dem Stand vor dem Aufräumen die SHA-256-Prüfsummen der Canvas-Pixel identisch. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. In Firefox wurden der lokale Einstieg und die Pages-Ausgabe unter einem Unterpfad geprüft. Nach simuliertem Serverausfall erreichten beide Modi die Exportansicht. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
+Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 704 Prüfungen des Generators einschließlich des [Kombinationstests für 270 Fotoeffekte](tests/effects.js). Die [Deko-Tests](tests/deko.js) prüfen alle 31 Motive und vergleichen den PNG-Download mit der Vorschau. Die lokale Pages-Ausgabe startete nach simuliertem Serverausfall unter dem Unterpfad mit `?source=home` und exportierte ein Ticket als Teil des Posts. Vor dem Deko-Umbau waren bei 172 Vergleichen mit dem Stand vor dem Aufräumen die SHA-256-Prüfsummen der Canvas-Pixel identisch. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. In Firefox wurden der lokale Einstieg und die Pages-Ausgabe unter einem Unterpfad geprüft. Nach simuliertem Serverausfall erreichten beide Modi die Exportansicht. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
 
 ## Bekannte Grenzen und Stolperstellen
 
@@ -95,11 +95,11 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] Für „Freier Post“ Layoutvorlagen und Matching durch sechs dynamisch berechnete Grundvarianten ersetzen. Schrittnavigation, kontextabhängigen Schieberegler und Logoauswahl anpassen. Details und Abnahmekriterien in [LAYOUT_REFACTORING.md](LAYOUT_REFACTORING.md).
 - [x] Posttyp „Feed“ oder „Story“ unter „Layout“ für freie Posts wählen. Bildausschnitte bleiben pro Format erhalten.
 - [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
-- [x] [Freiform-Dekorationen](DECORATIONS.md) als optionalen vierten Schritt mit [27 Motiven](docs/dekorationen.html) umgesetzt.
+- [x] [Freiform-Dekorationen](DECORATIONS.md) als optionalen vierten Schritt mit [31 Motiven](docs/dekorationen.html) umgesetzt.
   - [ ] Später ergänzen – einzelne Dekorationen duplizieren.
   - [ ] Später ergänzen – Änderungen an Dekorationen rückgängig machen und wiederholen.
   - [ ] Später ergänzen – Dekorationen spiegeln.
-  - [ ] Das frackwürdig-Logo in vier Varianten als frei platzierbare Dekoration anbieten. Micha sammelt dafür noch die Assets.
+  - [x] Das frackwürdig-Logo in vier Varianten unter „Deko → + → Logos“ ergänzt. Alle vier Varianten bleiben aufrecht. Das Kopfzeilenlogo bleibt unabhängig.
 - [ ] Zusätzliche Optionen für randlose Bilder klären.
 - [ ] Seitliche Ränder im Vollbild-Layout prüfen und ggf. anpassen. Mit Hinterlegung addieren sich Außenrand und Innenabstand des Textrechtecks und verringern die nutzbare Textbreite. Ohne Hinterlegung prüfen, wie die Textkanten optisch bündig mit dem Logo oben abschließen können.
 - [ ] Konfiguration der Schriftgrößen - manuell lassen oder smarte Logik implementieren?

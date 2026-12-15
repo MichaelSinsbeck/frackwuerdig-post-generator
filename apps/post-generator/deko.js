@@ -67,7 +67,8 @@ function transform(item,start,handle,p,origin){
   }
 }
 
-export function decorationEditor(getLayers,getColors,redraw){
+export function decorationEditor(getLayers,getStudio,redraw){
+  const getColors=()=>getStudio().ci.colors;
   const overlay=$("handles"),ctx=overlay.getContext("2d");
   const preview=$("preview"),sheet=$("dekoSheet"),list=$("dekoList");
   let selected,drag,handles=[],active=false;
@@ -114,10 +115,12 @@ export function decorationEditor(getLayers,getColors,redraw){
       }
     }else{
       frame.rect(-w/2,-h/2,w,h);
-      const turn=-h/2-32/scale;
-      frame.moveTo(0,-h/2);
-      frame.lineTo(0,turn);
-      grip("rotate",0,turn);
+      if(!selected.image){
+        const turn=-h/2-32/scale;
+        frame.moveTo(0,-h/2);
+        frame.lineTo(0,turn);
+        grip("rotate",0,turn);
+      }
       for(const dx of [-1,0,1]) for(const dy of [-1,0,1]){
         if((!dx && !dy) || (selected.proportional && !(dx*dy))) continue;
         if((!dx && w*scale<70) || (!dy && h*scale<70)) continue;
@@ -159,7 +162,7 @@ export function decorationEditor(getLayers,getColors,redraw){
     $("dekoText").value=item?.text??"";
     const palettes=$("dekoColors");
     palettes.replaceChildren();
-    if(item && ![8,9].includes(item.type)){
+    if(item && !item.image && ![8,9].includes(item.type)){
       const dual=[2,6,7].includes(item.type);
       for(const key of dual?["color","ink"]:["color"]){
         const row=document.createElement("div");
@@ -234,9 +237,10 @@ export function decorationEditor(getLayers,getColors,redraw){
     for(const [label,types] of Object.entries(categories)){
       const heading=document.createElement("h3"),grid=document.createElement("div");
       heading.textContent=label;grid.className="motifGrid";
-      list.append(heading,grid);
       for(const type of types){
-        const item=createMotif(type,preview.width/2,preview.height/2,getColors());
+        const {logos}=getStudio();
+        if(logos[type]===null) continue;
+        const item=createMotif(type,preview.width/2,preview.height/2,getColors(),logos);
         const b=document.createElement("button");
         b.dataset.type=type;
         b.append(thumbnail(item.text!==undefined?{...item,text:"Hallo!"}:item,getColors()),names[type]);
@@ -249,6 +253,7 @@ export function decorationEditor(getLayers,getColors,redraw){
         };
         grid.append(b);
       }
+      if(grid.childElementCount) list.append(heading,grid);
     }
   };
   $("dekoLayers").onclick=()=>{

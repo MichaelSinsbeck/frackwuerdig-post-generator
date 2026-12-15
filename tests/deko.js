@@ -1,4 +1,4 @@
-import {createMotif,dimensions,geometry,paint,penWidth} from "../packages/renderer/motifs.js";
+import {logoFiles,createMotif,dimensions,geometry,paint,penWidth} from "../packages/renderer/motifs.js";
 
 export async function testDeko(mobile,check){
   const doc=mobile.contentDocument;
@@ -51,12 +51,37 @@ export async function testDeko(mobile,check){
   check(nav.length===5 && !g("handles").hidden && g("handles").clientHeight>250,"Deko-Arbeitsfläche");
   g("dekoAdd").click();
   const types=[...g("dekoList").querySelectorAll("[data-type]")].map(b=>+b.dataset.type);
-  check(types.length===27 && !types.some(t=>[21,26,28].includes(t)),"27 freigegebene Motive");
+  check(types.length===31 && !types.some(t=>[21,26,28].includes(t)),"31 freigegebene Motive");
   g("closeDeko").click();
   for(const type of types){
     add(type);
     check(!g("dekoDelete").hidden && g("dekoText").hidden===(type>11),"Werkzeuge "+type);
-    check(g("dekoColors").childElementCount===([8,9].includes(type)?0:[2,6,7].includes(type)?2:1),"Farben "+type);
+    check(g("dekoColors").childElementCount===(logoFiles[type] || [8,9].includes(type)?0:[2,6,7].includes(type)?2:1),"Farben "+type);
+    if(logoFiles[type]){
+      const url="../public/assets/logos/"+logoFiles[type];
+      const image=new Image();
+      image.src=url;
+      await image.decode();
+      const motif=createMotif(type,0,0,colors,{[type]:image});
+      check(motif.proportional && Math.abs(motif.w/motif.h-image.naturalWidth/image.naturalHeight)<.001,"Logoproportionen "+type);
+      check(png()!==base,"Sichtbares Logo "+type);
+      const handles=g("handles");
+      const scale=Math.min(handles.clientWidth/1080,handles.clientHeight/1350);
+      const y=handles.clientHeight/2-Math.max(27,motif.h*scale/2)-32;
+      const pixel=handles.getContext("2d").getImageData(handles.width/2,y*handles.height/handles.clientHeight,1,1);
+      check(pixel.data[3]===0,"Kein Drehgriff beim Logo "+type);
+      const sample=doc.createElement("canvas");
+      sample.width=sample.height=560;
+      const ctx=sample.getContext("2d");
+      paint(ctx,{...motif,x:280,y:280},colors);
+      const upright=sample.toDataURL();
+      ctx.clearRect(0,0,560,560);
+      paint(ctx,{...motif,x:280,y:280,angle:Math.PI/2},colors);
+      check(sample.toDataURL()===upright,"Logo bleibt im Renderer aufrecht "+type);
+      if("serviceWorker" in mobile.contentWindow.navigator) check(await caches.match(url),"Logo offline "+type);
+      g("dekoDelete").click();
+      continue;
+    }
     const motif=createMotif(type,220,210,colors);
     const canvas=doc.createElement("canvas");
     canvas.width=440;canvas.height=420;

@@ -3,10 +3,16 @@ export const penWidth=8.25;
 const fontSize=penWidth*24/3.3;
 const font=fontSize+"px CaveatBrush";
 export const placeholder="[Text eingeben]";
+export const logoFiles={
+  31:"bildmarke.svg",
+  32:"wortmarke.svg",
+  33:"wortbildmarke nebeneinander.svg",
+  34:"wortbildmarke uebereinander.svg",
+};
 export const categories={
   Auftrittshinweise:[1,2,3,4,5,6,7],Kommentare:[8,9,10,11],Pfeile:[12,13,14],
   Markierungen:[15,16,17,20],Rahmen:[18,19],Reaktionen:[22,23,24,25],
-  Kritzeleien:[27,29],Marke:[30]
+  Kritzeleien:[27,29],Marke:[30],Logos:Object.keys(logoFiles).map(Number)
 };
 export const names={
   1:"Post-it-Note",
@@ -36,6 +42,10 @@ export const names={
   27:"Schnörkel",
   29:"Welle",
   30:"Pinguinspuren",
+  31:"Bildmarke",
+  32:"Wortmarke",
+  33:"Wort-Bild-Marke nebeneinander",
+  34:"Wort-Bild-Marke übereinander",
 };
 // Pfade aus der Motivgalerie mit zugehörigem Ausschnitt.
 const shapes={
@@ -56,7 +66,13 @@ const shapes={
   29:[24,48,194,24,"M24.6 63 Q47.92 38 73.36 61 T122.12 62 T173 60 T217.52 59"],
 };
 
-export function createMotif(type,x,y,colors){
+export function createMotif(type,x,y,colors,logos){
+  if(logoFiles[type]){
+    const image=logos[type];
+    const ratio=image.naturalWidth/image.naturalHeight;
+    const h=Math.min(340,540/ratio);
+    return {type,x,y,angle:0,w:h*ratio,h,proportional:true,image};
+  }
   const linear=[12,13,14,15,16,29,30].includes(type);
   const proportional=type>=22 && !linear;
   const w=proportional ? 270*shapes[type][2]/shapes[type][3] : 440;
@@ -217,6 +233,12 @@ export function paint(ctx,item,colors,g=geometry(item)){
   const filled=[1,3,4,5].includes(type),fixed=type===8||type===9;
   ctx.save();
   ctx.translate(item.x,item.y);
+  // Die Logo-SVGs bleiben gemäß Designguide immer aufrecht.
+  if(item.image){
+    ctx.drawImage(item.image,-item.w/2,-item.h/2,item.w,item.h);
+    ctx.restore();
+    return;
+  }
   ctx.rotate(item.angle);
   ctx.lineWidth=penWidth;
   ctx.lineCap=ctx.lineJoin="round";
