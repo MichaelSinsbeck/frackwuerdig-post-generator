@@ -1,6 +1,6 @@
 # frackwürdig · Posts gestalten
 
-**Für eine neue Sitzung zuerst [STATUS.md](STATUS.md) lesen.** Die [Anforderungen](REQUIREMENTS.md) beschreiben Bedienung und Designvorgaben, die [Architektur](ARCHITECTURE.md) erklärt technische Entscheidungen und die [Layout-Spezifikation](LAYOUT_SPEC.md) beschreibt das Rezeptformat.
+**Für eine neue Sitzung zuerst [STATUS.md](STATUS.md) lesen.** Die [Anforderungen](REQUIREMENTS.md) beschreiben Bedienung und Designvorgaben, die [Architektur](ARCHITECTURE.md) erklärt technische Entscheidungen.
 
 ## Lokal starten
 
@@ -10,20 +10,16 @@ Im Projektstamm mit Python 3 starten. Weitere Pakete oder ein Build sind nicht e
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-| Anwendung | Lokale Adresse |
-|---|---|
-| Postgenerator | [Post erstellen](http://127.0.0.1:8765/apps/post-generator/) |
-| Layoutkonfigurator | [Vorlagen bearbeiten](http://127.0.0.1:8765/apps/template-editor/) |
-| Entwickler-Vorschau | [Layout testen](http://127.0.0.1:8765/) |
+[Postgenerator öffnen](http://127.0.0.1:8765/). Die Startseite leitet zu [apps/post-generator/](http://127.0.0.1:8765/apps/post-generator/) weiter.
 
 Mit Strg+C im Serverterminal beenden. Module, JSON und Assets werden über HTTP geladen. Ohne laufenden Server ist die Adresse nur bei bereits vollständig zwischengespeichertem Generator nutzbar.
 
 ## Prüfen
 
-- [Tests der Haupt-Apps](http://127.0.0.1:8765/tests/apps.html) und [Tests der Entwickler-Vorschau](http://127.0.0.1:8765/tests/preview.html) im Browser öffnen und jeweils die Meldung über der eingebetteten Anwendung abwarten. Für reproduzierbare Ergebnisse ein separates Browserprofil verwenden. Die Tests der Haupt-Apps verwenden den Service Worker.
+- [Generatortests](http://127.0.0.1:8765/tests/apps.html) in einem frischen Browserprofil öffnen und die Meldung über der eingebetteten App abwarten. Die Tests verwenden den Service Worker und prüfen auch die Fotoeffekte.
+- Mit `python3 tests/test_pages.py` den Pages-Build und die Prüfsummen testen.
 - Für einen manuellen Vergleich im Generator nur ein Textfeld ausfüllen und direkt „Export“ wählen. Danach ein Foto hinzufügen, die Fotomodi wechseln, den Regler an beiden Enden prüfen und das PNG mit der Vorschau vergleichen.
-- In der Entwickler-Vorschau lassen sich Vorlagen und Testdaten unabhängig kombinieren. Startbeispiele sind [Fotopost](public/templates/fotopost.v1.json) und [Testinhalt](tests/fixtures/fotopost.json). Die Auswahlliste hat Vorrang vor der optionalen `template`-Angabe. Bei katalogisierten Testdaten ist `foto.src` relativ zur JSON-Datei. Bei einer per Dateidialog geöffneten JSON-Datei das Foto separat auswählen.
-- Die farbigen Ränder von [testbild.svg](tests/fixtures/testbild.svg) zeigen Beschnitt, der Kreis zeigt Verzerrungen. „Zurücksetzen“ lädt den Testinhalt neu. Bei Änderungen an den JSON-Dateien die Vorschau neu laden.
+- Die farbigen Ränder von [testbild.svg](tests/fixtures/testbild.svg) zeigen Beschnitt, der Kreis zeigt Verzerrungen.
 
 ## Auf dem Handy testen
 
@@ -41,24 +37,16 @@ Nur im vertrauenswürdigen WLAN verwenden. Andere Geräte können während des T
 
 Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy HTTPS verwenden. Nach „Offline verfügbar“ die App schließen, die Verbindung trennen und erneut starten. Der aktuelle Post bleibt nur während der Sitzung erhalten.
 
-## Vorlagen für Konfigurator und Entwickler-Vorschau bereitstellen
-
-Der Generator verwendet [dynamische Layoutregeln](packages/layout-engine/free-post.js). JSON-Vorlagen werden nur von den beiden Entwicklungswerkzeugen geladen.
-
-1. Im Konfigurator mit mehreren Testinhalten prüfen und „JSON exportieren“ wählen. Der Download ändert die bereitgestellten Vorlagen nicht.
-2. Rezept als `<id>.v<version>.json` in `public/templates/` ablegen. Bei neuer Fassung `version` erhöhen. Dateinamen in [manifest.json](public/templates/manifest.json) pflegen. Der Konfigurator öffnet den ersten Eintrag.
-3. Für die Entwickler-Vorschau den Pfad bei Bedarf zusätzlich in [catalog.json](apps/preview/catalog.json) eintragen. Im Abschnitt `fixtures` stehen die gemeinsamen Testdatensätze von Konfigurator und Vorschau.
-
 ## Generator aktualisieren
 
 1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v17` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v18` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
 Unter Settings → Pages → Build and deployment einmalig „GitHub Actions“ als Quelle wählen. Der [Workflow](.github/workflows/pages.yml) veröffentlicht bei jedem Push auf `main` den Generator direkt im Projektverzeichnis von GitHub Pages. Über Actions lässt sich der Workflow auch manuell starten. Die Zieladresse steht im erfolgreichen Deployment.
 
-[Das Packskript](.github/build_pages.py) legt den Generator im Wurzelverzeichnis der Ausgabe ab und passt seine relativen Verweise auf `packages` und `public` an. Es übernimmt die gemeinsamen Module, die benötigten Grafiken, Schriften samt Lizenzen, CI-Daten und die im Manifest aufgeführten Rezepte. Bei neuen Ressourcen auch das Packskript und den Offline-Cache prüfen.
+[Das Packskript](.github/build_pages.py) legt den Generator im Wurzelverzeichnis der Ausgabe ab und passt seine relativen Verweise auf `packages` und `public` an. Es übernimmt die gemeinsamen Module, die benötigten Grafiken, Schriften samt Lizenzen, CI-Daten und die Terminliste. Bei neuen Ressourcen auch das Packskript und den Offline-Cache prüfen.
 
 Für einen lokalen Test unter dem Projektpfad im Projektstamm ausführen und anschließend `http://127.0.0.1:8765/frackwuerdig-post-generator/` öffnen.
 
@@ -68,7 +56,7 @@ python3 .github/build_pages.py "$ausgabe/frackwuerdig-post-generator"
 python3 -m http.server 8765 --bind 127.0.0.1 --directory "$ausgabe"
 ```
 
-Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Seite und ihre Bilder aus dem Index zu lassen. Es gibt keinen Zugangsschutz. Konfigurator, Entwickler-Vorschau, Tests und Dokumentation bleiben im öffentlichen Repository einsehbar.
+Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Seite und ihre Bilder aus dem Index zu lassen. Es gibt keinen Zugangsschutz. Tests und Dokumentation bleiben im öffentlichen Repository einsehbar.
 
 ## Auftrittstermine pflegen
 

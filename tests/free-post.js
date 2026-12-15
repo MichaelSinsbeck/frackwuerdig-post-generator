@@ -1,4 +1,3 @@
-import {styleText} from "../apps/post-generator/text.js";
 import {freePost} from "../packages/layout-engine/free-post.js";
 import {layout} from "../packages/layout-engine/layout.js";
 
@@ -12,8 +11,7 @@ export async function testFreePost(check){
     ["normal","schnabelgold","bauchweiss"],["inverse","schnabelgold","frackschwarz"],
     ["black","frackschwarz","frackschwarz"],["white","bauchweiss","bauchweiss"]
   ]){
-    const t=freePost({photoMode:"full",balance:.5});
-    styleText(t,{align:"right",background:"off",color});
+    const t=freePost({photoMode:"full",balance:.5,text:{align:"right",background:"off",color}});
     for(const extra of [{},{unterueberschrift:"Heute",kommentar:"Abend"}]){
       const scene=layout(t,{ueberschrift:"Impro",foto:{},...extra},{foto,logo},ci,metrics);
       const lines=scene.commands.filter(c=>c.text);

@@ -1,8 +1,7 @@
 import {announcement,loadAnnouncements,prepareAnnouncement,printResolution} from "./announcement.js";
 import {setupUpdates} from "./pwa.js";
 import { $, studio, roles, orientation, picture, editCrop, download } from "../../packages/shared/studio.js";
-import {modifiers} from "../../packages/shared/modifiers.js";
-import {styleText,textMenu,editTexts} from "./text.js";
+import {textMenu,editTexts} from "./text.js";
 import {effectMenu} from "./effects.js";
 
 import {freePost,defaults} from "../../packages/layout-engine/free-post.js";
@@ -12,7 +11,7 @@ let app,photo,crop,post,request=0,step=0;
 function initialState(){
   return {
     postType:"feed",photoMode:"classic",textPosition:"top",logoMode:"on",balances:{...defaults},
-    crops:{},scale:100,modifiers:modifiers(),
+    crops:{},scale:100,modifiers:{edge:"none",mount:"none",position:"none"},
     text:{align:"left",background:"normal",color:"normal"}
   };
 }
@@ -109,7 +108,7 @@ $("recrop").onclick=()=>{
   editCrop(photo,classic ? state.crops[post.key] ?? crop : visible,rect=>{
     change({crops:{...state.crops,[post.key]:rect}});
     showAdjustments();
-  },undefined,{fixed:classic ? undefined : width/height});
+  },classic ? undefined : width/height);
 };
 $("editTexts").onclick=()=>{
   editTexts(active,(texts,target)=>{
@@ -295,12 +294,11 @@ function render(canvas,texts={}){
   const data={...input(),...texts};
   const mode=data.foto ? state.photoMode : "none";
   const key=state.postType+"-"+(mode==="full" ? mode : mode+"-"+state.textPosition);
-  const t=freePost({postType:state.postType,photoMode:mode,textPosition:state.textPosition,balance:state.balances[mode]});
-  const options=t.editable.foto?.modifiers ?? [];
-  if(options.length) t.root.children.find(n=>n.type==="image").modifiers=state.modifiers;
-  styleText(t,state.text);
+  const t=freePost({postType:state.postType,photoMode:mode,textPosition:state.textPosition,
+    balance:state.balances[mode],text:state.text,modifiers:state.modifiers});
+  const options=mode==="classic"?["edge","mount","position"]:[];
   data.logo=state.logoMode!=="off";
-  const hasOverlay=!!t.root.children[0].optionalBackground;
+  const hasOverlay=mode==="edge" || mode==="full";
   data.logoBackground=hasOverlay && state.logoMode==="backed";
   if(data.foto && state.crops[key]) data.foto.crop=state.crops[key];
   const scene=app.render(t,data,photo,canvas,state.scale/100);
@@ -322,7 +320,7 @@ function choose(target){
   }
   try{
     post=render($("preview"));
-    $("photoSettings").hidden=!post.t.slots.foto;
+    $("photoSettings").hidden=post.t.photoMode==="none";
     page(target);
   }catch(error){report(error);}
 }
@@ -341,7 +339,7 @@ function change(patch){
 const groups=["postType","photoMode","textPosition","logoMode"];
 function syncLayout(){
   const mode=state.photoMode,full=mode==="full";
-  $("photoLayout").hidden=!post.t.slots.foto;
+  $("photoLayout").hidden=post.t.photoMode==="none";
   $("textPosition").hidden=full;
   $("balanceLabel").textContent=full?"Textposition":"Aufteilung";
   $("balanceEnds").replaceChildren(...(full?["Oben","Unten"]:["Mehr Text","Mehr Foto"]).map(label=>{
@@ -450,7 +448,7 @@ resetFields();
 const applyUpdate=setupUpdates(()=>eventMode || step!==0 || picking || photo ||
   Object.keys(roles).some(key=>$(key).value) ||
   [...toggles].some(toggle=>toggle.checked!==toggle.defaultChecked));
-studio({loadTemplates:false}).then(value=>{
+studio().then(value=>{
   app=value;
   page(0);
   loadAnnouncements(editEvent).then(updateShadow);

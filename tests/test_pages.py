@@ -1,4 +1,4 @@
-"""Prüft die Versionsbildung ohne Schreibzugriff auf die Originalvorlagen."""
+"""Prüft die Versionsbildung in einer temporären Kopie."""
 import base64
 import hashlib
 import json

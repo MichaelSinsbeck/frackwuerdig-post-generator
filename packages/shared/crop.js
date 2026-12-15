@@ -2,39 +2,35 @@ const $ = id => document.getElementById(id);
 const full = () => ({x:0,y:0,width:1,height:1});
 const limit = (v,max=1) => Math.min(max,Math.max(0,v));
 
-export function editCrop(image, initial, commit, cancel=()=>{}, {fixed,formats}={}) {
+export function editCrop(image, initial, commit, fixed) {
   const dialog = $("crop"), canvas = $("selection"), ctx = canvas.getContext("2d");
   const factor = Math.min(1,1400/Math.max(image.naturalWidth,image.naturalHeight));
   const w = canvas.width = Math.max(1,Math.round(image.naturalWidth*factor));
   const h = canvas.height = Math.max(1,Math.round(image.naturalHeight*factor));
   let box = {...(initial ?? full())}, ratio = 0, drag;
-  const ratioSelect = $("ratio"), segments = $("ratios");
+  const segments = $("ratios");
   const relative = image.naturalHeight/image.naturalWidth;
   let preset=box.preset ?? "Frei";
-  if (segments) {
-    segments.replaceChildren();
-    const choices={"Frei":0,"1:1":1,"3:4":3/4,"4:3":4/3,"4:5":4/5,"16:9":16/9};
-    if (fixed) {
-      ratio=fixed*relative;
-      const label=fixed===9/16?"9:16":Object.keys(choices).find(key=>Math.abs(choices[key]-fixed)<1e-8);
-      segments.textContent="Festes Bildformat · "+(label ?? fixed.toLocaleString("de-DE",{maximumFractionDigits:3})+" : 1");
-    } else {
-      ratio=choices[preset]*relative;
-      for(const [label,value] of Object.entries(choices)){
-        const format=value===1?"square":value>1?"landscape":"portrait";
-        if(value && formats?.length && !formats.includes(format)) continue;
-        const button=document.createElement("button");
-        button.textContent=label;
-        button.setAttribute("aria-pressed",label===preset);
-        button.onclick=()=>{
-          if(label===preset) return;
-          preset=label;
-          ratio=value*relative;
-          for(const el of segments.children) el.setAttribute("aria-pressed",el===button);
-          if(ratio) resize(1,1);
-        };
-        segments.append(button);
-      }
+  segments.replaceChildren();
+  const choices={"Frei":0,"1:1":1,"3:4":3/4,"4:3":4/3,"4:5":4/5,"16:9":16/9};
+  if (fixed) {
+    ratio=fixed*relative;
+    const label=fixed===9/16?"9:16":Object.keys(choices).find(key=>Math.abs(choices[key]-fixed)<1e-8);
+    segments.textContent="Festes Bildformat · "+(label ?? fixed.toLocaleString("de-DE",{maximumFractionDigits:3})+" : 1");
+  } else {
+    ratio=choices[preset]*relative;
+    for(const [label,value] of Object.entries(choices)){
+      const button=document.createElement("button");
+      button.textContent=label;
+      button.setAttribute("aria-pressed",label===preset);
+      button.onclick=()=>{
+        if(label===preset) return;
+        preset=label;
+        ratio=value*relative;
+        for(const el of segments.children) el.setAttribute("aria-pressed",el===button);
+        if(ratio) fitPreset();
+      };
+      segments.append(button);
     }
   }
   function display() {
@@ -54,35 +50,13 @@ export function editCrop(image, initial, commit, cancel=()=>{}, {fixed,formats}=
       const dx=(sx ? 6 : 14)*unit, dy=(sy ? 6 : 14)*unit;
       ctx.fillRect(x*w-dx,y*h-dy,2*dx,2*dy);
     }
-    if (!ratioSelect) return;
-    for(const [id,value] of Object.entries({cw:width,ch:height,cx:x,cy:y})) $(id).value=value*1000;
-    $("cx").max=Math.round((1-width)*1000);
-    $("cy").max=Math.round((1-height)*1000);
-    $("cx").value=x*1000;
-    $("cy").value=y*1000;
   }
-  function resize(width,height,vertical=false) {
-    if (ratio) {
-      width=Math.min(1,ratio,vertical ? height*ratio : width);
-      height=width/ratio;
-    }
+  function fitPreset(){
+    const width=Math.min(1,ratio),height=width/ratio;
     const x=limit(box.x+(box.width-width)/2,1-width);
     const y=limit(box.y+(box.height-height)/2,1-height);
     box={x,y,width,height};
     display();
-  }
-  if (ratioSelect) {
-    ratioSelect.value = "0";
-    ratioSelect.onchange = e => {
-      const [a,b]=e.target.value.split(":").map(Number);
-      ratio=a ? a/b*image.naturalHeight/image.naturalWidth : 0;
-      if(ratio) resize(1,1);
-    };
-    $("cw").oninput=e=>resize(e.target.value/1000,box.height);
-    $("ch").oninput=e=>resize(box.width,e.target.value/1000,true);
-    $("cx").oninput=e=>{box.x=limit(e.target.value/1000,1-box.width);display();};
-    $("cy").oninput=e=>{box.y=limit(e.target.value/1000,1-box.height);display();};
-    $("whole").onclick=()=>{box=full();ratio=0;ratioSelect.value="0";display();};
   }
   function point(e) {
     const r=canvas.getBoundingClientRect();
@@ -154,8 +128,8 @@ export function editCrop(image, initial, commit, cancel=()=>{}, {fixed,formats}=
   $("cancel").onclick=()=>dialog.close("");
   dialog.returnValue="";
   dialog.onclose=()=>{
-    if(dialog.returnValue!=="apply") return cancel();
-    if(segments && !fixed) box.preset=preset;
+    if(dialog.returnValue!=="apply") return;
+    if(!fixed) box.preset=preset;
     commit(box);
   };
   dialog.showModal();

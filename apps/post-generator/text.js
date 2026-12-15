@@ -1,4 +1,4 @@
-import { $,roles,walk } from "../../packages/shared/studio.js";
+import { $,roles } from "../../packages/shared/studio.js";
 
 const controls={
   align:["Ausrichtung",{left:"Links",center:"Zentriert",right:"Rechts"}],
@@ -6,39 +6,10 @@ const controls={
   color:["Textfarbe",{normal:"Normal",inverse:"Invers",black:"Schwarz",white:"Weiß"}]
 };
 
-function textOptions(t){
-  return t.editable?.[t.root.id]?.textOptions??[];
-}
-
-// Änderungen gelten nur für die Arbeitskopie des jeweiligen Layouts.
-export function styleText(recipe,style){
-  const options=textOptions(recipe);
-  const align=options.includes("align");
-  const background=options.includes("background")?style.background:"normal";
-
-  walk(recipe.root,n=>{
-    if(n.type==="text"){
-      if(align){
-        n.textAlign=style.align;
-        if(n.width==="content") n.alignSelf={left:"start",center:"center",right:"end"}[style.align];
-      }
-      if(background==="off" && options.includes("color")){
-        if(style.color==="black") n.color="frackschwarz";
-        else if(style.color==="white") n.color="bauchweiss";
-        else if(style.color==="inverse" && n.slot!=="ueberschrift") n.color="frackschwarz";
-      }
-    }
-    if(n.background && (n.type==="text" || n.type==="container")){
-      if(background==="off") delete n.background;
-      else if(background==="strong") n.background.opacity=1;
-    }
-  });
-}
-
 export function textMenu(slide,update){
   const root=$("textOptions");
   root.replaceChildren();
-  const options=textOptions(slide.t);
+  const options=slide.t.photoMode==="full"?["align","background","color"]:["align"];
   function refresh(){
     for(const row of root.children){
       const key=row.dataset.option;

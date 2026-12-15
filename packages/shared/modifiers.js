@@ -5,17 +5,6 @@ export const groups={
 };
 export const angles={left5:-5,left2:-2,none:0,right2:2,right5:5};
 
-export function modifiers(node){
-  if(node?.modifiers!==undefined && (!node.modifiers || typeof node.modifiers!=="object" || Array.isArray(node.modifiers)))
-    throw Error("Fotogestaltung muss ein Objekt sein.");
-  const legacy=node?.decoration;
-  const values={edge:legacy==="polaroid"?"photo":"none",mount:legacy==="tape"?"tape":"none",position:"none",...node?.modifiers};
-  for(const [key,value] of Object.entries(values)){
-    if(typeof value!=="string" || !groups[key]?.items || !Object.hasOwn(groups[key].items,value)) throw Error("Unbekannte Fotogestaltung: "+key+" / "+value);
-  }
-  return values;
-}
-
 export function tapeSize(w=Infinity,h=Infinity){
   const width=Math.min(210,w/2,h/2);
   return {width,height:width*142/652};

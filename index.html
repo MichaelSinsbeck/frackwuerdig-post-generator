@@ -1,56 +1,7 @@
 <!doctype html>
 <html lang="de">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entwickler-Vorschau · frackwürdig</title>
-<link rel="stylesheet" href="apps/preview/style.css">
-<header><strong>frackwürdig</strong> / Entwickler-Vorschau</header>
-<main>
-<section>
-<div class="pair">
-<label>Layout<select id="layout"></select></label>
-<label>Testinhalt<select id="fixture"></select></label>
-</div>
-<details><summary>Eigene JSON-Dateien</summary>
-<label>Vorlage<input type="file" id="recipe" accept=".json"></label>
-<label>Testinhalt<input type="file" id="inputFile" accept=".json"></label>
-<small>Fotos für lokale JSON-Dateien bitte separat auswählen.</small>
-</details>
-<form id="editor" autocomplete="off">
-<label><input type="checkbox" name="logo"> Logo anzeigen</label>
-<label hidden><input type="checkbox" name="logoBackground"> Logo mit Frackschwarz hinterlegen</label>
-<label>Überschrift<textarea name="ueberschrift" rows="1"></textarea></label>
-<label>Unterüberschrift<textarea name="unterueberschrift" rows="2"></textarea></label>
-<label>Kommentar<textarea name="kommentar" rows="3"></textarea></label>
-<div id="imageControls">
-<label>Foto<input type="file" accept="image/jpeg,image/png,image/webp" id="photo"></label>
-<div id="effects"></div>
-<button type="button" id="adjust">Ausschnitt bearbeiten</button>
-</div>
-</form>
-</section>
-<section class="output">
-<div class="bar"><label><input id="debug" type="checkbox"> Hilfslinien</label>
-<label><input id="actual" type="checkbox"> 100 %</label>
-<button id="reset">Zurücksetzen</button><button disabled id="save">PNG speichern</button></div>
-<p role="status">Vorlage wird geladen …</p>
-<div id="viewport"><div class="stage"><canvas id="post" hidden aria-label="Vorschau"></canvas><canvas id="guides" hidden></canvas></div></div>
-</section>
-</main>
-<dialog id="crop">
-<h2>Bildausschnitt</h2>
-<small>Ziehe an den Kanten oder Ecken. In der Mitte verschiebst du den Ausschnitt. Das Original bleibt erhalten.</small>
-<canvas id="selection" aria-label="Ausschnitt im Originalfoto"></canvas>
-<label>Seitenverhältnis<select id="ratio">
-<option value="0">Frei</option><option>1:1</option><option>4:3</option><option>3:4</option><option>4:5</option><option>16:9</option>
-</select></label>
-<div class="pair">
-<label>Breite<input type="range" id="cw" min="1" max="1000"></label>
-<label>Höhe<input type="range" id="ch" min="1" max="1000"></label>
-<label>Horizontal<input type="range" id="cx" min="0" max="1000"></label>
-<label>Vertikal<input type="range" id="cy" min="0" max="1000"></label>
-</div>
-<div class="bar"><button id="whole">Ganzes Bild</button><button id="cancel">Abbrechen</button><button id="apply">Übernehmen</button></div>
-</dialog>
-<script type="module" src="apps/preview/main.js"></script>
+<title>frackwürdig · Postgenerator</title>
+<meta http-equiv="refresh" content="0;url=apps/post-generator/">
+<a href="apps/post-generator/">Postgenerator öffnen</a>
 </html>

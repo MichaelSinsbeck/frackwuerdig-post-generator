@@ -1,9 +1,9 @@
+import {testEffects} from "./effects.js";
 import {announcementBlock} from "../apps/post-generator/announcement.js";
 import {testFreePost} from "./free-post.js";
 const output=document.querySelector("pre");
-const mobile=document.getElementById("mobile"),desktop=document.getElementById("desktop");
+const mobile=document.getElementById("mobile");
 const g=id=>mobile.contentDocument.getElementById(id);
-const e=id=>desktop.contentDocument.getElementById(id);
 let count=0;
 function check(value,msg){
   if(!value) throw Error(msg);
@@ -14,7 +14,7 @@ async function wait(condition,label){
     if(condition()) return;
     await new Promise(resolve=>setTimeout(resolve,50));
   }
-  throw Error(label+" · "+g("message")?.textContent+" / "+e("notice")?.textContent+" / "+e("status")?.textContent);
+  throw Error(label+" · "+g("message")?.textContent);
 }
 function set(el,value,event="change"){
   el.value=value;el.dispatchEvent(new Event(event,{bubbles:true}));
@@ -25,7 +25,6 @@ function upload(input,file){
   input.files=files.files;
   input.dispatchEvent(new Event("change"));
 }
-const clickNode=id=>e("tree").querySelector('[data-node="'+id+'"]').click();
 const clickField=key=>g("elements").querySelector('[data-field="'+key+'"]').click();
 async function testAnnouncements(){
   const ctx=mobile.contentDocument.createElement("canvas").getContext("2d");
@@ -148,8 +147,9 @@ async function testAnnouncements(){
 }
 
 async function test(){
-  await wait(()=>g("choose")&&!g("choose").disabled&&e("export")&&!e("export").disabled,"Start");
+  await wait(()=>g("choose")&&!g("choose").disabled,"Start");
   await testFreePost(check);
+  check(await testEffects()===270,"Alle Kombinationen der Fotoeffekte");
   check(!g("home").hidden && g("editor").hidden && !g("announcement").disabled,"Moduswahl beim Start");
   check(g("home").querySelector("img").naturalWidth>0,"Logo auf Startseite");
   for(const width of [320,390,430]){
@@ -224,9 +224,11 @@ async function test(){
   check(g("entry").scrollTop>0 && footerVisible("choose") && mobile.contentDocument.querySelector(".steps").getBoundingClientRect().top>=0,"Navigation bei 320 × 480");
   mobile.width=390;mobile.height=844;
   g("entry").scrollTop=0;
-  check(desktop.contentDocument.documentElement.scrollWidth<=1320,"Überbreite Editor");
-  const original=e("post").toDataURL();
-  const fixture=await (await fetch("fixtures/fotopost.json")).json();
+  const fixture={
+    "ueberschrift": "Frack an, Bühne frei!",
+    "unterueberschrift": "Nächster Halt: Improvisation",
+    "kommentar": "Was passiert, wenn der letzte Zug plötzlich rückwärts fährt? Ihr gebt uns die Ideen."
+  };
 
   g("ueberschrift").value="frackwürdig Improvisationstheater";
   g("unterueberschrift").value="Frack an, Bühne frei!";
@@ -261,7 +263,7 @@ async function test(){
   select("postType","feed");
   nav[0].click();
   clickField("ueberschrift");
-  for(const key of ["ueberschrift","unterueberschrift","kommentar"]) g(key).value=fixture.content[key];
+  for(const key of ["ueberschrift","unterueberschrift","kommentar"]) g(key).value=fixture[key];
   upload(g("file"),new File([await (await fetch("fixtures/testbild.svg")).blob()],"foto.svg",{type:"image/svg+xml"}));
   await wait(()=>!g("thumb").hidden,"Bildübernahme");
   check(!g("crop").open,"Foto direkt übernehmen");
@@ -362,7 +364,7 @@ async function test(){
   await closeText("applyTexts");
   check(g("ueberschrift").value==="Eins\nZwei\nDrei" && png()!==combined,"Text übernehmen");
   nav[0].click();
-  g("ueberschrift").value=fixture.content.ueberschrift;
+  g("ueberschrift").value=fixture.ueberschrift;
   g("choose").click();
   check(png()===combined && g("balance").value==="0.3","Einstellungen erhalten");
   select("photoMode","full");
@@ -443,77 +445,7 @@ async function test(){
   g("ueberschrift").value="X".repeat(90);
   nav[3].click();
   check(!g("entry").hidden && g("message").textContent.includes("passt nicht"),"Überlauf");
-  g("ueberschrift").value=fixture.content.ueberschrift;
-  clickNode("titel");
-  const field=key=>e("fields").querySelector('[data-key="'+key+'"]');
-  set(field("color"),"rostrot");
-  check(e("post").toDataURL()!==original,"Farbe");
-  e("undo").click();check(e("post").toDataURL()===original,"Undo");
-  e("redo").click();check(e("post").toDataURL()!==original,"Redo");
-  e("undo").click();
-  const r=e("overlay").getBoundingClientRect();
-  e("overlay").dispatchEvent(new MouseEvent("click",{clientX:r.left+r.width*.5,clientY:r.top+r.height*.7}));
-  check(e("tree").querySelector(".chosen").dataset.node==="foto","Canvas-Auswahl");
-  set(field("edge"),"notebook");
-  set(field("mount"),"corners");
-  set(field("position"),"right2");
-  check(!e("export").disabled && e("post").toDataURL()!==original,"Fotogestaltung im Konfigurator");
-  e("undo").click();e("undo").click();e("undo").click();
-  check(e("post").toDataURL()===original,"Fotogestaltung zurücknehmen");
-  e("up").click();
-  check(e("post").toDataURL()!==original,"Umsortieren");
-  e("undo").click();
-  clickNode("post");e("kind").value="container";e("add").click();
-  check(e("export").disabled,"Leerer Container");
-  clickNode("kommentar");set(e("parent"),"container");
-  check(e("tree").lastChild.dataset.node==="kommentar","Verschachteln");
-  e("undo").click();e("undo").click();
-  check(e("post").toDataURL()===original,"Wiederherstellung");
-  const anchor=desktop.contentWindow.HTMLAnchorElement.prototype;
-  const click=anchor.click;
-  let exported;
-  anchor.click=function(){exported=this.href;};
-  try {e("export").click();} finally {anchor.click=click;}
-  const exportedRecipe=await (await fetch(exported)).json();
-  check(exportedRecipe.id==="fotopost" && !exportedRecipe.content,"JSON ohne Testinhalte");
-  const invalid=new File(["{}"],"fehler.json",{type:"application/json"});
-  upload(e("file"),invalid);await wait(()=>!e("notice").hidden,"Ungültiger Import");
-  check(e("post").toDataURL()===original,"Ungültiger Import bewahrt Layout");
-  const recipe=await (await fetch("../public/templates/akzente.v1.json")).blob();
-  upload(e("file"),new File([recipe],"layout.json",{type:"application/json"}));
-  await wait(()=>e("name").textContent.includes("Textstreifen"),"JSON importieren");
-  check(!e("export").disabled,"Import rendern");
-  check(field("align").checked && field("position").checked && field("background").checked && field("color").checked,"Freigaben im Vollbildlayout");
-  field("background").click();
-  check(!field("color") && !e("export").disabled,"Ohne Freigabe der Hinterlegung entfällt Invers");
-  anchor.click=function(){exported=this.href;};
-  try {e("export").click();} finally {anchor.click=click;}
-  const edited=await (await fetch(exported)).json();
-  check(edited.editable.post.textOptions.join()==="align,position","Exportierte Textfreigaben");
-  set(e("templates"),"0");
-  check(e("test").getBoundingClientRect().top>e("stage").getBoundingClientRect().top,"Testinhalte unten");
-  const toggle=e("fields").querySelector('[data-key="on"]');
-  toggle.click();
-  check(field("min") && field("min").value==="0.85","Textskalierung freigeben");
-  e("undo").click();
-  e("fields").querySelector("button").click();
-  check(!e("variant").hidden && e("variant").value==="Variante 1","Neue Variante");
-  set(field("schnabelgold"),"rostrot");
-  check(e("post").toDataURL()!==original,"Farbvariante anwenden");
-  e("undo").click();e("undo").click();
-  anchor.click=()=>{};
-  try {e("export").click();} finally {anchor.click=click;}
-  e("new").click();
-  check(!e("export").disabled && e("tree").children.length===2,"Neue Vorlage");
-  e("kind").value="foto";e("add").click();
-  check(!e("export").disabled && field("fit"),"Foto ergänzt");
-  e("remove").click();
-  check(e("tree").children.length===2,"Element entfernt");
-  e("undo").click();
-  check(e("tree").children.length===3,"Entfernung rückgängig");
-  anchor.click=()=>{};
-  try {e("export").click();} finally {anchor.click=click;}
-  set(e("templates"),"0");
+  g("ueberschrift").value=fixture.ueberschrift;
   if("serviceWorker" in mobile.contentWindow.navigator){
     await wait(()=>g("offline").textContent.includes("Offline verfügbar"),"Service Worker");
     check(g("build").textContent==="lokal","Lokale Build-Anzeige");

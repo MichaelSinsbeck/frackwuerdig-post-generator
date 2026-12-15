@@ -1,8 +1,8 @@
-# Anforderungen an die frackwürdig-Webapps
+# Anforderungen an den frackwürdig-Postgenerator
 
 ## Ziel und Geltungsbereich
 
-Gruppenmitglieder sollen ohne grafische Vorkenntnisse wiedererkennbare Posts erstellen. Gestalter legen Regeln und zulässige Anpassungen in wiederverwendbaren Vorlagen fest. Freie Foto- und Textposts unterstützen Feed und Story. Ein Auftritt kann Thema eines freien Posts sein. Die standardisierte Terminankündigung hat einen eigenen Modus.
+Gruppenmitglieder sollen ohne grafische Vorkenntnisse wiedererkennbare Posts erstellen. Freie Foto- und Textposts unterstützen Feed und Story. Ein Auftritt kann Thema eines freien Posts sein. Die standardisierte Terminankündigung hat einen eigenen Modus.
 
 ## Postgenerator · Mobile First
 
@@ -10,8 +10,8 @@ Die Startseite zeigt das Logo, den Infobutton und die Karten „Auftrittsankünd
 
 „Freier Post“ steht als kompakte Moduszeile über den vier Schritten. Fortschritt und Fußnavigation bleiben sichtbar. Dazwischen scrollt der Arbeitsbereich. In „Anpassen“ bleibt die Vorschau über den scrollbaren Einstellungen stehen. Die Rücknavigation zwischen den vier Schritten erhält alle Eingaben. Der Pfeil zur Moduswahl und „Neuen Post erstellen“ im Export verwerfen den Post und öffnen die Startseite.
 
-1. **Inhalte.** Häkchen stehen links direkt neben Überschrift, Unterüberschrift, Fließtext und Foto in dieser Reihenfolge. Überschrift und Foto sind vorausgewählt. Mindestens ein beliebiges Textfeld muss gefüllt sein. Das Foto ist optional. Ein gültiger Post kann direkt exportiert werden. Deaktivierte Felder werden ausgeblendet und für die Gestaltung ausgelassen. Beispieltexte sind Platzhalter. „Fließtext“ ist die Bezeichnung in der mobilen Oberfläche für die Rolle `kommentar`, die im Konfigurator „Kommentar“ heißt.
-2. **Layout.** Posttyp „Feed“ (Vorgabe, 4:5, 1080 × 1350 px) oder „Story“ (9:16, 1080 × 1920 px) wählen. Jedes Format behält seine eigenen Bildausschnitte. [Dynamische Layoutregeln](LAYOUT_REFACTORING.md) mit Live-Vorschau anwenden. Klassisch und Randlos erlauben Text oben oder unten und einen Regler für die Aufteilung. Im Vollbild verschiebt derselbe Regler den Textblock. Ohne Foto entfallen diese Optionen. Klassisch und reine Textposts bieten „Ohne“ und „Mit Logo“. Mit Logo bleiben die oberen 260 px für das Logo reserviert, auch wenn das Foto oben steht. Nur Randlos und Vollbild bieten „Ohne“, „Overlay“ (Vorgabe) und „Hinterlegt“. Beide sichtbaren Varianten reservieren für den Text die 260 px hohe Kopfzeile. Fotos dürfen bei „Overlay“ hinter das Logo reichen. Bei „Hinterlegt“ beginnt auch das Foto unter der Kopfzeile. Während der Reglerbedienung markiert eine horizontale Hilfslinie die Aufteilung oder im Vollbild die Oberkante des Textblocks.
+1. **Inhalte.** Häkchen stehen links direkt neben Überschrift, Unterüberschrift, Fließtext und Foto in dieser Reihenfolge. Überschrift und Foto sind vorausgewählt. Mindestens ein beliebiges Textfeld muss gefüllt sein. Das Foto ist optional. Ein gültiger Post kann direkt exportiert werden. Deaktivierte Felder werden ausgeblendet und für die Gestaltung ausgelassen. Beispieltexte sind Platzhalter. „Fließtext“ ist die Bezeichnung in der mobilen Oberfläche für die Rolle `kommentar`.
+2. **Layout.** Posttyp „Feed“ (Vorgabe, 4:5, 1080 × 1350 px) oder „Story“ (9:16, 1080 × 1920 px) wählen. Jedes Format behält seine eigenen Bildausschnitte. [Dynamische Layoutregeln](packages/layout-engine/layout.js) mit Live-Vorschau anwenden. Klassisch und Randlos erlauben Text oben oder unten und einen Regler für die Aufteilung. Im Vollbild verschiebt derselbe Regler den Textblock. Ohne Foto entfallen diese Optionen. Klassisch und reine Textposts bieten „Ohne“ und „Mit Logo“. Mit Logo bleiben die oberen 260 px für das Logo reserviert, auch wenn das Foto oben steht. Nur Randlos und Vollbild bieten „Ohne“, „Overlay“ (Vorgabe) und „Hinterlegt“. Beide sichtbaren Varianten reservieren für den Text die 260 px hohe Kopfzeile. Fotos dürfen bei „Overlay“ hinter das Logo reichen. Bei „Hinterlegt“ beginnt auch das Foto unter der Kopfzeile. Während der Reglerbedienung markiert eine horizontale Hilfslinie die Aufteilung oder im Vollbild die Oberkante des Textblocks.
 3. **Anpassen.** Text bearbeiten, ausrichten und skalieren. Bei Fotos folgen Bildausschnitt und im klassischen Modus die Fotoeffekte. Die Vorschau nach jeder Änderung neu berechnen.
 4. **Export.** Fertigen Post nochmals zeigen, in der Zielauflösung als PNG speichern und bei unterstützter Dateifreigabe nativ teilen. Hilfslinien und Bedienelemente dürfen nicht im PNG erscheinen.
 
@@ -28,14 +28,6 @@ Unter „Text“ bietet jedes Layout die Ausrichtung Links (Vorgabe), Zentriert 
 Klassische Fotos unterstützen Kanten, Befestigung und Rotation. Für Kanten und Befestigung zeigen horizontal scrollbare Kacheln das eigene Foto. Für die Drehung stehen fünf Stufen von −5° bis +5° bereit. Pro Gruppe gilt genau eine Auswahl einschließlich „Keine“ bzw. „Gerade“. Die Kombination bleibt während der Bearbeitung je Layout erhalten.
 
 Keine Anmeldung und keine Cloud-Synchronisierung. Keine manuelle Entwurfsverwaltung. Eine automatische Zwischenspeicherung ist eine spätere Option. Der Generator soll auf unterstützten Geräten installierbar sein und nach vollständigem Caching offline funktionieren.
-
-## Layoutkonfigurator · Desktop First
-
-- Links den Elementbaum bearbeiten. Hinzufügen, Löschen, Reihenfolge und Verschachtelung sowie Rückgängig und Wiederholen anbieten.
-- In der Mitte das Ergebnis mit optionalen Grenzen anzeigen. Auswahl im Baum und durch Anklicken der Vorschau synchronisieren.
-- Rechts die Eigenschaften der Auswahl bearbeiten. Größe, Abstände, Ausrichtung, Typografie, Farbe, Bildverhalten und Freigaben als Regeln modellieren. Die Logo-Kopfzeile hat eine feste Größe.
-- Unten Testinhalte und Testfoto wechseln. Kurze und lange Texte, Einzelwörter, manuelle Umbrüche, fehlende optionale Felder und unterschiedliche Bildformate prüfen können.
-- Vorlagen neu anlegen, duplizieren, importieren, prüfen und als JSON ausgeben. Testdaten bleiben getrennt. Fehler möglichst dem betreffenden Element zuordnen und ungültige Ausgaben sperren.
 
 ## Gestaltungsentscheidungen
 
@@ -61,4 +53,4 @@ Die Terminliste unabhängig vom App-Update online aktualisieren und bei Fehlern 
 
 ## Abnahmekriterien
 
-Im Generator müssen Vorschau und PNG bei identischen Einstellungen übereinstimmen. Vor Veröffentlichung alle Referenzvorlagen mit typischen und extremen Inhalten prüfen, ungültige Ergebnisse ausschließen und Export sowie Offline-Nutzung auf Zielgeräten verifizieren. Den tatsächlichen Prüfstand führt [STATUS.md](STATUS.md).
+Im Generator müssen Vorschau und PNG bei identischen Einstellungen übereinstimmen. Vor Veröffentlichung beide Modi mit typischen und extremen Inhalten prüfen, ungültige Ergebnisse ausschließen und Export sowie Offline-Nutzung auf Zielgeräten verifizieren. Den tatsächlichen Prüfstand führt [STATUS.md](STATUS.md).
