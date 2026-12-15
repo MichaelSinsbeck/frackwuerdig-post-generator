@@ -1,4 +1,4 @@
-# Projektstand · 14. Dezember 2026
+# Projektstand · 15. Dezember 2026
 
 Der geprüfte MVP-Stand ist `v0.1.0` (Commit `4ce4b16`). Beide Haupt-Apps sind lokal nutzbar. Die Entwickler-Vorschau ist als eigenständiges Testwerkzeug abgeschlossen. Der Generator ist seit Commit `8fada1b` auf GitHub Pages veröffentlicht. Auf Android mit Chrome gelang der Offline-Start bis zum PNG-Export. Auch unter iOS gelangen der Start über den Home-Bildschirm und der PNG-Export im Flugmodus.
 
@@ -17,13 +17,17 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 
 | Bereich | Aktueller Stand |
 |---|---|
-| Auftrittsankündigung | Terminkarten öffnen direkt die Exportansicht. Nur das aufklappbare Formular benötigt „Weiter zum Export“. |
+| Auftrittsankündigung | Listentermine öffnen direkt den Export. „Bearbeiten“ oder Schritt 2 öffnet das gleiche Formular wie die manuelle Eingabe. |
 | Freier Post | Vier frei anwählbare Schritte mit Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
 | Layoutkonfigurator | Desktop-Oberfläche mit Elementbaum, Canvas-Auswahl, Eigenschaften und Testinhalten. Neu, Duplizieren, Verschachteln, Umordnen, Rückgängig/Wiederholen, JSON-Import und -Export sowie PNG-Probe. |
 | Entwickler-Vorschau | Separater Testkatalog, lokale JSON-Dateien, Hilfslinien und 100-%-Ansicht. Besteht unabhängig von den Haupt-Apps weiter. |
 | Gemeinsame Basis | Vertikale Layout-Engine, Canvas 2D, Originalschriften, transparentes Logo, kombinierbare Kanten, Befestigungen und Drehungen. Sieben Vorlagen in 1080 × 1350 px und drei Testdatensätze. |
 
 ## Zuletzt abgeschlossen
+
+- 15. Dezember 2026 · Optionale Bearbeitung für Listentermine. „Zurück“ vom Export führt je nach Einstieg zur Terminliste oder zu „Anpassen“. Unvollständige Entwürfe öffnen direkt die Bearbeitung.
+
+- 15. Dezember 2026 · Auftrittsankündigungen mit editierbaren Angaben und Schriftregler (85–100 % für Titel und Datum). Änderungen bleiben je Karte bis zur Rückkehr zur Moduswahl erhalten.
 
 - Freie Posts unterstützen Feed und Story mit und ohne Foto. Beide PNG-Formate im Browser mit der jeweiligen Vorschau verglichen. Auftrittsankündigungen bleiben bei 4:5.
 
@@ -43,7 +47,7 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 
 ## Letzter Teststand
 
-Am 14. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 488 Prüfungen der Haupt-Apps und 99 der Vorschau. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
+Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 548 Prüfungen der Haupt-Apps und 99 der Vorschau. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
 
 ### Frühere Tests
 
@@ -131,7 +135,7 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] `public/data/auftritte.json` mit Beispieldaten für kommende Auftritte anlegen.
 - [x] Auswahl kommender Auftritte mit lokalem Datum und deutscher Zeitangabe umsetzen.
 - [ ] Termine online aktualisieren und bei Ladefehlern den letzten gültigen Stand mit Aktualisierungsdatum anzeigen.
-- [x] Ankündigung nach Auswahl des Auftritts gemäß Designguide automatisch erstellen und ohne weitere Konfiguration zum Export führen.
+- [x] Ankündigung automatisch erstellen und vor dem Export optionale Änderungen in „Anpassen“ ermöglichen.
 - [x] Moduswahl mit „Auftrittsankündigung“ und „Freier Post“. Rückkehr zur Startseite verwirft den Post.
 
 

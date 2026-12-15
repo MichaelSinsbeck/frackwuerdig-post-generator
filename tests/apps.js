@@ -52,37 +52,61 @@ async function testAnnouncements(){
   const data=await (await fetch("../public/data/auftritte.json")).json();
   await wait(()=>g("eventList").children.length===data.length,"JSON-Termine");
   const steps=mobile.contentDocument.querySelectorAll(".steps button:not([hidden])");
-  check(steps.length===2 && steps[0].textContent.includes("Termin wählen"),"Zwei Schritte");
+  check(steps.length===3 && steps[1].textContent==="2Anpassen" && steps[2].textContent==="3Export","Drei Schritte");
   const footer=mobile.contentDocument.querySelector("footer");
-  check(footer.hidden && g("choose").hidden && steps[1].disabled,"Terminliste ohne Weiterbutton");
-  for(const card of g("eventList").children){
+  check(footer.hidden && steps[1].disabled && steps[2].disabled,"Terminliste ohne Weiterbutton");
+  const preview=()=>g("preview").toDataURL();
+  const events=[...data].sort((a,b)=>a.datum.localeCompare(b.datum));
+  for(const [i,card] of [...g("eventList").children].entries()){
     g("events").scrollTop=card.offsetTop;
     const scroll=g("events").scrollTop;
     card.click();
-    await wait(()=>!g("png").hidden,"Termin direkt exportieren");
-    check(!footer.hidden && g("adjustments").hidden && g("choice").hidden && card.textContent.includes(g("description").textContent.split(" · ")[0]),"Datum und Export");
+    await wait(()=>!g("png").hidden,"Listentermin direkt im Export");
+    check(g("eventForm").hidden && !g("editEvent").hidden && !steps[1].disabled,"Bearbeiten optional");
+    steps[2].click();
+    g("back").click();
+    check(!g("events").hidden && g("events").scrollTop===scroll && mobile.contentDocument.activeElement===card,"Direkt zurück zur Liste");
+    card.click();
+    await wait(()=>!g("editEvent").hidden,"Listentermin erneut öffnen");
+    (i%2 ? steps[1] : g("editEvent")).click();
+    check(!g("eventForm").hidden && g("editEvent").hidden,"Bearbeiten über Button oder Stepper");
+    check(g("eventTitle").value===events[i].titel && g("eventDate").value===events[i].datum &&
+      g("eventType").value===events[i].typ && !g("toExport").disabled,"Vorbelegung");
+    (i%2 ? steps[2] : g("toExport")).click();
+    check(!g("png").hidden && g("eventForm").hidden && card.textContent.includes(g("description").textContent.split(" · ")[0]),"Datum und Export");
+    g("back").click();
+    check(!g("eventForm").hidden,"Zurück zu Anpassen");
+    if(i===0){
+      const initial=preview();
+      set(g("eventTitle"),"Abend\nmit Impro","input");
+      const edited=preview();
+      check(edited!==initial,"Live-Umbruch");
+      set(g("eventScale"),85,"input");
+      check(preview()!==edited && g("eventPercent").textContent==="85 %","Schriftgröße");
+      set(g("eventTitle"),"X".repeat(100),"input");
+      check(steps[2].disabled && g("toExport").disabled && g("message").textContent,"Überlauf");
+      set(g("eventTitle"),"Abend\nmit Impro","input");
+    }
     g("back").click();
     check(!g("events").hidden && g("events").scrollTop===scroll && mobile.contentDocument.activeElement===card,"Scrollposition und Fokus erhalten");
   }
   g("events").scrollTop=0;
   g("manual").click();
   mobile.width=320;
-  check(!g("manualFields").hidden && g("events").scrollWidth<=320,"Manuelle Eingabe auf kleinem Display");
-  check(!footer.hidden && !g("choose").hidden && g("choose").disabled && steps[1].disabled,"Leeres Formular gesperrt");
+  await wait(()=>!g("eventForm").hidden,"Daten selbst eingeben");
+  check(g("eventForm").scrollWidth<=320 && g("eventDate").value && g("eventType").value==="Improshow","Vorgaben und schmale Ansicht");
+  check(!footer.hidden && g("toExport").disabled && steps[2].disabled && !g("preview").hidden,"Platzhalter nur in Vorschau");
   set(g("eventTitle"),"  ","input");
-  set(g("eventDate"),"2028-02-29");
-  check(g("choose").disabled && steps[1].disabled,"Leerzeichen reichen nicht");
+  check(g("toExport").disabled && steps[2].disabled,"Leerzeichen reichen nicht");
   set(g("eventDate"),"");
   set(g("eventTitle"),"Frack / Bühne");
-  check(g("choose").disabled && steps[1].disabled,"Datum erforderlich");
+  check(g("toExport").disabled && steps[2].disabled,"Datum erforderlich");
   set(g("eventDate"),"2028-02-29");
   set(g("eventType"),"Improlangform");
-  check(!g("choose").disabled && !steps[1].disabled,"Gültige manuelle Angaben");
-  g("manual").click();
-  check(footer.hidden && steps[1].disabled,"Eingeklapptes Formular sperrt Export");
-  g("manual").click();
-  g("choose").click();
-  await wait(()=>!g("png").hidden,"Manueller Export");
+  check(!g("toExport").disabled && !steps[2].disabled,"Gültige manuelle Angaben");
+  const manualPreview=preview();
+  steps[2].click();
+  check(!g("png").hidden && g("editEvent").hidden && preview()===manualPreview,"Manueller Export");
   check(g("description").textContent.startsWith("29. Februar 2028"),"Deutscher Schalttag");
   const labelPixels=g("preview").getContext("2d").getImageData(750,500,330,130).data;
   const hasOrange=(start,end)=>labelPixels.subarray(start*330*4,end*330*4).some((v,i)=>i%4===0 && v>200);
@@ -105,9 +129,21 @@ async function testAnnouncements(){
     check(pos<png.byteLength && png.getUint32(pos+8)===11811 && png.getUint32(pos+12)===11811,"300 dpi");
   }finally{link.click=original;}
   g("back").click();
-  check(!g("manualFields").hidden && g("eventType").value==="Improlangform","Manuelle Angaben erhalten");
+  check(!g("eventForm").hidden && g("eventType").value==="Improlangform","Manuelle Angaben erhalten");
+  if(events.length){
+    steps[0].click();
+    g("eventList").firstChild.click();
+    await wait(()=>!g("editEvent").hidden,"Termin wieder öffnen");
+    g("editEvent").click();
+    check(g("eventTitle").value==="Abend\nmit Impro" && g("eventScale").value==="85","Entwürfe je Termin");
+    set(g("eventTitle"),"","input");
+    g("back").click();
+    g("eventList").firstChild.click();
+    await wait(()=>!g("eventForm").hidden,"Unvollständiger Entwurf");
+    check(g("toExport").disabled && steps[2].disabled,"Ungültigen Entwurf vor Export bearbeiten");
+  }
   g("homeBack").click();
-  check(!g("eventTitle").value && g("manualFields").hidden,"Termin zurückgesetzt");
+  check(!g("eventTitle").value && g("eventForm").hidden,"Termin zurückgesetzt");
   mobile.width=390;
 }
 

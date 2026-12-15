@@ -63,7 +63,7 @@ footer .primary{flex:1}
 
 #removePhoto::before{content:"";position:absolute;inset:-8px}
 
-#adjustments h3{margin:6px 0 9px;font-size:19px}
+#adjustments h3,#eventForm h3{margin:6px 0 9px;font-size:19px}
 #photoSettings,#textSettings{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
 #effects{margin-bottom:16px}
 #logoMode button:last-of-type{flex:1.55}
@@ -88,7 +88,10 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #message{flex:none;max-height:18dvh;overflow:auto}
 #finish.editing{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
 .editing #preview{min-height:0;max-height:34dvh;flex:0 1 auto;margin:10px auto}
-#choice,#adjustments{min-height:min(20dvh,145px);overflow-y:auto;flex:1 0 0;padding:6px var(--edge) 18px;margin:0 calc(-1 * var(--edge));border-top:1px solid var(--line)}
+#choice,#adjustments,#eventForm{min-height:min(20dvh,145px);overflow-y:auto;flex:1 0 0;padding:6px var(--edge) 18px;margin:0 calc(-1 * var(--edge));border-top:1px solid var(--line)}
+#editEvent{display:flex;margin:0 auto;border:0;font-size:15px}
+#editEvent svg{width:17px;height:17px}
+#editEvent:hover{text-decoration:underline;text-underline-offset:3px}
 #restart{display:flex;margin:14px auto 4px;border:0;text-decoration:underline;text-underline-offset:3px}
 @media(max-height:540px){
   .mode{padding-top:2px;font-size:13px}
@@ -164,9 +167,9 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
   .brand{width:148px}
 }
 
-.steps.two{grid-template-columns:repeat(2,1fr)}
+.steps.three{grid-template-columns:repeat(3,1fr)}
 #stepName{font-weight:inherit}
-#eventForm{margin-top:16px}
+#manual{margin-top:16px}
 .eventCard{
   display:flex;justify-content:space-between;width:100%;gap:14px;padding:14px 16px;margin-bottom:9px;
   background:white;border:1px solid var(--line);border-radius:10px;text-align:left;overflow-wrap:anywhere
@@ -175,10 +178,11 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
   content:"";flex:none;width:9px;height:9px;border:solid currentColor;
   border-width:3px 3px 0 0;transform:rotate(45deg)
 }
-.eventCard:active,#manual[aria-expanded=true]{background:#f0c15120;border-color:#ad7800}
-#manual[aria-expanded=true]::after{transform:rotate(135deg)}
+.eventCard:active{background:#f0c15120;border-color:#ad7800}
+
 #eventList button{font-weight:400}
 #eventList strong{display:block;font-size:14px;margin-bottom:3px}
-#manualFields{border:0;padding:0;margin:12px 0 22px;min-width:0}
-#manualFields label{display:block;font-weight:700;margin-bottom:12px}
-#manualFields :is(input,textarea,select){display:block;font-weight:400;margin-top:4px;min-height:44px}
+#eventForm label{display:block;font-weight:700;margin-bottom:12px}
+#eventForm :is(input,textarea,select){display:block;font-weight:400;margin-top:4px;min-height:44px;width:100%}
+#eventForm input[type=range]{padding:0}
+#eventPercent{font-weight:400}

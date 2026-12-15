@@ -9,6 +9,9 @@ function dateLabel(iso){
 }
 
 let background;
+export async function prepareAnnouncement(){
+  background??=await picture(asset("assets/backgrounds/background.png"));
+}
 export async function loadAnnouncements(openEvent){
   let events=[];
   try{
@@ -36,8 +39,14 @@ export async function loadAnnouncements(openEvent){
 const headerHeight=461, inset=56, textWidth=920;
 const lineHeight=1.14, extraDateGap=24;
 
-export function announcementBlock(ctx,title,date){
-  for(let size=64*4/3;size>=32;size--){
+export function announcementBlock(ctx,title,date,scale=1){
+  // Der Regler bezieht sich auf die automatisch passende Schriftgröße.
+  const auto=fitBlock(ctx,title,date,64*4/3);
+  return scale===1 ? auto.rows : fitBlock(ctx,title,date,auto.size*scale).rows;
+}
+
+function fitBlock(ctx,title,date,maximum){
+  for(let size=maximum;size>=Math.min(32,maximum);size--){
     const bold="700 "+size+"px Lexend",regular="400 "+size+"px Lexend";
     ctx.font=bold;
     const lines=[];
@@ -66,21 +75,20 @@ export function announcementBlock(ctx,title,date){
     rows.push({text:date,font:regular,baseline:dateBaseline,isDate:true});
     const firstBaseline=(headerHeight-height)/2+ascent;
     for(const row of rows) row.baseline+=firstBaseline;
-    return rows;
+    return {rows,size};
   }
   throw Error("Der Text passt nicht über den Pinguin. Kürze den Titel oder entferne einen Umbruch.");
 }
 
-export async function announcement(canvas,ci,event){
+export function announcement(canvas,ci,event){
   if(!event.titel) throw Error("Gib einen Titel ein.");
   const date=dateLabel(event.datum);
   if(!date || event.datum.startsWith("0000")) throw Error("Gib ein gültiges Datum ein.");
-  background??=await picture(asset("assets/backgrounds/background.png"));
   canvas.width=1080;
   canvas.height=1350;
   const ctx=canvas.getContext("2d");
   ctx.drawImage(background,0,0,1080,1350);
-  for(const row of announcementBlock(ctx,event.titel,date)){
+  for(const row of announcementBlock(ctx,event.titel,date,(event.scale??100)/100)){
     ctx.font=row.font;
     ctx.fillStyle=row.isDate?ci.colors.bauchweiss:ci.colors.schnabelgold;
     ctx.fillText(row.text,80,row.baseline);

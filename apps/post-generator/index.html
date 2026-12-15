@@ -76,16 +76,9 @@
 </nav>
 <section id="events" hidden>
 <h1>Welchen Auftritt kündigst du an?</h1>
-<form id="eventForm">
-<button type="button" class="eventCard" id="manual" aria-expanded="false" aria-controls="manualFields">Termin selbst eingeben</button>
-<fieldset id="manualFields" disabled hidden>
-<label>Titel<textarea id="eventTitle" rows="2" required maxlength="160"></textarea></label>
-<label>Datum<input type="date" id="eventDate" required max="9999-12-31"></label>
-<label>Auftrittstyp<select id="eventType"><option>Improshow</option><option>Improlangform</option></select></label>
-</fieldset>
+<button type="button" class="eventCard" id="manual" disabled>Daten selbst eingeben</button>
 <p id="eventNotice" hidden>Keine Termine verfügbar. Gib den Auftritt selbst ein.</p>
 <div id="eventList"></div>
-</form>
 </section>
 <section id="entry">
 <h1>Was soll in deinen Post?</h1>
@@ -133,6 +126,15 @@
 <button value="off">Ohne</button><button value="on">Overlay</button><button value="backed">Hinterlegt</button>
 </div>
 </div>
+<form id="eventForm" hidden>
+<h3>Inhalt</h3>
+<label>Titel<textarea id="eventTitle" rows="2" placeholder="[Titel eingeben]" required maxlength="160"></textarea></label>
+<label>Datum<input type="date" id="eventDate" required max="9999-12-31"></label>
+<label>Typ<select id="eventType"><option>Improshow</option><option>Improlangform</option></select></label>
+<h3>Schrift</h3>
+<label>Schriftgröße <output id="eventPercent" for="eventScale"></output>
+<input id="eventScale" type="range" min="85" max="100" value="100"></label>
+</form>
 <div id="adjustments">
 <div id="photoSettings" hidden>
 <h3>Foto</h3>
@@ -149,6 +151,9 @@
 
 </div>
 </div>
+<button id="editEvent" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg>
+Bearbeiten</button>
 <button id="restart" hidden>Neuen Post erstellen</button>
 </section>
 <p id="message" role="status">Schriften und Bilder werden geladen …</p>

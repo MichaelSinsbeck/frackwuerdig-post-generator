@@ -52,7 +52,7 @@ Der Generator verwendet [dynamische Layoutregeln](packages/layout-engine/free-po
 ## Generator aktualisieren
 
 1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v15` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v17` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
@@ -74,7 +74,7 @@ Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Sei
 
 Die [Terminliste](public/data/auftritte.json) enthält alle Auftritte als JSON-Array. Pro Auftritt einen Eintrag ergänzen, zum Beispiel `{"titel":"Diesmal aber wirklich","datum":"2027-01-14","typ":"Improshow"}`. Erlaubte Typen sind `Improshow` und `Improlangform`. Das Datum ist ein Kalendertag im Format JJJJ-MM-TT. Alle gültigen Termine erscheinen chronologisch, auch vergangene. Änderungen werden mit der App veröffentlicht und offline gespeichert. Beim lokalen Test ein frisches Browserprofil verwenden.
 
-„Termin selbst eingeben“ gilt nur für den aktuellen Post. Die App schreibt keine Eingaben in die JSON-Datei. Uhrzeit, Ort, Eintritt und Logo gehören zum [Hintergrund](public/assets/backgrounds/background.png). Bei einem Wechsel dieser Angaben das Hintergrundbild austauschen. Titel und Datum bilden einen vertikal zentrierten Block über dem Pinguin. Bei längeren Titeln verkleinert die App beide Schriftgrößen gemeinsam.
+Eine Terminkarte öffnet direkt den Export. „Bearbeiten“ unter der Vorschau und Schritt 2 öffnen „Anpassen“. „Daten selbst eingeben“ führt direkt zu „Anpassen“. Unter „Inhalt“ lassen sich Titel, Zeilenumbrüche, Datum und Typ ändern. Unter „Schrift“ skaliert der Regler Titel und Datum gemeinsam von 85 bis 100 % der automatisch ermittelten Größe. Die App merkt sich Änderungen je Termin bis zur Rückkehr zur Startseite. Die JSON-Datei bleibt unverändert. Uhrzeit, Ort, Eintritt und Logo gehören zum [Hintergrund](public/assets/backgrounds/background.png). Bei einem Wechsel dieser Angaben das Hintergrundbild austauschen. Titel und Datum bilden einen vertikal zentrierten Block über dem Pinguin. Bei längeren Titeln verkleinert die App beide Schriftgrößen gemeinsam.
 
 ## Startseite
 
