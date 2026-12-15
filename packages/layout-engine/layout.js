@@ -111,7 +111,7 @@ export function layout(post,content,images,ci,metrics,scale=1){
   const maxText=available-2*padding-(split?photoGap+minPhoto:0);
   const text=fitText(fields,textWidth,maxText,metrics);
   let blockHeight=text.used+2*padding;
-  let blockY=top+(available-blockHeight)*(full?balance:.5);
+  let blockY=top+(available-blockHeight)*balance;
 
   if(full){
     const y=backed?logoHeight:0;

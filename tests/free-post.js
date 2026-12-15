@@ -37,7 +37,7 @@ export async function testFreePost(check){
         }
         for(const texts of [{unterueberschrift:"Impro"},{ueberschrift:"Heute Abend",kommentar:"Auf die Bühne! ".repeat(22)}]){
           let last=-1;
-          for(const balance of none?[.5]:[0,.5,1]){
+          for(const balance of [0,.5,1]){
             const t=freePost({photoMode,textPosition,balance});
             const scene=layout(t,{...texts,logo:false,foto:{}},{foto,logo},ci,metrics);
             const block=scene.boxes.find(b=>b.id==="textblock");
@@ -45,7 +45,10 @@ export async function testFreePost(check){
             const label=[naturalWidth,photoMode,textPosition,balance].join(" ");
             check(!scene.boxes.some(b=>b.id==="kopfzeile") && block.x===64 && block.w===952,label+" Textabstand");
             if(none){
-              check(!picture && Math.abs(block.y*2+block.h-1350)<.01,"Text zentriert");
+              check(!picture && Math.abs(block.y-(64+(1350-128-block.h)*balance))<.01,label+" Textposition");
+              const story=layout(freePost({photoMode,postType:"story",balance}),{...texts,logo:true},{logo},ci,metrics);
+              const area=story.boxes.find(b=>b.id==="textblock");
+              check(Math.abs(area.y-(260+(1920-260-64-area.h)*balance))<.01,label+" Story mit Logo");
               continue;
             }
             const [,,sw,sh,x,y,w,h]=picture.rect;

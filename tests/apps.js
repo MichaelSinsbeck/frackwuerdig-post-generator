@@ -290,6 +290,19 @@ async function test(){
   const logoLabels=()=>[...g("logoMode").children].filter(b=>!b.hidden).map(b=>b.textContent).join();
   check(logoLabels()==="Ohne,Mit Logo","Logo beim Textpost");
   check(g("photoLayout").hidden && !g("choice").hidden,"Textpost ohne Fotosteuerung");
+  const centeredText=png();
+  check(g("balance").offsetWidth>0 && g("balanceLabel").textContent==="Textposition" &&
+    g("balance").valueAsNumber===.5 && g("balanceEnds").textContent==="ObenUnten","Textpost mit Positionsregler");
+  g("balance").dispatchEvent(new PointerEvent("pointerdown"));
+  set(g("balance"),0,"input");
+  const topText=png();
+  check(!g("guide").hidden && topText!==centeredText,"Textpost oben mit Hilfslinie");
+  set(g("balance"),1,"input");
+  g("balance").dispatchEvent(new PointerEvent("pointerup"));
+  check(g("guide").hidden && png()!==topText && png()!==centeredText,"Textpost unten");
+  g("resetBalance").click();
+  check(png()===centeredText && g("balance").valueAsNumber===.5,"Textpost wieder mittig");
+  set(g("balance"),.23,"input");
   check(g("postType").querySelector('[aria-pressed=true]').value==="feed","Feed als Vorgabe");
   select("postType","story");
   check(g("preview").width===1080 && g("preview").height===1920,"Story ohne Foto");

@@ -348,11 +348,12 @@ function change(patch){
 }
 const groups=["postType","photoMode","textPosition","logoMode"];
 function syncLayout(){
-  const mode=state.photoMode,full=mode==="full";
-  $("photoLayout").hidden=post.t.photoMode==="none";
-  $("textPosition").hidden=full;
-  $("balanceLabel").textContent=full?"Textposition":"Aufteilung";
-  $("balanceEnds").replaceChildren(...(full?["Oben","Unten"]:["Mehr Text","Mehr Foto"]).map(label=>{
+  const mode=post.t.photoMode;
+  const position=mode==="full" || mode==="none";
+  $("photoLayout").hidden=mode==="none";
+  $("textPosition").hidden=position;
+  $("balanceLabel").textContent=position?"Textposition":"Aufteilung";
+  $("balanceEnds").replaceChildren(...(position?["Oben","Unten"]:["Mehr Text","Mehr Foto"]).map(label=>{
     const span=document.createElement("span");
     span.textContent=label;
     return span;
@@ -374,7 +375,7 @@ for(const key of groups) for(const button of $(key).children)
     }else change({[key]:button.value});
   };
 function balance(value){
-  change({balances:{...state.balances,[state.photoMode]:value}});
+  change({balances:{...state.balances,[post.t.photoMode]:value}});
 }
 // Die Linie liegt außerhalb des PNG-Canvas. object-fit: contain lässt ggf. Ränder.
 const slider=$("balance"),guide=$("guide");
@@ -404,7 +405,7 @@ for(const event of ["pointerup","pointercancel"]) window.addEventListener(event,
 for(const event of ["lostpointercapture","keyup","blur"])
   slider.addEventListener(event,hideGuide);
 window.addEventListener("blur",hideGuide);
-$("resetBalance").onclick=()=>balance(defaults[state.photoMode]);
+$("resetBalance").onclick=()=>balance(defaults[post.t.photoMode]);
 $("scale").oninput=e=>{
   change({scale:e.target.valueAsNumber});
   $("scale").value=state.scale;

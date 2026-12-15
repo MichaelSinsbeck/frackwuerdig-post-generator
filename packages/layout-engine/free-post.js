@@ -1,4 +1,4 @@
-export const defaults={classic:.5,edge:.5,full:1};
+export const defaults={classic:.5,edge:.5,full:1,none:.5};
 const labels={classic:"Klassisch",edge:"Randlos",full:"Vollbild",none:"Textpost"};
 
 // Reihenfolge, Schriftgrößen und Farben gelten für beide Ausgabeformate.
