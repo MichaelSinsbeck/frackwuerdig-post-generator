@@ -99,7 +99,9 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
   - [ ] Später ergänzen – einzelne Dekorationen duplizieren.
   - [ ] Später ergänzen – Änderungen an Dekorationen rückgängig machen und wiederholen.
   - [ ] Später ergänzen – Dekorationen spiegeln.
+  - [ ] Das frackwürdig-Logo in vier Varianten als frei platzierbare Dekoration anbieten. Micha sammelt dafür noch die Assets.
 - [ ] Zusätzliche Optionen für randlose Bilder klären.
+- [ ] Seitliche Ränder im Vollbild-Layout prüfen und ggf. anpassen. Mit Hinterlegung addieren sich Außenrand und Innenabstand des Textrechtecks und verringern die nutzbare Textbreite. Ohne Hinterlegung prüfen, wie die Textkanten optisch bündig mit dem Logo oben abschließen können.
 - [ ] Konfiguration der Schriftgrößen - manuell lassen oder smarte Logik implementieren?
 
 **Offene Ideen** sind noch nicht zur Umsetzung beschlossen.

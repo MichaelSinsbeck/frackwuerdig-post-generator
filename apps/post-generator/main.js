@@ -174,7 +174,7 @@ for(const id of ["events","eventForm","entry","elements","choice","photoLayout",
   observer.observe($(id));
   $(id).addEventListener("scroll",updateShadow,{passive:true});
 }
-let eventScroll=0,returnCard,eventExportOrigin=0;
+let eventScroll=0,returnCard,exportOrigin=0;
 const drafts=new Map();
 function updateEventNavigation(){
   const blocked=eventMode && (step===0 || !post);
@@ -183,7 +183,7 @@ function updateEventNavigation(){
 }
 function page(next){
   hideGuide();
-  if(eventMode && next===4 && step!==4) eventExportOrigin=step;
+  if(next===4 && step!==4) exportOrigin=step;
   step=next;
   note();
   steps.forEach((b,i)=>{
@@ -209,7 +209,7 @@ function page(next){
   $("adjustments").hidden=eventMode || step!==2;
   $("eventForm").hidden=!eventMode || step!==2;
   $("toDeko").hidden=eventMode || step!==2;
-  $("toExport").hidden=step!==(eventMode?2:3);
+  $("toExport").hidden=step!==2 && step!==3;
   $("finish").classList.toggle("decorating",step===3);
   setDeko(step===3);
   $("finish").classList.toggle("editing",step===1 || step===2);
@@ -237,8 +237,8 @@ steps.forEach((b,i)=>b.onclick=()=>{
   else page(i);
 });
 $("back").onclick=()=>{
-  if(!eventMode) page(step-1);
-  else page(step===4 ? eventExportOrigin : 0);
+  if(step===4) page(exportOrigin);
+  else page(eventMode ? 0 : step-1);
 };
 $("editEvent").onclick=()=>{
   page(2);

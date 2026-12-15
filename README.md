@@ -40,7 +40,7 @@ Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy 
 ## Generator aktualisieren
 
 1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v22` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v24` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
@@ -57,6 +57,10 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory "$ausgabe"
 ```
 
 Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Seite und ihre Bilder aus dem Index zu lassen. Es gibt keinen Zugangsschutz. Tests und Dokumentation bleiben im öffentlichen Repository einsehbar.
+
+## Freier Post
+
+Der Standardweg führt von „Inhalte“ über „Layout“ und „Anpassen“ zum Export. In „Anpassen“ kannst du mit „Dekorieren“ den optionalen Schritt „(Deko)“ öffnen. Über die Schrittleiste erreichst du alle fünf Schritte direkt. „Zurück“ im Export bringt dich zu dem Schritt, aus dem du ihn geöffnet hast.
 
 ## Freie Dekorationen
 

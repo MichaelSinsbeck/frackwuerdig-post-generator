@@ -254,6 +254,38 @@ async function test(){
   g("kommentar").value="Nur Fließtext";
   nav[4].click();
   check(!g("png").hidden && g("photoSettings").hidden,"Direktexport ohne Überschrift oder Foto");
+  check(nav[2].textContent==="3Anpassen" && nav[3].textContent==="4(Deko)","Nur Deko als optional markiert");
+  g("back").click();
+  check(!g("entry").hidden,"Zurück nach Direktexport aus Inhalte");
+  g("choose").click();
+  check(footerVisible("adjust") && g("adjust").classList.contains("primary") &&
+    g("adjust").textContent==="Weiter zum Anpassen" && g("toExport").hidden && g("toDeko").hidden,
+    "Layout führt über Anpassen");
+  nav[4].click();
+  g("back").click();
+  check(nav[1].hasAttribute("aria-current"),"Zurück zum Layout nach Export über die Schrittleiste");
+  g("adjust").click();
+  for(const [index,secondary,label] of [[2,"toDeko","Dekorieren"],[3,null,null]]){
+    check(nav[index].hasAttribute("aria-current") && footerVisible("toExport") &&
+      g("toExport").classList.contains("primary"),"Direkter Export aus Schritt "+(index+1));
+    if(secondary) check(footerVisible(secondary) && g(secondary).textContent===label &&
+      !g(secondary).classList.contains("primary"),"Nebenaktion "+label);
+    for(const width of [320,390,540]){
+      mobile.width=width;
+      const footer=g("toExport").parentElement;
+      check(footer.scrollWidth<=footer.clientWidth && [...nav,...footer.querySelectorAll("button:not([hidden])")].every(
+        b=>b.scrollWidth<=b.clientWidth+1),"Navigation passt bei "+width+" px in Schritt "+(index+1));
+    }
+    mobile.width=390;
+    for(const button of [g("toExport"),nav[4]]){
+      button.click();
+      check(!g("png").hidden,"Export erreicht");
+      nav[4].click();
+      g("back").click();
+      check(nav[index].hasAttribute("aria-current"),"Export merkt Einstieg "+(index+1));
+    }
+    if(secondary) g(secondary).click();
+  }
   nav[1].click();
   const logoLabels=()=>[...g("logoMode").children].filter(b=>!b.hidden).map(b=>b.textContent).join();
   check(logoLabels()==="Ohne,Mit Logo","Logo beim Textpost");
