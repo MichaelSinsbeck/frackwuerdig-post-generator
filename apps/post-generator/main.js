@@ -395,7 +395,7 @@ function render(canvas,texts={}){
   const scene=app.render(t,data,photo,canvas,state.scale/100,state.layers);
   const block=scene.boxes.find(box=>box.id==="textblock");
   const frame=scene.boxes.find(box=>box.id==="foto");
-  // Mitte des Abstands zwischen den Bereichen, im Vollbild Oberkante des Textblocks.
+  // Mitte des Abstands zwischen den Bereichen, bei reinen Textposts Oberkante des Textblocks.
   const guideY=!frame ? block.y : frame.y<block.y
     ? (frame.y+frame.h+block.y)/2 : (block.y+block.h+frame.y)/2;
   return {canvas,scene,t,state,key,options,guideY,hasOverlay,source:()=>scene.commands.find(c=>c.image===photo)};
@@ -473,7 +473,7 @@ function balance(value){
 // Die Linie liegt außerhalb des PNG-Canvas. object-fit: contain lässt ggf. Ränder.
 const slider=$("balance"),guide=$("guide");
 function showGuide(){
-  if(step!==1 || !post) return;
+  if(step!==1 || !post || post.t.photoMode==="full") return hideGuide();
   const {canvas,guideY}=post;
   const rect=canvas.getBoundingClientRect();
   const scale=Math.min(rect.width/canvas.width,rect.height/canvas.height);

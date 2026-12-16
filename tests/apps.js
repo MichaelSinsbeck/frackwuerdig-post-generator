@@ -414,6 +414,19 @@ async function test(){
     check(logoLabels()===(mode==="classic"?"Aus,An":"Aus,An,Mit Balken"),"Logooptionen "+mode);
     check(g("textPosition").hidden===(mode==="full"),"Positionsauswahl "+mode);
     check(g("balance").valueAsNumber===(mode==="full"?1:.5),"Standardwert "+mode);
+    const guide=g("guide");
+    g("balance").dispatchEvent(new PointerEvent("pointerdown"));
+    if(mode==="full"){
+      check(guide.hidden,"Keine Hilfslinie im Vollbild");
+    }else{
+      // Auch eine verdeckte Linie hat eine Position. Die oberste Ebene am Mittelpunkt prüfen.
+      const {x,y,width,height}=guide.getBoundingClientRect();
+      guide.style.pointerEvents="auto";
+      const top=guide.ownerDocument.elementFromPoint(x+width/2,y+height/2);
+      guide.style.removeProperty("pointer-events");
+      check(top===guide,"Hilfslinie über der Vorschau · "+mode);
+    }
+    g("balance").dispatchEvent(new PointerEvent("pointerup"));
     for(const pos of mode==="full"?["bottom"]:["top","bottom"]){
       if(mode!=="full") select("textPosition",pos);
       for(const logo of mode==="classic"?["on","off"]:["on","backed","off"]){
