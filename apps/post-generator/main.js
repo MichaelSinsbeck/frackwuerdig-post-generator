@@ -146,11 +146,14 @@ function showAdjustments(){
 let tool;
 function openTool(deko){
   const button=$(deko?"toDeko":"editEffects");
+  // Logo-Bilder sind nicht klonbar. Nur die Eigenschaften der Ebene bearbeiten.
+  const layers=deko ? state.layers.map(item=>item?.image ? {...item} : structuredClone(item)) : state.layers;
   tool={button,original:state,scroll:$("adjustments").scrollTop};
-  state={...state,layers:deko ? structuredClone(state.layers) : state.layers};
+  state={...state,layers};
   hideGuide();
   note();
   document.querySelector(".steps").hidden=$("homeBack").hidden=true;
+  $("modeTitle").hidden=false;
   $("modeTitle").textContent=deko?"Dekorieren":"Fotoeffekte";
   $("adjustments").hidden=$("back").hidden=$("toExport").hidden=true;
   $("cancelTool").hidden=$("applyTool").hidden=false;
@@ -252,7 +255,7 @@ function page(next){
     if(i===step) b.setAttribute("aria-current","step");
     else b.removeAttribute("aria-current");
   });
-  $("modeTitle").textContent=$(eventMode?"announcement":"freePost").querySelector("strong").textContent.replace("\u00ad","");
+  $("modeTitle").hidden=true;
   $("stepName").textContent=eventMode?"Termin wählen":"Inhalte";
   $("designName").textContent=eventMode?"Anpassen":"Gestalten";
   syncFormat();
@@ -273,8 +276,7 @@ function page(next){
   $("back").hidden=step===0;
   $("share").hidden=step!==2 || !(navigator.share && navigator.canShare?.({files:[new File(["png"],"post.png",{type:"image/png"})]}));
   if(step){
-    $("finishTitle").hidden=!eventMode && step===1;
-    $("finishTitle").textContent=step===2?"Dein Post ist fertig!":"Passe deinen Post an";
+    $("finishTitle").hidden=step!==2;
     $("description").hidden=step!==2;
     if(step===2) $("description").textContent=post.t.name+" · "+post.canvas.width+" × "+post.canvas.height+" px";
     if(step===1 && !eventMode) showAdjustments();
@@ -287,6 +289,18 @@ function page(next){
   }else scrollArea().scrollTop=0;
   updateShadow();
 }
+$("expandPreview").onclick=()=>{
+  const source=$("preview"), target=$("largePreview");
+  target.width=source.width;
+  target.height=source.height;
+  target.getContext("2d").drawImage(source,0,0);
+  $("previewDialog").showModal();
+};
+$("previewDialog").onclick=()=>$("previewDialog").close();
+$("previewDialog").onclose=()=>{
+  if(!$("previewDialog").open) $("largePreview").width=0;
+};
+
 steps.forEach((b,i)=>b.onclick=()=>{
   if(step===0 && i && !eventMode) choose(i);
   else page(i);

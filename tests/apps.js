@@ -52,7 +52,7 @@ async function testAnnouncements(){
   const data=await (await fetch("../public/data/auftritte.json")).json();
   await wait(()=>g("eventList").children.length===data.length,"JSON-Termine");
   const steps=mobile.contentDocument.querySelectorAll(".steps button:not([hidden])");
-  check(steps.length===3 && steps[1].textContent==="2Anpassen" && steps[2].textContent==="3Export","Drei Schritte");
+  check(steps.length===3 && steps[1].textContent==="Anpassen" && steps[2].textContent==="Export","Drei Schritte");
   const footer=mobile.contentDocument.querySelector("footer");
   check(footer.hidden && steps[1].disabled && steps[2].disabled,"Terminliste ohne Weiterbutton");
   const preview=()=>g("preview").toDataURL();
@@ -78,6 +78,8 @@ async function testAnnouncements(){
     g("back").click();
     check(!g("eventForm").hidden,"Zurück zu Anpassen");
     if(i===0){
+      check(g("finishTitle").hidden && !g("expandPreview").offsetWidth &&
+        Math.abs(g("preview").clientHeight-mobile.clientHeight*.30)<2,"Anpassen mit kompakter Vorschau ohne Titel und Zoom");
       const initial=preview();
       set(g("eventTitle"),"Abend\nmit Impro","input");
       const edited=preview();
@@ -201,7 +203,7 @@ async function test(){
   g("closeInfo").click();
   await testAnnouncements();
   g("freePost").click();
-  check(g("modeTitle").textContent==="Post frei gestalten","Modustitel wie auf der Startseite");
+  check(g("modeTitle").hidden && g("homeBack").parentElement.offsetHeight<=52,"Kompakte Navigation ohne Modustitel");
   check(g("kommentar").placeholder.includes("gibt.\n\nImprovisationstheater") && !g("kommentar").value,
     "Fließtext zeigt zwei Beispielabsätze ohne Eingabe");
   g("ueberschrift").value="Verwerfen";
@@ -293,7 +295,8 @@ async function test(){
   g("kommentar").value="Nur Fließtext";
   nav[2].click();
   check(!g("png").hidden && g("photoSettings").hidden,"Direktexport ohne Überschrift oder Foto");
-  check(nav.length===3 && nav[1].textContent==="2Gestalten","Drei Schritte für freie Posts");
+  check([...nav].every(button=>Math.abs(button.clientWidth-nav[0].clientWidth)<=1),"Gleich breite Schritte");
+  check(nav.length===3 && nav[1].textContent==="Gestalten","Drei Schritte für freie Posts");
   g("back").click();
   check(!g("entry").hidden && g("entry").contains(g("postType")),"Zurück zu Inhalte mit Posttyp");
   g("choose").click();
@@ -336,6 +339,16 @@ async function test(){
   check(g("postType").querySelector('[aria-pressed=true]').value==="feed","Feed als Vorgabe");
   select("postType","story");
   check(g("preview").width===1080 && g("preview").height===1920,"Story ohne Foto");
+  g("expandPreview").click();
+  check(g("largePreview").toDataURL()===png() && g("largePreview").clientHeight>mobile.clientHeight*.6 && g("previewDialog").clientHeight<mobile.clientHeight*.9,"Story mit sichtbarem Rand");
+  mobile.width=640;mobile.height=320;
+  check(g("largePreview").clientHeight<=320 && g("largePreview").getBoundingClientRect().right<=g("closePreview").getBoundingClientRect().left,"Großansicht im Querformat mit separater Schaltfläche");
+  g("largePreview").click();
+  check(!g("previewDialog").open,"Klick auf den Post schließt die Vorschau");
+  g("expandPreview").click();
+  g("previewDialog").click();
+  check(!g("previewDialog").open,"Klick auf die Dialogfläche schließt die Vorschau");
+  mobile.width=390;mobile.height=844;
   select("postType","feed");
   nav[0].click();
   clickField("ueberschrift");
@@ -368,7 +381,7 @@ async function test(){
   await closeCrop("cancel");
   g("choose").click();
 
-  check(g("finishTitle").hidden && g("preview").clientHeight>mobile.clientHeight*.34,"Größere Vorschau ohne Überschrift");
+  check(g("finishTitle").hidden && Math.abs(g("preview").clientHeight-mobile.clientHeight*.30)<2,"Kompakte Vorschau ohne Überschrift");
   check(g("choice").offsetHeight>0,"Layout sichtbar "+g("message").textContent);
   for(const mode of ["classic","edge","full"]){
     select("photoMode",mode);
@@ -427,6 +440,11 @@ async function test(){
   check(g("adjustments").scrollTop>0 && g("preview").getBoundingClientRect().top===previewTop,"Vorschau bleibt beim Scrollen sichtbar");
   check(g("toExport").getBoundingClientRect().bottom<=mobile.clientHeight,"Weiter sichtbar");
   const scroll=g("adjustments").scrollTop;
+  g("expandPreview").click();
+  check(g("previewDialog").open && g("largePreview").toDataURL()===firstCrop,"Großansicht zeigt den vollständigen Post");
+  g("closePreview").click();
+  check(!g("previewDialog").open && nav[1].hasAttribute("aria-current") && png()===firstCrop &&
+    g("adjustments").scrollTop===scroll,"Großansicht erhält Schritt, Post und Scrollposition");
   g("editEffects").click();
   const effect=(key,value)=>g("effects").querySelector('[data-key="'+key+'"][data-value="'+value+'"]');
   check(g("effects").querySelectorAll("button").length===20,"Alle drei Gruppen der Fotogestaltung");

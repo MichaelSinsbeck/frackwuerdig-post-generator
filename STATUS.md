@@ -1,6 +1,6 @@
 # Projektstand · 16. Dezember 2026
 
-Der letzte Release ist `v0.6.0` (Commit `5b7707c`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.7.1` (Commit `621985e`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -31,8 +31,10 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 #### Layout und freier Post
 
+- [ ] Untermenüs und Editoren vereinheitlichen. Prüfen, ob sich alle als modale Dialoge gestalten lassen, insbesondere „Bildausschnitt wählen“, „Dekorieren“ und „Fotoeffekte“.
 - [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
-- [ ] Zusätzliche Optionen für randlose Bilder klären.
+- [ ] [Fotoeffekte für den Fotomodus „Randlos“](incoming/Fotoeffekte%20für%20den%20Fotomodus%20Randlos.md) ergänzen.
+- [ ] Im automatischen Layout [Freiraum für Dekorationen](incoming/layout_spacers.md) zwischen oder neben Elementen reservieren können.
 - [ ] Seitliche Ränder im Vollbild-Layout prüfen und ggf. anpassen. Mit Hinterlegung addieren sich Außenrand und Innenabstand des Textrechtecks und verringern die nutzbare Textbreite. Ohne Hinterlegung prüfen, wie die Textkanten optisch bündig mit dem Logo oben abschließen können.
 - [ ] Konfiguration der Schriftgrößen - manuell lassen oder smarte Logik implementieren?
 
@@ -53,7 +55,7 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 
 ## Letzter Teststand
 
-Am 16. Dezember 2026 bestanden 736 Prüfungen in Firefox Headless mit frischem Profil und der Pages-Build-Test. Die aktualisierten Tests decken unter anderem kontextabhängige Optionen, Rückkehr aus den Editoren und das Verwerfen von Änderungen ab. Den neuen Ablauf noch auf Android und iOS prüfen.
+Am 16. Dezember 2026 bestanden 832 Prüfungen in Firefox Headless mit frischem Profil und der Pages-Build-Test. Die aktualisierten Tests decken unter anderem die Großansicht für Feed und Story, kontextabhängige Optionen, Rückkehr aus den Editoren und das Verwerfen von Änderungen ab. Den neuen Ablauf noch auf Android und iOS prüfen.
 
 Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 736 Prüfungen des Generators einschließlich des [Kombinationstests für 270 Fotoeffekte](tests/effects.js). Die [Deko-Tests](tests/deko.js) prüfen alle 31 Motive und vergleichen den PNG-Download mit der Vorschau. Die lokale Pages-Ausgabe startete nach simuliertem Serverausfall unter dem Unterpfad mit `?source=home` und exportierte ein Ticket als Teil des Posts. Vor dem Deko-Umbau waren bei 172 Vergleichen mit dem Stand vor dem Aufräumen die SHA-256-Prüfsummen der Canvas-Pixel identisch. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. In Firefox wurden der lokale Einstieg und die Pages-Ausgabe unter einem Unterpfad geprüft. Nach simuliertem Serverausfall erreichten beide Modi die Exportansicht. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
 
@@ -63,6 +65,12 @@ Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 73
 - **PWA.** Bei scheinbar unverändertem Generator zuerst den aktiven Service Worker und die Cache-Version prüfen. Websitedaten zu löschen entfernt auch Entwürfe. Der WLAN-Test über HTTP reicht für die Oberfläche, aber nicht zur PWA-Abnahme.
 
 ## Zuletzt abgeschlossen
+- [x] Deko-Editor nach Schrittwechsel mit gespeicherten Logo-Dekorationen wieder öffnen. Abbrechen und Übernehmen mit allen vier Logos getestet.
+- [x] „Anpassen“ verwendet die kompakte Vorschaufläche aus „Gestalten“ ohne Überschrift und Vergrößerungsbutton.
+
+- [x] Im Deko-Editor Platz für die umfangreichsten Optionen reserviert. Die Vorschau und die Positionen von Plus und Ebenen bleiben bei allen 31 Motiven stabil.
+
+- [x] [Kompakte Navigation und adaptive Vorschau](incoming/UI-Optimierung%20Kompakte%20Navigation.md) umgesetzt. Beide Modi zeigen drei gleich breite Schrittbalken. In „Gestalten“ öffnet sich die Großansicht vor dem abgedunkelten Editor. Ein Tipp an beliebiger Stelle schließt sie.
 
 - 16. Dezember 2026 · Posttyp unter „Inhalte“, gemeinsame Ansicht „Gestalten“ mit Layout, Foto, Text und Deko. Fotoeffekte und Dekorationen lassen sich in eigenen Ansichten übernehmen oder verwerfen.
 
