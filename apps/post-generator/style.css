@@ -1,9 +1,9 @@
-:root{--surface:#fcfaf8;--edge:clamp(16px,4.6vw,28px);--indent:36px;background:#eeeae6;color:#202122}
+:root{--surface:#fcfaf8;--panel:#ebe8e1;--panel-shadow:12px -3px #292f3336;--edge:clamp(16px,4.6vw,28px);--indent:36px;background:#eeeae6;color:#202122}
 body{max-width:580px;height:100vh;height:100dvh;overflow:hidden;margin:auto;background:var(--surface);box-shadow:0 0 28px #292f3310}
 button{min-height:42px;font-weight:400;border-color:#989898}
 button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mode{background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:2px 8px 2px 2px;font-size:15px;font-weight:700;border-bottom:1px solid var(--line)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;gap:6px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;margin-left:clamp(24px,8vw,48px);gap:6px}
 .steps button{position:relative;min-height:44px;border:0;padding:0 0 4px;line-height:1.2;font-size:clamp(11px,3.35vw,16px);color:var(--paper)}
 .steps button:disabled{opacity:1}
 .steps button::after{content:"";position:absolute;inset:auto 0 3px;height:3px;border-radius:2px;background:#74797c}
@@ -28,24 +28,23 @@ section>p{color:#49494c;font-size:clamp(14px,3.8vw,16px);line-height:1.32}
 #upload{margin-left:var(--indent);display:flex;align-items:center;justify-content:space-between;gap:12px}
 #pick{padding:9px 12px;font-size:14px;white-space:nowrap;gap:9px}
 #thumb{position:relative;width:39%;max-width:168px}
-#crop #selection{max-height:calc(94dvh - 164px);margin:0 auto}
-#ratios{display:flex;justify-content:center;align-items:center;margin-top:12px;font-size:14px;min-height:42px}
+#crop #selection{max-height:calc(94dvh - 180px);margin:0 auto;min-height:0;object-fit:contain}
+#ratios{display:flex;justify-content:center;align-items:center;font-size:14px;min-height:42px}
 #ratios button{flex:1;padding:0;border-radius:0;font-size:clamp(12px,3.7vw,15px)}
 #ratios button:first-child{border-radius:8px 0 0 8px}
 #ratios button:last-child{border-radius:0 8px 8px 0}
 #ratios button+button{border-left:0}
 #ratios button[aria-pressed=true]{background:var(--ink);color:white}
-#crop .bar button{flex:1;padding:10px 4px;font-size:15px}
 #cropAgain{padding:0;border:none;width:100%;display:block;font-size:12px;color:#505050;line-height:2}
 #mini{display:block;width:100%;aspect-ratio:1.55;object-fit:contain;background:#292f330a;border-radius:9px}
 #removePhoto{position:absolute;right:-5px;top:-8px;background:#505050;color:white;border:1px solid #fff9;border-radius:50%;font:24px/1 Arial;width:26px;height:26px;min-height:0;padding:0}
 #message{font-size:14px;margin:0 var(--edge) 12px}
 #message:empty{display:none}
-footer{flex:none;background:var(--ink);color:var(--paper);display:flex;gap:8px;border-top:1px solid #0001;padding:13px 3.5% max(14px,env(safe-area-inset-bottom))}
+footer{flex:none;background:var(--panel);color:var(--ink);display:flex;gap:8px;border-top:1px solid var(--line);box-shadow:0 -5px var(--panel-shadow);z-index:1;padding:13px 3.5% max(14px,env(safe-area-inset-bottom))}
 footer button{border-radius:11px;min-height:46px;font-size:clamp(15px,4.1vw,18px);padding:8px 12px}
 footer .primary{flex:1}
 .forward:after{content:"";border:solid currentColor;border-width:2px 2px 0 0;width:10px;height:10px;transform:rotate(45deg);margin-left:10px}
-#back{border-color:#f4f1ea80;font:30px/1 Arial;width:46px;padding:0}
+#back{border-color:#292f3366;font:30px/1 Arial;width:46px;padding:0}
 #choice h3{margin:6px 0;font-size:16px}
 #textPosition{margin-top:8px}
 .balanceRow,#balanceEnds{display:flex;align-items:center;justify-content:space-between}
@@ -84,16 +83,13 @@ footer .primary{flex:1}
 
 main{height:100%;display:flex;flex-direction:column}
 .mode{padding-top:calc(2px + env(safe-area-inset-top))}
-footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #message{flex:none;max-height:18dvh;overflow:auto}
-#finish.editing{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
-.editing #preview{min-height:0;max-height:34dvh;flex:0 1 auto;margin:10px auto}
+#finish.editing{display:flex;flex-direction:column;overflow:hidden;padding-block:0}
 #expandPreview{display:none;width:44px;height:44px;padding:0}
-#finish.editing:not(.effects){padding-top:0}
-.editing:not(.effects) #previewArea{display:flex;position:relative;isolation:isolate;flex:0 1 30dvh;min-height:44px;margin:6px 0}
-.editing:not(.effects) #previewArea::before{content:"";position:absolute;inset:-6px calc(-1 * var(--edge));background:#ebe8e1;z-index:-1}
+.editing #previewArea{display:flex;position:relative;z-index:1;flex:0 1 30dvh;min-height:44px;margin:6px 0}
+.editing #previewArea::before{content:"";position:absolute;inset:-6px calc(-1 * var(--edge));background:var(--panel);box-shadow:0 5px var(--panel-shadow);z-index:-1}
 .editing:has(#adjustments:not([hidden])) #expandPreview{display:flex;position:absolute;right:0;bottom:0}
-.editing:not(.effects) #preview{height:100%;max-height:none;margin:auto}
+.editing #preview{height:100%;max-height:none;margin:auto}
 .editing:has(#adjustments:not([hidden])) #preview{width:calc(100% - 96px)}
 .editing #previewArea:has(#preview[hidden]){display:none}
 #previewDialog{width:fit-content;max-width:none;max-height:none;padding:0;background:transparent;overflow:visible;cursor:pointer}
@@ -104,7 +100,7 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
   #previewDialog[open]{display:flex;flex-direction:row-reverse}
   #largePreview{max-width:min(calc(90vw - 44px),540px);max-height:84dvh}
 }
-#effects,#adjustments,#eventForm{min-height:min(20dvh,145px);overflow-y:auto;flex:1 0 0;padding:6px var(--edge) 18px;margin:0 calc(-1 * var(--edge));border-top:1px solid var(--line)}
+#adjustments,#eventForm{min-height:min(20dvh,145px);overflow-y:auto;flex:1 0 0;padding:6px var(--edge) 18px;margin:0 calc(-1 * var(--edge));border-top:1px solid var(--line)}
 #editEvent{display:flex;margin:0 auto;border:0;font-size:15px}
 #editEvent svg{width:17px;height:17px}
 #editEvent:hover{text-decoration:underline;text-underline-offset:3px}
@@ -120,26 +116,24 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
   .mode{font-size:13px}
   footer{padding-block:5px max(5px,env(safe-area-inset-bottom))}
   .editing #finishTitle,.editing #description{display:none}
-  #finish.editing{padding-top:0}
-  .editing #preview{margin:4px auto;max-height:28dvh}
 }
 @media(max-height:350px){
   .mode{padding-top:env(safe-area-inset-top);font-size:12px}
 }
 #textOptions button{flex:1}
 
-#textDialog[open]{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px;max-height:min(94dvh,var(--available,100dvh))}
-#textHeading{margin:0;font-size:19px}
+.editorDialog[open]{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px;max-height:min(94dvh,var(--available,100dvh))}
+.editorDialog>h2{margin:0;font-size:19px}
 #textPreview{width:100%;height:min(30dvh,260px);min-height:0;object-fit:contain}
 #textWarning{font-size:14px;max-height:70px;overflow:auto;flex-shrink:0}
 #textWarning:empty{display:none}
 #textFields{overflow:auto;min-height:90px;scroll-padding:8px}
 #textFields textarea{font-size:16px;margin-top:4px;resize:none}
-#textDialog .bar{margin:0;flex-wrap:nowrap}
-#textDialog button{flex:1;padding:8px 3px;font-size:15px}
+.editorDialog .bar{margin:0;flex-wrap:nowrap;flex:none}
+.editorDialog .bar button{flex:1;padding:8px 3px;font-size:15px}
 @media(max-height:500px){
-  #textDialog[open]{padding:10px;gap:6px}
-  #textHeading{font-size:16px}
+  .editorDialog[open]{padding:10px;gap:6px}
+  .editorDialog>h2{font-size:16px}
 }
 
 /* Moduswahl */
@@ -208,18 +202,29 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #eventForm input[type=range]{padding:0}
 #eventPercent{font-weight:400}
 
-/* Die Auswahl liegt über dem unveränderten Export-Canvas. */
 #previewArea{display:contents}
-#finish.decorating{display:flex;flex-direction:column;padding:4px 8px;overflow:hidden}
-.decorating #finishTitle{display:none}
-.decorating #previewArea{display:block;position:relative;flex:1;min-height:60px}
-.decorating #preview,#handles{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0}
+/* Die Griffe liegen nur über der Arbeitskopie im Dialog. */
+#toolDialog[open]{height:min(94dvh,var(--available,100dvh));padding:12px;gap:8px;overscroll-behavior:contain}
+#toolStage{position:relative;flex:1;min-height:60px}
+#toolPreview,#handles{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#effects{min-height:70px;flex:1 1 0;overflow:auto;border-top:1px solid var(--line);padding-bottom:8px}
+#toolWarning:empty{display:none}
+#toolWarning{font-size:14px}
+#finishDekoText{align-self:flex-end;min-width:100px;flex:none}
+#toolDialog.typing #toolStage{max-height:var(--stage-height);margin-bottom:auto}
+#toolDialog.typing .dekoBar,#toolDialog.typing #handles{display:none}
+#toolDialog.typing #dekoTools{height:auto;max-height:none;padding:0}
+#toolDialog.typing #dekoText{margin:0}
+@media(max-width:385px),(max-height:500px){
+  #toolDialog[open]{padding:8px;gap:6px}
+}
 #handles{touch-action:none;cursor:grab}
 #handles:active{cursor:grabbing}
 /* Kringel, Sternchen und Banner benötigen zwei Farbreihen und das Textfeld. */
 #dekoTools{
-  --swatch-size:36px;
-  --palette-height:calc(2 * var(--swatch-size));
+  --swatch-height:32px;
+  --row-gap:8px;
+  --palette-height:calc(2 * var(--swatch-height) + var(--row-gap));
   --text-height:calc(2lh + 10px);
   font-size:16px;
   height:calc(10px + var(--palette-height) + 4px + var(--text-height));
@@ -227,14 +232,14 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 }
 .dekoBar{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;align-items:center;gap:4px;min-height:var(--palette-height)}
 .dekoBar button{padding:4px 7px;font-size:14px}
-#dekoAdd,#dekoLayers,#dekoDelete{width:44px;height:44px;padding:0;border-radius:50%;color:var(--ink)}
+#dekoAdd,#dekoLayers,#dekoDelete{width:44px;height:44px;padding:0;border-radius:10px;color:var(--ink)}
 #dekoAdd{background:var(--gold);border:0}
 #dekoAdd svg{width:26px;height:26px;stroke-width:2.5}
 #dekoLayers svg{width:24px;height:24px}
 #closeDeko{width:42px;padding:0;font:28px Arial}
-#dekoColors{justify-self:center;max-width:100%}
+#dekoColors{display:flex;flex-direction:column;gap:var(--row-gap);justify-self:center;max-width:100%}
 #dekoColors>div{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px}
-#dekoColors button{width:34px;height:var(--swatch-size);min-height:0;background:var(--swatch);border:1px solid #292f3344;border-radius:50%}
+#dekoColors button{width:34px;height:var(--swatch-height);min-height:0;background:var(--swatch);border:1px solid #292f3344;border-radius:6px}
 #dekoColors button[aria-pressed=true]{box-shadow:inset 0 0 0 2px white,inset 0 0 0 4px #292f33;border-color:var(--ink)}
 #dekoText{height:var(--text-height);margin:4px auto 0;padding:4px 8px;font-size:16px;resize:none}
 #dekoSheet{margin:auto auto 0;width:min(100%,580px);max-height:78dvh;padding:0 12px max(16px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:var(--surface);overscroll-behavior:contain}
@@ -256,7 +261,7 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #formatDialog button{font-size:14px;padding:6px}
 @media(max-width:385px){
   #dekoColors>div{gap:2px}
-  #dekoTools{--swatch-size:29px}
+  #dekoTools{--swatch-height:26px;--row-gap:6px}
   #dekoColors button{width:29px}
   .dekoBar{gap:2px}
   .dekoBar button{font-size:13px;padding:3px}
@@ -271,5 +276,3 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 .tool::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}
 .tool+.tool{margin-top:8px}
 #percent{float:right}
-#finish.effects #preview{max-height:40dvh}
-#finish.effects #finishTitle{display:none}

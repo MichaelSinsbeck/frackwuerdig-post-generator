@@ -62,7 +62,7 @@ Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Sei
 
 Unter **Inhalte** gibst du Texte ein, wählst optional ein Foto und legst Feed oder Story fest. Unter **Gestalten** siehst du die Vorschau über den Bereichen Layout, Foto, Text und Deko. Über das Symbol rechts neben der Vorschau kannst du den ganzen Post vergrößern. Mit einem Tipp an eine beliebige Stelle oder der Escape-Taste kehrst du an dieselbe Stelle in den Einstellungen zurück. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“, die Texthinterlegung bei „Vollbild“.
 
-„Bildausschnitt ändern“, „Fotoeffekte“, „Texte bearbeiten“ und „Dekorieren“ öffnen eigene Ansichten. Mit **Übernehmen** behältst du die Änderungen, mit **Abbrechen** verwirfst du sie. Über die Schrittleiste kannst du auch direkt von „Inhalte“ zum **Export** springen. „Zurück“ im Export bringt dich zum Ausgangsschritt.
+„Bildausschnitt ändern“, „Fotoeffekte“, „Texte bearbeiten“ und „Dekorieren“ öffnen jeweils einen Dialog über der abgedunkelten Arbeitsfläche. Mit **Übernehmen** behältst du die Änderungen, mit **Abbrechen** verwirfst du sie. Über die Schrittleiste kannst du auch direkt von „Inhalte“ zum **Export** springen. „Zurück“ im Export bringt dich zum Ausgangsschritt.
 
 ## Freie Dekorationen
 
@@ -70,7 +70,7 @@ Unter **Inhalte** gibst du Texte ein, wählst optional ein Foto und legst Feed o
 
 Unter **+ → Logos** stehen Bildmarke, Wortmarke und die Wort-Bild-Marke neben- oder übereinander zur Auswahl. Alle vier Logos lassen sich verschieben und proportional skalieren. Sie bleiben aufrecht und behalten ihre Originalfarben. Das Logo in der Kopfzeile lässt sich weiterhin unabhängig unter „Layout“ ein- und ausschalten.
 
-Bei Motiven mit Schrift den Platzhalter ersetzen oder leeren. Zeilenumbrüche setzt du selbst. Der Papierkorb löscht die Auswahl. Änderungen am Grundlayout erhalten die Dekorationen. Beim Wechsel zwischen Feed und Story löscht die App alle Dekorationen nach Bestätigung.
+Tippe bei Motiven mit Schrift ins Textfeld. Während du schreibst, siehst du die Änderungen direkt im Post. Die Eingabetaste setzt einen Zeilenumbruch. **Fertig** beendet die Texteingabe und lässt das Motiv ausgewählt. Erst **Übernehmen** schließt den Editor und speichert alle Dekorationen im laufenden Post. Der Papierkorb löscht die Auswahl. Änderungen am Grundlayout erhalten die Dekorationen. Beim Wechsel zwischen Feed und Story löscht die App alle Dekorationen nach Bestätigung.
 
 [Motivkatalog und Bedienung](DECORATIONS.md) · [Gestaltungsentwürfe](docs/dekorationen.html)
 

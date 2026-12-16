@@ -10,6 +10,17 @@ function check(value,msg){
   if(!value) throw Error(msg);
   count++;
 }
+function checkPanels(area){
+  const win=mobile.contentWindow,preview=g("previewArea"),footer=g("toExport").parentElement;
+  const top=preview.getBoundingClientRect().bottom,bottom=footer.getBoundingClientRect().top;
+  const scroll=area.scrollTop;
+  area.scrollTop=area.scrollHeight;
+  const upper=win.getComputedStyle(preview,"::before"),lower=win.getComputedStyle(footer);
+  check(area.scrollTop>0 && preview.getBoundingClientRect().bottom===top && footer.getBoundingClientRect().top===bottom &&
+    upper.backgroundColor===lower.backgroundColor && upper.boxShadow!=="none" && lower.boxShadow!=="none",
+    "Feste Flächen und Schatten am Ende der Optionen · "+area.id);
+  area.scrollTop=scroll;
+}
 async function wait(condition,label){
   for(let i=0;i<120;i++){
     if(condition()) return;
@@ -52,7 +63,7 @@ async function testAnnouncements(){
   const data=await (await fetch("../public/data/auftritte.json")).json();
   await wait(()=>g("eventList").children.length===data.length,"JSON-Termine");
   const steps=mobile.contentDocument.querySelectorAll(".steps button:not([hidden])");
-  check(steps.length===3 && steps[1].textContent==="Anpassen" && steps[2].textContent==="Export","Drei Schritte");
+  check(steps.length===3 && steps[0].textContent==="Termin" && steps[1].textContent==="Anpassen" && steps[2].textContent==="Export","Drei Schritte");
   const footer=mobile.contentDocument.querySelector("footer");
   check(footer.hidden && steps[1].disabled && steps[2].disabled,"Terminliste ohne Weiterbutton");
   const preview=()=>g("preview").toDataURL();
@@ -97,6 +108,9 @@ async function testAnnouncements(){
   g("manual").click();
   mobile.width=320;
   await wait(()=>!g("eventForm").hidden,"Daten selbst eingeben");
+  mobile.height=480;
+  checkPanels(g("eventForm"));
+  mobile.height=844;
   check(g("eventForm").scrollWidth<=320 && g("eventDate").value && g("eventType").value==="Improshow","Vorgaben und schmale Ansicht");
   check(!footer.hidden && g("toExport").disabled && steps[2].disabled && !g("preview").hidden,"Platzhalter nur in Vorschau");
   set(g("eventTitle"),"  ","input");
@@ -203,7 +217,7 @@ async function test(){
   g("closeInfo").click();
   await testAnnouncements();
   g("freePost").click();
-  check(g("modeTitle").hidden && g("homeBack").parentElement.offsetHeight<=52,"Kompakte Navigation ohne Modustitel");
+  check(g("homeBack").parentElement.offsetHeight<=52,"Kompakte Navigation ohne Modustitel");
   check(g("kommentar").placeholder.includes("gibt.\n\nImprovisationstheater") && !g("kommentar").value,
     "Fließtext zeigt zwei Beispielabsätze ohne Eingabe");
   g("ueberschrift").value="Verwerfen";
@@ -234,6 +248,13 @@ async function test(){
   const textButton=(key,value)=>g("textOptions").querySelector('[data-option="'+key+'"] [value="'+value+'"]');
   const textSelected=(key,value)=>textButton(key,value)?.getAttribute("aria-pressed")==="true";
   const draft=key=>g("textFields").querySelector('[name="'+key+'"]');
+  function checkEditor(id){
+    const dialog=g(id),r=dialog.getBoundingClientRect();
+    const [cancel,apply]=dialog.querySelectorAll(".bar button");
+    check(dialog.matches(":modal") && r.left>0 && r.right<mobile.clientWidth && r.top>0 &&
+      r.bottom<mobile.clientHeight && Math.abs(cancel.offsetWidth-apply.offsetWidth)<=1,
+      "Modal mit Rand und gleich breiten Aktionen · "+dialog.querySelector("h2").textContent);
+  }
   const closeText=async id=>{
     const closed=new Promise(resolve=>g("textDialog").addEventListener("close",resolve,{once:true}));
     g(id).click();
@@ -245,6 +266,7 @@ async function test(){
   check(textSelected("align","left") && !textButton("position","start"),"Textpost links ohne Vollbildoptionen");
   g("editTexts").click();
   mobile.width=320;mobile.height=420;
+  checkEditor("textDialog");
   check(g("textDialog").scrollWidth<=g("textDialog").clientWidth && g("applyTexts").getBoundingClientRect().bottom<=mobile.clientHeight &&
     g("textPreview").clientHeight>40,"Textdialog auf kleiner Fläche");
   mobile.width=390;mobile.height=844;
@@ -290,11 +312,12 @@ async function test(){
     g(key).querySelector('[value="'+value+'"]').click();
     if(key==="postType") g("choose").click();
   };
-  const png=()=>g("preview").toDataURL();
+  const png=()=>g(g("toolDialog").open?"toolPreview":"preview").toDataURL();
   clickField("ueberschrift");
   g("kommentar").value="Nur Fließtext";
   nav[2].click();
   check(!g("png").hidden && g("photoSettings").hidden,"Direktexport ohne Überschrift oder Foto");
+  check(nav[0].getBoundingClientRect().left-g("homeBack").getBoundingClientRect().right>=24,"Abstand zwischen Haus und Schritten");
   check([...nav].every(button=>Math.abs(button.clientWidth-nav[0].clientWidth)<=1),"Gleich breite Schritte");
   check(nav.length===3 && nav[1].textContent==="Gestalten","Drei Schritte für freie Posts");
   g("back").click();
@@ -362,6 +385,7 @@ async function test(){
     await closed;
   };
   g("cropAgain").click();
+  checkEditor("crop");
   check(g("ratios").children.length===6 && g("ratios").firstChild.textContent==="Frei","Grundzuschnitt mit Formatwahl");
   const selection=g("selection");
   function dragCrop(from,to,vertical=false){
@@ -435,6 +459,7 @@ async function test(){
   mobile.width=640;mobile.height=320;
   check(footerVisible("toExport") && g("preview").clientHeight>50 && g("adjustments").clientHeight>50,"Vorschau und Einstellungen im Querformat");
   mobile.width=390;mobile.height=844;
+  checkPanels(g("adjustments"));
   const previewTop=g("preview").getBoundingClientRect().top;
   g("adjustments").scrollTop=500;
   check(g("adjustments").scrollTop>0 && g("preview").getBoundingClientRect().top===previewTop,"Vorschau bleibt beim Scrollen sichtbar");
@@ -446,6 +471,7 @@ async function test(){
   check(!g("previewDialog").open && nav[1].hasAttribute("aria-current") && png()===firstCrop &&
     g("adjustments").scrollTop===scroll,"Großansicht erhält Schritt, Post und Scrollposition");
   g("editEffects").click();
+  checkEditor("toolDialog");
   const effect=(key,value)=>g("effects").querySelector('[data-key="'+key+'"][data-value="'+value+'"]');
   check(g("effects").querySelectorAll("button").length===20,"Alle drei Gruppen der Fotogestaltung");
   effect("mount","tape").click();
@@ -564,6 +590,7 @@ async function test(){
   }
   g("choose").click();
   g("toDeko").click();
+  checkEditor("toolDialog");
   await testDeko(mobile,check);
   check(g("preview").clientHeight>mobile.clientHeight*.47 && g("finish").scrollHeight<=g("finish").clientHeight,"Story nutzt die verfügbare Exporthöhe");
   g("homeBack").click();

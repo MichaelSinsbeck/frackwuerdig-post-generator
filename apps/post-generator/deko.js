@@ -70,7 +70,7 @@ function transform(item,start,handle,p,origin){
 export function decorationEditor(getLayers,getStudio,redraw){
   const getColors=()=>getStudio().ci.colors;
   const overlay=$("handles"),ctx=overlay.getContext("2d");
-  const preview=$("preview"),sheet=$("dekoSheet"),list=$("dekoList");
+  const preview=$("toolPreview"),sheet=$("dekoSheet"),list=$("dekoList");
   let selected,drag,handles=[],active=false;
   // Die zweite Zeichenfläche enthält nur Bedienhilfen in Bildschirmkoordinaten.
   function view(){

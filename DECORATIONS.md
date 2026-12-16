@@ -10,12 +10,13 @@ Die Regeln hier konkretisieren [Schritt 4 des Layoutkonzepts](LAYOUT_REFACTORING
 
 Unter **Gestalten → Deko → Dekorieren** öffnet sich der optionale Editor. Auch die Auftrittshinweise im freien Post verwenden freie Eingaben ohne Verknüpfung zur Terminliste.
 
-Die Vorschau nutzt möglichst viel Platz. Unter ihr stehen ohne Auswahl nur **+** und **Ebenen**. Im Editor ersetzen **Abbrechen** und **Übernehmen** die Schrittnavigation.
+Die Werkzeugleiste reserviert von Anfang an Platz für zwei Farbreihen und ein zweizeiliges Textfeld wie bei Kringel, Sternchen und Banner. Die Vorschau nutzt den übrigen Platz vollständig und bleibt beim Auswählen und Abwählen an derselben Stelle. Die quadratischen Buttons mit abgerundeten Ecken für das goldene Plus und die Ebenen bleiben links. Bei Auswahl erscheinen rechts der Papierkorb und dazwischen die abgerundeten Farbfelder. Die beiden Farbreihen haben mehr Abstand zueinander als die Farben innerhalb einer Reihe. Der Dialog liegt über der abgedunkelten Ansicht „Gestalten“. Galerie und Ebenenliste öffnen sich am unteren Bildschirmrand.
 
 1. **+** öffnet von unten eine scrollbare Galerie mit Kategorieüberschriften, echten Miniaturen und möglichst vier Spalten. Ein Tipp fügt das Motiv in seiner Standardgröße mittig im Post ein, schließt die Galerie und wählt es aus. Mehrere Exemplare sind möglich.
 2. **Auswählen** geht per Tipp auf das Objekt oder im Ebenenmenü. Tippen auf freie Fläche hebt die Auswahl auf.
 3. **Bearbeiten** zeigt zusätzlich die passenden Farbfelder, bei Bedarf eine mehrzeilige Texteingabe und einen Papierkorb. Keine Regler für geometrische Eigenschaften. Die Vorschau soll beim Auswählen möglichst ihre Größe behalten.
-4. **Abbrechen** stellt die ursprünglichen Objekte und ihre Reihenfolge wieder her. **Übernehmen** speichert die Änderungen im laufenden Post. Sie erscheinen in jeder Postvorschau und im Export. Nur in „Deko“ reagieren sie auf Eingaben. Die Fotobearbeitung bleibt davon getrennt.
+4. **Texteingabe** blendet Griffe, Werkzeugleiste und die beiden Abschlussbuttons aus. Die Vorschau zeigt Änderungen unmittelbar. **Fertig** oder das Schließen der Bildschirmtastatur führt zum ausgewählten Motiv zurück. Zeilenumbrüche bleiben erhalten.
+5. **Abbrechen** stellt die ursprünglichen Objekte und ihre Reihenfolge wieder her. **Übernehmen** speichert die Änderungen im laufenden Post. Sie erscheinen in jeder Postvorschau und im Export. Nur in „Deko“ reagieren sie auf Eingaben. Die Fotobearbeitung bleibt davon getrennt.
 
 ## 2. Bewegung und Anfasser
 

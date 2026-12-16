@@ -26,6 +26,7 @@ const setDeko=decorationEditor(()=>state.layers,()=>app,()=>{
 const active=new Set();
 const steps=[...document.querySelectorAll(".steps button")];
 function note(text="",error=false){
+  if(tool){$("toolWarning").textContent=text;return;}
   $("message").textContent=text;
   $("message").classList.toggle("error",error);
 }
@@ -141,8 +142,8 @@ function showAdjustments(){
   $("scale").value=state.scale;
   $("percent").textContent=state.scale+" %";
 }
-// Beide Werkzeuge verwenden das große Vorschau-Canvas. Änderungen bleiben
-// bis zum Übernehmen in einer Arbeitskopie.
+// Das Modal zeichnet die Arbeitskopie unabhängig von der Vorschau in „Gestalten“.
+const toolDialog=$("toolDialog");
 let tool;
 function openTool(deko){
   const button=$(deko?"toDeko":"editEffects");
@@ -152,22 +153,14 @@ function openTool(deko){
   state={...state,layers};
   hideGuide();
   note();
-  document.querySelector(".steps").hidden=$("homeBack").hidden=true;
-  $("modeTitle").hidden=false;
-  $("modeTitle").textContent=deko?"Dekorieren":"Fotoeffekte";
-  $("adjustments").hidden=$("back").hidden=$("toExport").hidden=true;
-  $("cancelTool").hidden=$("applyTool").hidden=false;
-  $("finish").classList.toggle("editing",!deko);
-  $("finish").classList.toggle("decorating",deko);
-  $("finish").classList.toggle("effects",!deko);
+  $("toolHeading").textContent=deko?"Dekorieren":"Fotoeffekte";
+  post=render($("toolPreview"));
   setDeko(deko);
-  if(!deko){
-    post=render($("preview"));
-    effectMenu($("effects"),post,app,modifiers=>change({modifiers}));
-    $("effects").scrollTop=0;
-  }
+  if(!deko) effectMenu($("effects"),post,app,modifiers=>change({modifiers}));
+  toolDialog.showModal();
+  fitViewport();
+  $("effects").scrollTop=0;
   $(deko?"dekoAdd":"cancelTool").focus({preventScroll:true});
-  updateShadow();
 }
 function closeTool(commit){
   const {original,scroll,button}=tool;
@@ -176,31 +169,65 @@ function closeTool(commit){
   setDeko(false);
   $("effects").hidden=true;
   $("effects").replaceChildren();
-  $("finish").classList.remove("decorating","effects");
-  document.querySelector(".steps").hidden=$("homeBack").hidden=false;
-  $("cancelTool").hidden=$("applyTool").hidden=true;
+  toolDialog.close();
+  $("toolPreview").width=0;
   post=render($("preview"));
-  page(1);
+  showAdjustments();
   $("adjustments").scrollTop=scroll;
   button.focus({preventScroll:true});
-  updateShadow();
 }
 $("toDeko").onclick=()=>openTool(true);
 $("editEffects").onclick=()=>openTool(false);
 $("cancelTool").onclick=()=>closeTool(false);
 $("applyTool").onclick=()=>closeTool(true);
-window.addEventListener("keydown",event=>{
-  if(tool && event.key==="Escape" && !$("dekoSheet").open) closeTool(false);
-});
+// Beim Schreiben beendet auch die System-Zurück-Taste zunächst nur die Texteingabe.
+let typing;
+function startDekoText(){
+  if(typing) return;
+  typing={height:window.visualViewport?.height ?? innerHeight,width:innerWidth,keyboard:false};
+  toolDialog.style.setProperty("--stage-height",$("toolStage").clientHeight+"px");
+  toolDialog.classList.add("typing");
+  $("toolActions").hidden=true;
+  $("finishDekoText").hidden=false;
+  fitViewport();
+}
+$("dekoText").addEventListener("focus",startDekoText);
+$("dekoText").addEventListener("click",startDekoText);
+function finishDekoText(){
+  if(!typing) return;
+  typing=null;
+  $("dekoText").blur();
+  toolDialog.classList.remove("typing");
+  toolDialog.style.removeProperty("--stage-height");
+  $("finishDekoText").hidden=true;
+  $("toolActions").hidden=false;
+  $("toolHeading").focus({preventScroll:true});
+}
+$("finishDekoText").onclick=finishDekoText;
+toolDialog.oncancel=event=>{
+  event.preventDefault();
+  if(typing) finishDekoText();
+  else closeTool(false);
+};
 
 // Nach einem PWA-Neustart kann 100dvh über den sichtbaren Bereich hinausragen.
 // Beim Zoomen bleibt die Layoutbreite und -höhe des Dokuments unverändert.
 function fitViewport(){
   const view=window.visualViewport;
-  const typing=document.activeElement.matches("#dekoText, #elements textarea, #eventForm input, #eventForm textarea");
-  const reduced=typing && view?.scale===1 && view.height<window.innerHeight-80;
+  const editingField=document.activeElement.matches("#elements textarea, #eventForm input, #eventForm textarea");
+  const reduced=editingField && view?.scale===1 && view.height<window.innerHeight-80;
   const height=view && view.scale===1 ? Math.min(view.height,innerHeight) : innerHeight;
   document.body.style.maxHeight=height>0 ? height+"px" : "";
+  if(toolDialog.open && view?.scale===1){
+    toolDialog.style.setProperty("--available",Math.floor(height*.94)+"px");
+    toolDialog.style.top=view.offsetTop+"px";
+    toolDialog.style.bottom=Math.max(0,innerHeight-view.offsetTop-height)+"px";
+    // Auch bei resizes-content kann innerHeight zusammen mit der Tastatur schrumpfen.
+    if(typing && innerWidth===typing.width){
+      if(typing.height-height>100) typing.keyboard=true;
+      else if(typing.keyboard && height>=typing.height-40) finishDekoText();
+    }
+  }
   const dialog=$("textDialog");
   if(view && dialog.open && view.scale===1){
     dialog.style.setProperty("--available",view.height-12+"px");
@@ -223,19 +250,9 @@ window.visualViewport?.addEventListener("scroll",fitViewport);
 $("elements").addEventListener("focusin",fitViewport);
 $("elements").addEventListener("focusout",fitViewport);
 function scrollArea(){
-  if(tool) return $("effects").hidden ? $("finish") : $("effects");
   if(eventMode && !step) return $("events");
   if(eventMode && step===1) return $("eventForm");
   return $(["entry","adjustments","finish"][step]);
-}
-function updateShadow(){
-  const area=scrollArea();
-  document.querySelector("footer").classList.toggle("more",area.scrollHeight-area.clientHeight-area.scrollTop>1);
-}
-const observer=new ResizeObserver(updateShadow);
-for(const id of ["effects","events","eventForm","entry","elements","choice","photoLayout","adjustments","options","textSettings","finish","preview"]){
-  observer.observe($(id));
-  $(id).addEventListener("scroll",updateShadow,{passive:true});
 }
 let eventScroll=0,returnCard,exportOrigin=0;
 const drafts=new Map();
@@ -255,8 +272,7 @@ function page(next){
     if(i===step) b.setAttribute("aria-current","step");
     else b.removeAttribute("aria-current");
   });
-  $("modeTitle").hidden=true;
-  $("stepName").textContent=eventMode?"Termin wählen":"Inhalte";
+  $("stepName").textContent=eventMode?"Termin":"Inhalte";
   $("designName").textContent=eventMode?"Anpassen":"Gestalten";
   syncFormat();
   $("entry").hidden=eventMode || step!==0;
@@ -287,7 +303,6 @@ function page(next){
     $("events").scrollTop=eventScroll;
     returnCard?.focus({preventScroll:true});
   }else scrollArea().scrollTop=0;
-  updateShadow();
 }
 $("expandPreview").onclick=()=>{
   const source=$("preview"), target=$("largePreview");
@@ -364,7 +379,6 @@ function drawEvent(){
     report(error);
   }
   updateEventNavigation();
-  updateShadow();
 }
 
 function render(canvas,texts={}){
@@ -404,7 +418,7 @@ function change(patch){
   const previous={...state};
   Object.assign(state,patch);
   try{
-    post=render($("preview"));
+    post=render($(tool?"toolPreview":"preview"));
     note();
   }catch(error){
     Object.assign(state,previous);
@@ -514,7 +528,6 @@ function openEditor(isEvent){
   $("home").hidden=true;
   $("editor").hidden=false;
   $("homeBack").focus({preventScroll:true});
-  updateShadow();
 };
 $("homeBack").onclick=()=>{
   request++;picking=false;
@@ -546,6 +559,6 @@ const applyUpdate=setupUpdates(()=>eventMode || state.postType!=="feed" || step!
 studio().then(value=>{
   app=value;
   page(0);
-  loadAnnouncements(editEvent).then(updateShadow);
+  loadAnnouncements(editEvent);
   note();
 }).catch(report);
