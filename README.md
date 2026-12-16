@@ -40,7 +40,7 @@ Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy 
 ## Generator aktualisieren
 
 1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v29` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v38` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
@@ -82,9 +82,9 @@ Eine Terminkarte öffnet direkt den Export. „Bearbeiten“ unter der Vorschau 
 
 ## Startseite
 
-Die Texte in [index.html](apps/post-generator/index.html) stehen unter dem Kommentar „Startseite: Texte der Moduswahl“. Die Überschrift und der einleitende Satz stehen vor den Karten. Je Karte enthält `cardText` den Titel und die Beschreibung. `&shy;` erlaubt einen Zeilenumbruch im langen Titel. Beide Karten öffnen ihren jeweiligen Arbeitsablauf.
+Die Texte in [index.html](apps/post-generator/index.html) stehen unter dem Kommentar „Startseite: Texte der Moduswahl“. Die Überschrift steht vor den Karten. Je Karte enthält `cardText` den Titel und die Beschreibung. `&shy;` erlaubt einen Zeilenumbruch im langen Titel. Beide Karten öffnen ihren jeweiligen Arbeitsablauf.
 
-Der Pfeil in der Moduszeile und „Neuen Post erstellen“ führen zur Startseite und verwerfen alle Eingaben. Die Navigation innerhalb des freien Posts behält die Eingaben.
+Das Haus in der Moduszeile führt zur Startseite und verwirft alle Eingaben. Die Navigation innerhalb des freien Posts behält die Eingaben.
 
 Unter ⓘ erscheint **App installieren**, sobald der Browser die Installation anbietet. Nach einem Abbruch kann der Button erst bei einem neuen Angebot wieder erscheinen. Auf iPhone und iPad erklärt ein Hinweis den Weg über Safari. Beim Start vom Home-Bildschirm bleibt der Hinweis verborgen. In einem normalen Safari-Tab kann er auch nach der Installation erscheinen.
 
@@ -114,11 +114,11 @@ Ist der Commit bereits auf `origin/main`, genügt `git push origin refs/tags/v0.
 
 Der Workflow prüft mit `python3 tests/test_pages.py` die Versionsbildung und Prüfsummen. Im Protokoll des anschließenden Packschritts steht die veröffentlichte Build-Kennung. Sie steht unter ⓘ auf der Startseite. Version und Release-Datum stammen bei Pages vom letzten erreichbaren Git-Tag im Format `v0.1.0`. Bei unveränderten App-Dateien bleibt sie gleich, auch wenn ein neuer Commit die Dokumentation aktualisiert.
 
-Beim Start, nach mindestens 30 Minuten im Hintergrund und bei Rückkehr ins Netz prüft der Generator auf Updates. Der Download läuft im Hintergrund. Bei leerem Formular wird die neue Fassung automatisch geladen. Eingaben, geänderte Feldauswahl, Fotoauswahl und weitere Bearbeitungsschritte schützen den laufenden Post. Nach dem Export verwirft „Neuen Post erstellen“ wie bisher den aktuellen Post und übernimmt ein bereitstehendes Update. Bei mehreren offenen Generatorfenstern kann sich die Aktivierung verzögern. Den Post vor manuellem Neuladen oder Schließen exportieren.
+Beim Start, nach mindestens 30 Minuten im Hintergrund und bei Rückkehr ins Netz prüft der Generator auf Updates. Der Download läuft im Hintergrund. Bei leerem Formular wird die neue Fassung automatisch geladen. Eingaben, geänderte Feldauswahl, Fotoauswahl und weitere Bearbeitungsschritte schützen den laufenden Post. Nach dem Export verwirft die Rückkehr zur Startseite den aktuellen Post und übernimmt ein bereitstehendes Update. Bei mehreren offenen Generatorfenstern kann sich die Aktivierung verzögern. Den Post vor manuellem Neuladen oder Schließen exportieren.
 
 ### Auf dem Handy prüfen
 
 1. Beim ersten Wechsel von v22 die App online öffnen, den Download abwarten, alle Generatorfenster einschließlich Browser-Tabs schließen und neu starten. Auf der Startseite unter ⓘ die Build-Kennung mit dem letzten Packschritt vergleichen.
 2. Für den nächsten Test einen Post anfangen. Eine Änderung am Generator auf `main` veröffentlichen und das erfolgreiche Deployment abwarten. Die App kurz offline und wieder online bringen. Prüfen, dass der angefangene Post erhalten bleibt.
-3. PNG exportieren und „Neuen Post erstellen“ wählen. Unter ⓘ die neue Kennung prüfen und im freien Post die Änderung prüfen. Bei leerem Formular soll der Wechsel beim Online-Start automatisch erfolgen.
+3. PNG exportieren und über das Haus zur Startseite wechseln. Unter ⓘ die neue Kennung prüfen und im freien Post die Änderung prüfen. Bei leerem Formular soll der Wechsel beim Online-Start automatisch erfolgen.
 4. App nach dem Export schließen, im Flugmodus erneut starten und ein PNG erstellen. Weder Neuinstallation noch Löschen der Websitedaten gehören zum Update.

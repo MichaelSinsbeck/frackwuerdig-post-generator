@@ -252,7 +252,7 @@ function page(next){
     if(i===step) b.setAttribute("aria-current","step");
     else b.removeAttribute("aria-current");
   });
-  $("modeTitle").textContent=eventMode?"Auftrittsankündigung":"Freier Post";
+  $("modeTitle").textContent=$(eventMode?"announcement":"freePost").querySelector("strong").textContent.replace("\u00ad","");
   $("stepName").textContent=eventMode?"Termin wählen":"Inhalte";
   $("designName").textContent=eventMode?"Anpassen":"Gestalten";
   syncFormat();
@@ -267,12 +267,14 @@ function page(next){
   $("eventForm").hidden=!eventMode || step!==1;
   $("toExport").hidden=step!==1;
   $("finish").classList.toggle("editing",step===1);
-  $("png").hidden=$("restart").hidden=step!==2;
+  $("finish").classList.toggle("exporting",step===2);
+  $("png").hidden=step!==2;
   $("editEvent").hidden=!eventMode || step!==2 || returnCard===$("manual");
   $("back").hidden=step===0;
   $("share").hidden=step!==2 || !(navigator.share && navigator.canShare?.({files:[new File(["png"],"post.png",{type:"image/png"})]}));
   if(step){
-    $("finishTitle").textContent=step===2?"Dein Post ist fertig!":eventMode?"Passe deinen Post an":"Gestalte deinen Post";
+    $("finishTitle").hidden=!eventMode && step===1;
+    $("finishTitle").textContent=step===2?"Dein Post ist fertig!":"Passe deinen Post an";
     $("description").hidden=step!==2;
     if(step===2) $("description").textContent=post.t.name+" · "+post.canvas.width+" × "+post.canvas.height+" px";
     if(step===1 && !eventMode) showAdjustments();
@@ -430,7 +432,6 @@ function syncLayout(){
   $("balance").value=state.balances[mode];
   const logo=$("logoMode");
   logo.querySelector('[value="backed"]').hidden=!post.hasOverlay;
-  logo.querySelector('[value="on"]').textContent=post.hasOverlay?"Overlay":"Mit Logo";
   for(const key of groups){
     const value=key==="logoMode" && !post.hasOverlay && state.logoMode==="backed" ? "on" : state[key];
     for(const button of $(key).children) button.setAttribute("aria-pressed",button.value===value);
@@ -501,7 +502,7 @@ function openEditor(isEvent){
   $("homeBack").focus({preventScroll:true});
   updateShadow();
 };
-$("homeBack").onclick=$("restart").onclick=()=>{
+$("homeBack").onclick=()=>{
   request++;picking=false;
   const origin=eventMode?"announcement":"freePost";
   eventMode=false;

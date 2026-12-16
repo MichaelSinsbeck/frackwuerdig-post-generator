@@ -25,7 +25,6 @@
 <!-- Startseite: Texte der Moduswahl -->
 <div class="modes">
 <h1>Was möchtest du erstellen?</h1>
-<p>Wähle den passenden Modus für deinen Post.</p>
 <button class="modeCard" id="announcement">
 <svg viewBox="0 0 64 64" aria-hidden="true">
 <path fill-rule="evenodd" d="M13 11h38a8 8 0 0 1 8 8v32a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8V19a8 8 0 0 1 8-8Zm-3 15v25a3 3 0 0 0 3 3h38a3 3 0 0 0 3-3V26ZM15 11v5a4 4 0 0 0 8 0v-5Zm26 0v5a4 4 0 0 0 8 0v-5Z"/>
@@ -34,16 +33,18 @@
 </svg>
 <span class="cardText">
 <strong>Auftritts&shy;ankündigung</strong>
-<span>Wähle einen Termin oder gib die Auftrittsdaten selbst ein.</span>
+<span>Titel, Datum und Ort für einen Post im Feed</span>
 </span>
 </button>
 <button class="modeCard" id="freePost">
 <svg viewBox="0 0 64 64" aria-hidden="true">
+<g id="pencil">
 <path d="M8 41 39 10l15 15-31 31L4 60Zm4 4-2 9 9-2Z" fill-rule="evenodd"/>
 <path d="m42 7 3-3a6 6 0 0 1 8 0l7 7a6 6 0 0 1 0 8l-3 3Z"/>
+</g>
 </svg>
 <span class="cardText">
-<strong>Freier Post</strong>
+<strong>Post frei gestalten</strong>
 <span>Gestalte einen Post mit Text und Foto oder nur mit Text.</span>
 </span>
 </button>
@@ -67,9 +68,9 @@
 <main id="editor" hidden>
 <div class="mode">
 <button id="homeBack" aria-label="Zur Moduswahl und Post verwerfen">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2.5 21 10v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg>
 </button>
-<span id="modeTitle">Freier Post</span>
+<span id="modeTitle"></span>
 </div>
 <nav class="steps" aria-label="Post erstellen">
 <button aria-current="step"><span>1</span><strong id="stepName">Inhalte</strong></button>
@@ -78,20 +79,25 @@
 </nav>
 <section id="events" hidden>
 <h1>Welchen Auftritt kündigst du an?</h1>
-<button type="button" class="eventCard" id="manual" disabled>Daten selbst eingeben</button>
+<button type="button" class="eventCard" id="manual" disabled>
+<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pencil"/></svg>
+<strong>Daten selbst eingeben</strong>
+</button>
 <p id="eventNotice" hidden>Keine Termine verfügbar. Gib den Auftritt selbst ein.</p>
 <div id="eventList"></div>
 </section>
 <section id="entry">
 <h1>Was soll in deinen Post?</h1>
-<p>Wähle die gewünschten Elemente aus und gib die Texte ein.</p>
+<p>Wähle deine Inhalte aus. In allen Textfeldern kannst du Zeilenumbrüche setzen.</p>
 <div id="elements">
 <label><input type="checkbox" data-field="ueberschrift" checked><span>Überschrift</span></label>
-<textarea aria-label="Überschrift" id="ueberschrift" rows="1" placeholder="Frack an, Bühne frei!"></textarea>
+<textarea aria-label="Überschrift" id="ueberschrift" rows="1" placeholder="frackwürdig Improvisationstheater"></textarea>
 <label><input type="checkbox" data-field="unterueberschrift"><span>Unterüberschrift</span></label>
-<textarea aria-label="Unterüberschrift" id="unterueberschrift" hidden rows="1" placeholder="Improvisationstheater"></textarea>
+<textarea aria-label="Unterüberschrift" id="unterueberschrift" hidden rows="1" placeholder="Frack an, Bühne frei!"></textarea>
 <label><input type="checkbox" data-field="kommentar"><span>Fließtext</span></label>
-<textarea aria-label="Fließtext" id="kommentar" hidden rows="4" placeholder="Kommt vorbei und erlebt einen Abend voller spontaner Geschichten, humorvoller Szenen und überraschender Wendungen."></textarea>
+<textarea aria-label="Fließtext" id="kommentar" hidden rows="4" placeholder="Bei uns ist nichts geplant und alles möglich. Begleitet uns durch die kleinen und großen Geschichten des Lebens, lasst euch vom Unerwarteten überraschen und erlebt einen Abend, den es so nur einmal gibt.
+
+Improvisationstheater mit echten Menschen, offenen Armen und Platz für alle."></textarea>
 <label class="photoLabel"><input type="checkbox" data-field="foto" checked><span>Foto</span></label>
 <div id="upload">
 <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
@@ -100,9 +106,9 @@
 <button id="removePhoto" aria-label="Foto entfernen">×</button></div>
 <button id="pick"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1"/><circle cx="8" cy="8" r="1.5"/><path d="m3 19 5-6 3 3 4-6 7 9"/></svg> Foto auswählen</button>
 </div></div>
-<h3>Posttyp</h3>
-<div id="postType" class="angles" role="group" aria-label="Posttyp">
-<button value="feed">Feed · 4:5</button><button value="story">Story · 9:16</button>
+<h3 id="postTypeTitle">Wo soll dein Post erscheinen?</h3>
+<div id="postType" class="angles" role="group" aria-labelledby="postTypeTitle">
+<button value="feed"><span><strong>Feed</strong> · 4:5</span></button><button value="story"><span><strong>Story</strong> · 9:16</span></button>
 </div>
 </section>
 <section id="finish" hidden>
@@ -151,7 +157,7 @@
 <div id="balanceEnds"></div>
 <h3>Logo</h3>
 <div id="logoMode" class="angles" role="group" aria-label="Logo">
-<button value="off">Ohne</button><button value="on">Overlay</button><button value="backed">Hinterlegt</button>
+<button value="off">Aus</button><button value="on">An</button><button value="backed">Mit Balken</button>
 </div>
 </div>
 <div id="photoSettings" hidden>
@@ -187,7 +193,6 @@
 <button id="editEvent" hidden>
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg>
 Bearbeiten</button>
-<button id="restart" hidden>Neuen Post erstellen</button>
 </section>
 <p id="message" role="status">Schriften und Bilder werden geladen …</p>
 <footer>

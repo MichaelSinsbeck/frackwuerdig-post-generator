@@ -57,7 +57,7 @@ footer .primary{flex:1}
 #options label{display:block;margin-top:12px}
 #options select,#scale{display:block;width:100%;margin-top:5px}
 #guide{position:fixed;pointer-events:none;height:2px;background:var(--gold);box-shadow:0 0 0 1px #0009;transform:translateY(-50%)}
-#preview{display:block;margin:16px auto;width:100%;max-height:47dvh;object-fit:contain}
+#preview{display:block;margin:16px auto;width:100%;object-fit:contain}
 #recrop{width:100%}
 @media(max-width:365px){:root{--indent:31px}#pick{font-size:13px;padding:7px;gap:4px}#pick svg{width:17px}#upload{gap:9px}}
 
@@ -88,11 +88,21 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #message{flex:none;max-height:18dvh;overflow:auto}
 #finish.editing{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
 .editing #preview{min-height:0;max-height:34dvh;flex:0 1 auto;margin:10px auto}
+@media(min-height:541px){
+  .editing:has(#adjustments:not([hidden])) #preview{max-height:calc(34dvh + clamp(32px,7.56vw + 6px,43px))}
+}
 #effects,#adjustments,#eventForm{min-height:min(20dvh,145px);overflow-y:auto;flex:1 0 0;padding:6px var(--edge) 18px;margin:0 calc(-1 * var(--edge));border-top:1px solid var(--line)}
 #editEvent{display:flex;margin:0 auto;border:0;font-size:15px}
 #editEvent svg{width:17px;height:17px}
 #editEvent:hover{text-decoration:underline;text-underline-offset:3px}
-#restart{display:flex;margin:14px auto 4px;border:0;text-decoration:underline;text-underline-offset:3px}
+#finish.exporting{display:flex;flex-direction:column}
+.exporting #preview{flex:1 0 70px;min-height:0;margin:10px auto 0}
+.exporting #editEvent{flex:none}
+@media(max-height:540px){
+  #finish.exporting{padding-block:4px}
+  .exporting #finishTitle{display:none}
+  .exporting #preview{margin-top:4px}
+}
 @media(max-height:540px){
   .mode{padding-top:2px;font-size:13px}
   .steps{padding:3px 2.5% 5px}
@@ -136,9 +146,11 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #info,#homeBack,#closeInfo{width:44px;height:44px;padding:0;border:0}
 #info svg{width:27px;height:27px}
 .modes{overflow:auto;padding:clamp(20px,4vh,36px) var(--edge) max(20px,env(safe-area-inset-bottom))}
-.modes h1{font-size:clamp(21px,6.1vw,30px)}
-.modes>p{font-size:clamp(14px,3.8vw,17px);color:#505050;margin:6px 0 26px}
-.modeCard{width:100%;display:grid;grid-template-columns:clamp(52px,17vw,88px) minmax(0,1fr) 12px;gap:clamp(10px,3.5vw,20px);text-align:left;padding:20px clamp(12px,4vw,24px);min-height:144px;border:1.5px solid #c9c6c3;border-radius:14px}
+.modes h1{font-size:clamp(21px,6.1vw,30px);margin-bottom:20px}
+.modeCard{width:100%;display:grid;grid-template-columns:clamp(39px,12.75vw,66px) minmax(0,1fr) 12px;gap:clamp(10px,3.5vw,20px);text-align:left;padding:20px clamp(12px,4vw,24px);min-height:144px;border:1.5px solid #c9c6c3;border-radius:14px}
+@media(max-width:580px){
+  .modeCard{min-height:112px;padding-block:12px}
+}
 .modeCard+.modeCard{margin-top:16px}
 .modeCard:disabled{opacity:1}
 .modeCard:enabled:is(:hover,:focus-visible){border-color:var(--ink)}
@@ -170,7 +182,9 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 }
 
 #stepName,#designName{font-weight:inherit}
-#manual{margin-top:16px}
+#manual{margin-top:16px;gap:8px}
+#manual svg{flex:none;width:18px;height:18px;fill:currentColor;stroke:none}
+#manual strong{flex:1}
 .eventCard{
   display:flex;justify-content:space-between;width:100%;gap:14px;padding:14px 16px;margin-bottom:9px;
   background:white;border:1px solid var(--line);border-radius:10px;text-align:left;overflow-wrap:anywhere

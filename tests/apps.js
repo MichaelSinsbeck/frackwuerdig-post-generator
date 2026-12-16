@@ -63,6 +63,7 @@ async function testAnnouncements(){
     card.click();
     await wait(()=>!g("png").hidden,"Listentermin direkt im Export");
     check(g("eventForm").hidden && !g("editEvent").hidden && !steps[1].disabled,"Bearbeiten optional");
+    if(!i) check(g("finish").scrollHeight<=g("finish").clientHeight && g("preview").clientHeight>mobile.clientHeight*.47,"Große Exportvorschau mit Bearbeiten-Button");
     steps[2].click();
     g("back").click();
     check(!g("events").hidden && g("events").scrollTop===scroll && mobile.contentDocument.activeElement===card,"Direkt zurück zur Liste");
@@ -179,8 +180,12 @@ async function test(){
   check(await testEffects()===270,"Alle Kombinationen der Fotoeffekte");
   check(!g("home").hidden && g("editor").hidden && !g("announcement").disabled,"Moduswahl beim Start");
   check(g("home").querySelector("img").naturalWidth>0,"Logo auf Startseite");
-  for(const width of [320,390,430]){
+  for(const width of [320,390,430,1024]){
     mobile.width=width;
+    for(const card of g("home").querySelectorAll(".modeCard")){
+      check(card.scrollWidth<=card.clientWidth && (width<=430 ? card.offsetHeight<144 : card.offsetHeight>=144),
+        "Kartenhöhe und verfügbare Breite für "+card.id+" bei "+width);
+    }
     check(g("home").querySelector(".modes").scrollWidth<=width,"Moduswahl ohne Überbreite bei "+width);
   }
   mobile.width=390;
@@ -196,6 +201,9 @@ async function test(){
   g("closeInfo").click();
   await testAnnouncements();
   g("freePost").click();
+  check(g("modeTitle").textContent==="Post frei gestalten","Modustitel wie auf der Startseite");
+  check(g("kommentar").placeholder.includes("gibt.\n\nImprovisationstheater") && !g("kommentar").value,
+    "Fließtext zeigt zwei Beispielabsätze ohne Eingabe");
   g("ueberschrift").value="Verwerfen";
   clickField("foto");
   g("homeBack").click();
@@ -310,7 +318,7 @@ async function test(){
   }
   nav[1].click();
   const logoLabels=()=>[...g("logoMode").children].filter(b=>!b.hidden).map(b=>b.textContent).join();
-  check(logoLabels()==="Ohne,Mit Logo","Logo beim Textpost");
+  check(logoLabels()==="Aus,An","Logo beim Textpost");
   check(g("photoLayout").hidden && g("photoSettings").hidden && g("choice").offsetHeight>0,"Textpost ohne Fotosteuerung");
   const centeredText=png();
   check(g("balance").offsetWidth>0 && g("balanceLabel").textContent==="Textposition" &&
@@ -360,12 +368,13 @@ async function test(){
   await closeCrop("cancel");
   g("choose").click();
 
+  check(g("finishTitle").hidden && g("preview").clientHeight>mobile.clientHeight*.34,"Größere Vorschau ohne Überschrift");
   check(g("choice").offsetHeight>0,"Layout sichtbar "+g("message").textContent);
   for(const mode of ["classic","edge","full"]){
     select("photoMode",mode);
     check(g("editEffects").hidden===(mode!=="classic"),"Fotoeffekte nur bei Klassisch · "+mode);
     check(!!textButton("background","normal")===(mode==="full"),"Hinterlegung nur bei Vollbild · "+mode);
-    check(logoLabels()===(mode==="classic"?"Ohne,Mit Logo":"Ohne,Overlay,Hinterlegt"),"Logooptionen "+mode);
+    check(logoLabels()===(mode==="classic"?"Aus,An":"Aus,An,Mit Balken"),"Logooptionen "+mode);
     check(g("textPosition").hidden===(mode==="full"),"Positionsauswahl "+mode);
     check(g("balance").valueAsNumber===(mode==="full"?1:.5),"Standardwert "+mode);
     for(const pos of mode==="full"?["bottom"]:["top","bottom"]){
@@ -383,7 +392,7 @@ async function test(){
   }
   select("logoMode","backed");
   select("photoMode","classic");
-  check(g("logoMode").querySelector('[aria-pressed="true"]').textContent==="Mit Logo","Hinterlegt wird als Mit Logo angezeigt");
+  check(g("logoMode").querySelector('[aria-pressed="true"]').textContent==="An","Mit Balken wird bei Klassisch als An angezeigt");
   select("photoMode","full");
   check(g("logoMode").querySelector('[aria-pressed="true"]').value==="backed","Hinterlegung erhalten");
   select("logoMode","on");
@@ -538,8 +547,9 @@ async function test(){
   g("choose").click();
   g("toDeko").click();
   await testDeko(mobile,check);
-  g("restart").click();
-  check(!g("home").hidden && g("editor").hidden,"Neuer Post führt zur Moduswahl");
+  check(g("preview").clientHeight>mobile.clientHeight*.47 && g("finish").scrollHeight<=g("finish").clientHeight,"Story nutzt die verfügbare Exporthöhe");
+  g("homeBack").click();
+  check(!g("home").hidden && g("editor").hidden,"Haus im Export führt zur Moduswahl");
   g("freePost").click();
   check(!g("entry").hidden && !g("ueberschrift").value && g("thumb").hidden,"Neuer Post");
   check(defaults(),"Vorauswahl für neuen Post");
