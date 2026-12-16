@@ -1,4 +1,4 @@
-import {groups,margins} from "../../packages/shared/modifiers.js";
+import {margins} from "../../packages/shared/modifiers.js";
 import {drawPhoto} from "../../packages/renderer/decorations.js";
 
 // Das Originalfoto nur einmal für alle Kacheln verkleinern.
@@ -11,7 +11,7 @@ function sample({image,rect}){
   return canvas;
 }
 
-function thumbnail(canvas,source,style,app){
+function thumbnail(canvas,source,style,app,sides){
   const c=canvas.getContext("2d");
   const frame=margins(style);
   const W=900,H=650;
@@ -19,6 +19,13 @@ function thumbnail(canvas,source,style,app){
   c.fillStyle=app.ci.colors.frackschwarz;
   c.fillRect(0,0,W,H);
   const {width:w,height:h}=source;
+  if(sides){
+    const top=sides.includes("top")?70:0,bottom=sides.includes("bottom")?70:0;
+    const height=H-top-bottom,scale=Math.max(W/w,height/h);
+    const rect=[(w-W/scale)/2,(h-height/scale)/2,W/scale,height/scale,0,top,W,height];
+    drawPhoto(c,{rect,image:source,style,sides,assets:app.decorations,color:app.ci.colors.bauchweiss});
+    return;
+  }
   const scale=Math.min((W-70-frame.left-frame.right)/w,(H-70-frame.top-frame.bottom)/h);
   const width=w*scale,height=h*scale;
   const rect=[0,0,w,h,(W-width+frame.left-frame.right)/2,(H-height+frame.top-frame.bottom)/2,width,height];
@@ -29,17 +36,17 @@ export function effectMenu(root,slide,app,update){
   root.replaceChildren();
   root.hidden=!slide.options.length;
   if(root.hidden) return;
-  const source=sample(slide.source());
+  const photo=slide.source(),source=sample(photo);
   const refresh=changed=>{
     for(const button of root.querySelectorAll("button")){
       const {key,value}=button.dataset;
       const style=slide.state.modifiers;
       button.setAttribute("aria-pressed",style[key]===value);
-      if(key!=="position" && key!==changed) thumbnail(button.firstChild,source,{...style,[key]:value},app);
+      if(key!=="position" && key!==changed) thumbnail(button.firstChild,source,{...style,[key]:value},app,photo.sides);
     }
   };
   for(const key of slide.options){
-    const {label,items}=groups[key];
+    const {label,items}=slide.groups[key];
     const title=document.createElement("h4"),row=document.createElement("div");
     title.textContent=label;
     row.className=key==="position"?"angles":"samples";

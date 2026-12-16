@@ -1,4 +1,4 @@
-import {groups as effectGroups} from "../../packages/shared/modifiers.js";
+import {effectGroups} from "../../packages/shared/modifiers.js";
 import {announcement,loadAnnouncements,prepareAnnouncement,printResolution} from "./announcement.js";
 import {setupUpdates} from "./pwa.js";
 import { $, studio, roles, orientation, picture, editCrop, download } from "../../packages/shared/studio.js";
@@ -135,7 +135,7 @@ function showAdjustments(){
   $("photoSettings").hidden=post.t.photoMode==="none";
   $("editEffects").hidden=!post.options.length;
   summary("effectSummary",post.options.filter(k=>state.modifiers[k]!=="none")
-    .map(k=>effectGroups[k].items[state.modifiers[k]]).join(" · "));
+    .map(k=>post.groups[k].items[state.modifiers[k]]).join(" · "));
   const count=state.layers.length-1;
   summary("dekoSummary",count ? count===1 ? "1 Dekoration" : count+" Dekorationen" : "");
   textMenu(post,text=>change({text}));
@@ -387,7 +387,7 @@ function render(canvas,texts={}){
   const key=state.postType+"-"+(mode==="full" ? mode : mode+"-"+state.textPosition);
   const t=freePost({postType:state.postType,photoMode:mode,textPosition:state.textPosition,
     balance:state.balances[mode],text:state.text,modifiers:state.modifiers});
-  const options=mode==="classic"?["edge","mount","position"]:[];
+  const groups=effectGroups(mode),options=Object.keys(groups);
   data.logo=state.logoMode!=="off";
   const hasOverlay=mode==="edge" || mode==="full";
   data.logoBackground=hasOverlay && state.logoMode==="backed";
@@ -398,7 +398,7 @@ function render(canvas,texts={}){
   // Mitte des Abstands zwischen den Bereichen, bei reinen Textposts Oberkante des Textblocks.
   const guideY=!frame ? block.y : frame.y<block.y
     ? (frame.y+frame.h+block.y)/2 : (block.y+block.h+frame.y)/2;
-  return {canvas,scene,t,state,key,options,guideY,hasOverlay,source:()=>scene.commands.find(c=>c.image===photo)};
+  return {canvas,scene,t,state,key,groups,options,guideY,hasOverlay,source:()=>scene.commands.find(c=>c.image===photo)};
 }
 function choose(target){
   if(picking){
@@ -416,6 +416,11 @@ function choose(target){
 }
 function change(patch){
   const previous={...state};
+  if("photoMode" in patch && patch.photoMode!==state.photoMode){
+    const choices=effectGroups(patch.photoMode).edge?.items;
+    const edge=state.modifiers.edge;
+    patch.modifiers={...state.modifiers,edge:choices?.[edge]?edge:"none"};
+  }
   Object.assign(state,patch);
   try{
     post=render($(tool?"toolPreview":"preview"));

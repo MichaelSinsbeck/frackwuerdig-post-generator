@@ -7,6 +7,20 @@ export async function testFreePost(check){
     actualBoundingBoxAscent:32,actualBoundingBoxDescent:8});
   const logo={naturalWidth:1080,naturalHeight:260};
   const foto={naturalWidth:1080,naturalHeight:1350};
+  for(const postType of ["feed","story"]) for(const textPosition of ["top","bottom"]){
+    for(const logoBackground of [false,true]) for(const balance of [0,.5,1]){
+      const options={postType,textPosition,balance,photoMode:"edge"};
+      const content={logo:true,logoBackground,kommentar:"Impro",foto:{crop:{x:.1,y:.1,width:.8,height:.8}}};
+      const photo=edge=>layout(freePost({...options,modifiers:{edge}}),content,{foto,logo},ci,metrics)
+        .commands.find(c=>c.image===foto);
+      const plain=photo("none"),expected=textPosition==="top"?"top":logoBackground?"top,bottom":"bottom";
+      for(const edge of ["rise","fall","cut","torn","sketch","double"]){
+        const image=photo(edge);
+        check(image.sides.join()===expected && image.rect.every((v,i)=>v===plain.rect[i]),
+          "Kanten und unveränderter Ausschnitt "+[postType,textPosition,logoBackground,balance,edge]);
+      }
+    }
+  }
   for(const [color,title,body] of [
     ["normal","schnabelgold","bauchweiss"],["inverse","schnabelgold","frackschwarz"],
     ["black","frackschwarz","frackschwarz"],["white","bauchweiss","bauchweiss"]

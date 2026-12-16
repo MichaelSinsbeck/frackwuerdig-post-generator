@@ -100,7 +100,7 @@ export function layout(post,content,images,ci,metrics,scale=1){
   const bottom=edge && !photoFirst ? 0 : inset;
   const available=height-top-bottom;
   const photo=photoMode!=="none" && source(images.foto,content.foto?.crop);
-  const frame=modifiers ? margins(modifiers) : {top:0,bottom:0,left:0,right:0};
+  const frame=!edge && modifiers ? margins(modifiers) : {top:0,bottom:0,left:0,right:0};
   const minPhoto=split ? Math.max(270,overlay?logoHeight+135:0)+frame.top+frame.bottom : 0;
   const padding=full?32:0;
   const blockWidth=width-2*inset;
@@ -127,6 +127,7 @@ export function layout(post,content,images,ci,metrics,scale=1){
     boxes.push({id:"foto",x,y,w,h});
     const image=picture(photo,edge,x+frame.left,y+frame.top,
       w-frame.left-frame.right,h-frame.top-frame.bottom);
+    if(edge) image.sides=photoFirst ? (backed?["top","bottom"]:["bottom"]) : ["top"];
     if(modifiers && Object.values(modifiers).some(v=>v!=="none")){
       image.style=modifiers;
       image.assets=images.decorations;
@@ -136,7 +137,14 @@ export function layout(post,content,images,ci,metrics,scale=1){
   }
   const photoEnd=commands.length;
   if(header){
-    if(backed) commands.push({fill:colors.frackschwarz,alpha:1,rect:[0,0,width,logoHeight]});
+    if(backed){
+      const bar={fill:colors.frackschwarz,alpha:1,rect:[0,0,width,logoHeight]};
+      // Der Balken überdeckt hintere Dekorationen, aber nicht die obere Fotolinie.
+      if(photoFirst && ["sketch","double"].includes(modifiers?.edge)){
+        bar.line={rect:commands[photoEnd-1].rect,sides:["top"],edge:modifiers.edge,color:colors.bauchweiss};
+      }
+      commands.push(bar);
+    }
     commands.push(picture(source(header),false,0,0,width,logoHeight));
   }
   boxes.push({id:"textblock",x:inset,y:blockY,w:blockWidth,h:blockHeight});

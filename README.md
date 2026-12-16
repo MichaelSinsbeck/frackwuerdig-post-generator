@@ -60,7 +60,9 @@ Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Sei
 
 ## Freier Post
 
-Unter **Inhalte** gibst du Texte ein, wählst optional ein Foto und legst Feed oder Story fest. Unter **Gestalten** siehst du die Vorschau über den Bereichen Layout, Foto, Text und Deko. Über das Symbol rechts neben der Vorschau kannst du den ganzen Post vergrößern. Mit einem Tipp an eine beliebige Stelle oder der Escape-Taste kehrst du an dieselbe Stelle in den Einstellungen zurück. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“, die Texthinterlegung bei „Vollbild“.
+Unter **Inhalte** gibst du Texte ein, wählst optional ein Foto und legst Feed oder Story fest. Unter **Gestalten** siehst du die Vorschau über den Bereichen Layout, Foto, Text und Deko. Über das Symbol rechts neben der Vorschau kannst du den ganzen Post vergrößern. Mit einem Tipp an eine beliebige Stelle oder der Escape-Taste kehrst du an dieselbe Stelle in den Einstellungen zurück. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“ und „Randlos“, die Texthinterlegung bei „Vollbild“.
+
+Bei **Randlos** gestaltest du die Fotokante zum Text. Liegt das Foto zwischen Logobalken und Text, gilt deine Auswahl für beide Kanten. Der Bildausschnitt bleibt im Editor rechteckig. Schnitte blenden nur Teile des Fotos am Rand aus. Mit „Ohne“ siehst du wieder den ganzen Ausschnitt.
 
 „Bildausschnitt ändern“, „Fotoeffekte“, „Texte bearbeiten“ und „Dekorieren“ öffnen jeweils einen Dialog über der abgedunkelten Arbeitsfläche. Mit **Übernehmen** behältst du die Änderungen, mit **Abbrechen** verwirfst du sie. Über die Schrittleiste kannst du auch direkt von „Inhalte“ zum **Export** springen. „Zurück“ im Export bringt dich zum Ausgangsschritt.
 

@@ -71,7 +71,7 @@ footer .primary{flex:1}
 #effects h4,#textOptions h4{margin:14px 0 6px;font-size:15px}
 .samples,.angles{display:flex}
 .samples{position:relative;overflow-x:auto;gap:8px;padding:4px 3px 8px;scrollbar-width:thin;overscroll-behavior-x:contain}
-.samples button{flex:0 0 114px;flex-direction:column;justify-content:flex-start;padding:4px 4px 7px;font-size:12px;line-height:1.26;border-color:transparent}
+.samples button{overflow-wrap:anywhere;flex:0 0 114px;flex-direction:column;justify-content:flex-start;padding:4px 4px 7px;font-size:12px;line-height:1.26;border-color:transparent}
 .samples canvas{width:104px;height:auto;display:block;border-radius:5px}
 .samples button[aria-pressed=true]{border-color:#b07a0b;background:#f0c15138;box-shadow:0 0 0 2px var(--gold)}
 .angles button{flex:1;padding:0 2px;font-size:14px;border-radius:0}

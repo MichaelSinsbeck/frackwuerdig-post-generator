@@ -3,6 +3,15 @@ export const groups={
   mount:{label:"Befestigung",items:{none:"Keine",tape:"Tape oben",corners:"Tape an den Ecken",diagonal:"Tape diagonal",clip:"Büroklammer",album:"Fotoecken"}},
   position:{label:"Rotation",items:{left5:"−5°",left2:"−2°",none:"Gerade",right2:"+2°",right5:"+5°"}}
 };
+const borderless={edge:{label:"Kanten",items:{
+  none:"Ohne",rise:"Schräg steigend",fall:"Schräg fallend",torn:"Gerissen",cut:"Freihand",
+  sketch:"Handgezeichnete Linie",double:"Handgezeichnete Doppellinie"
+}}};
+
+export function effectGroups(mode){
+  return mode==="classic"?groups:mode==="edge"?borderless:{};
+}
+
 export const angles={left5:-5,left2:-2,none:0,right2:2,right5:5};
 
 export function tapeSize(w=Infinity,h=Infinity){

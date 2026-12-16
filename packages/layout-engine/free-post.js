@@ -16,6 +16,6 @@ export function freePost({postType="feed",photoMode,textPosition,balance,text={}
     align:text.align??"left",
     backdrop:photoMode==="full" ? text.background??"normal" : "off",
     color:photoMode==="full" && text.background==="off" ? text.color : "normal",
-    modifiers:photoMode==="classic" ? modifiers : undefined
+    modifiers:photoMode==="classic" ? modifiers : photoMode==="edge" ? {edge:modifiers?.edge??"none"} : undefined
   };
 }

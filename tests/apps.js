@@ -409,7 +409,7 @@ async function test(){
   check(g("choice").offsetHeight>0,"Layout sichtbar "+g("message").textContent);
   for(const mode of ["classic","edge","full"]){
     select("photoMode",mode);
-    check(g("editEffects").hidden===(mode!=="classic"),"Fotoeffekte nur bei Klassisch · "+mode);
+    check(g("editEffects").hidden===(mode==="full"),"Fotoeffekte außer im Vollbild · "+mode);
     check(!!textButton("background","normal")===(mode==="full"),"Hinterlegung nur bei Vollbild · "+mode);
     check(logoLabels()===(mode==="classic"?"Aus,An":"Aus,An,Mit Balken"),"Logooptionen "+mode);
     check(g("textPosition").hidden===(mode==="full"),"Positionsauswahl "+mode);
@@ -515,6 +515,30 @@ async function test(){
   g("ueberschrift").value=fixture.ueberschrift;
   g("choose").click();
   check(png()===combined && g("balance").value==="0.3","Einstellungen erhalten");
+  select("photoMode","edge");
+  check(g("effectSummary").textContent==="Gerissen","Nur gemeinsame Kante übernehmen");
+  const torn=png();
+  g("editEffects").click();
+  check(g("effects").querySelectorAll("button").length===7,"Randlos hat sieben Optionen");
+  const edges=new Set();
+  for(const key of ["none","rise","fall","cut","sketch","double","torn"]){
+    effect("edge",key).click();
+    edges.add(png());
+  }
+  check(edges.size===7 && png()===torn,"Sieben unterschiedliche, reproduzierbare Vorschauen");
+  effect("edge","rise").click();
+  g("cancelTool").click();
+  check(png()===torn,"Randlose Kante verwerfen");
+  select("photoMode","classic");
+  check(png()===combined,"Klassische Befestigung und Drehung erhalten");
+  select("photoMode","edge");
+  g("editEffects").click();
+  effect("edge","fall").click();
+  g("applyTool").click();
+  select("photoMode","classic");
+  check(!g("effectSummary").textContent.includes("Gerissen"),"Nicht verfügbare Schräge abwählen");
+  select("photoMode","edge");
+  check(g("effectSummary").hidden,"Keine Schräge nach Rückwechsel");
   select("photoMode","full");
 
   check(textSelected("background","normal") && !textButton("position","end"),"Vollbild mit Hinterlegung");
@@ -559,6 +583,24 @@ async function test(){
     check(compare.toDataURL()===coverAfter,"Exportierte Auswahl");
     decoded.close();
     nav[1].click();
+    select("photoMode","edge");
+    select("textPosition","bottom");
+    select("logoMode","backed");
+    g("editEffects").click();
+    effect("edge","double").click();
+    const lines=png();
+    g("applyTool").click();
+    g("toExport").click();
+    url=null;
+    g("png").click();
+    await wait(()=>url,"Randlos-PNG");
+    const exported=await createImageBitmap(await (await fetch(url)).blob());
+    compare.getContext("2d").drawImage(exported,0,0);
+    check(compare.toDataURL()===lines,"Randlos mit zwei Doppellinien im PNG wie im Dialog");
+    exported.close();
+    nav[1].click();
+    select("logoMode","on");
+    select("textPosition","top");
     select("postType","story");
     for(const mode of ["classic","edge","full"]){
       select("photoMode",mode);

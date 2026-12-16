@@ -17,7 +17,7 @@ Posttyp „Feed“ (Vorgabe, 4:5, 1080 × 1350 px) oder „Story“ (9:16, 1080 
 
    **Layout.** [Dynamische Layoutregeln](packages/layout-engine/layout.js) mit Live-Vorschau anwenden. Klassisch und Randlos erlauben Text oben oder unten und einen Regler für die Aufteilung. Im Vollbild und bei reinen Textposts verschiebt derselbe Regler den Textblock vertikal. Die Ausgangsposition ist im Vollbild unten und beim Textpost mittig. Beide Positionen bleiben unabhängig voneinander erhalten. Klassisch und reine Textposts bieten „Aus“ und „An“. Mit Logo bleiben die oberen 260 px für das Logo reserviert, auch wenn das Foto oben steht. Nur Randlos und Vollbild bieten „Aus“, „An“ (Vorgabe) und „Mit Balken“. Beide sichtbaren Varianten reservieren für den Text die 260 px hohe Kopfzeile. Fotos dürfen bei „An“ hinter das Logo reichen. Bei „Mit Balken“ beginnt auch das Foto unter der Kopfzeile. Während der Reglerbedienung markiert eine horizontale Hilfslinie bei Klassisch und Randlos die Aufteilung und bei reinen Textposts die Oberkante des Textblocks. Im Vollbild bleibt sie ausgeblendet.
 
-   **Foto und Text.** Bildausschnitt und im klassischen Modus Fotoeffekte bearbeiten. Texte ändern, ausrichten und skalieren. Die Vorschau nach jeder Änderung neu berechnen.
+   **Foto und Text.** Bildausschnitt und bei Klassisch und Randlos Fotoeffekte bearbeiten. Texte ändern, ausrichten und skalieren. Die Vorschau nach jeder Änderung neu berechnen.
 
    **Deko.** Optional 31 [freie Dekorationen](DECORATIONS.md) per Griff platzieren und gestalten. Das Ebenenmenü erlaubt die Auswahl und Sortierung vor und hinter Texten und Logo. Ein bestätigter Formatwechsel entfernt alle Dekorationen. Die übrigen Layoutänderungen erhalten sie.
 

@@ -31,36 +31,120 @@ function sides(c,w,h,fn){
   c.restore();
 }
 
+function clipTear(c,l,depth,path,offset){
+  const sy=Math.min(.65,depth/200);
+  const mask=new Path2D(path);
+  mask.rect(0,99,1600,depth/sy+1);
+  c.scale(l/1600,sy);
+  c.translate(0,-offset);
+  c.clip(mask);
+  c.translate(0,offset);
+  c.scale(1600/l,1/sy);
+}
+
 function tear(c,w,h,path){
   // Vier Masken schneiden. Den Bereich hinter dem 100-px-Streifen vollständig einschließen.
   for(let i=0;i<4;i++){
     const l=i%2?h:w,depth=i%2?w:h;
-    const sy=Math.min(.65,depth/200);
-    const mask=new Path2D(path);
-    mask.rect(0,99,1600,depth/sy+1);
-    c.scale(l/1600,sy);
-    c.translate(0,-16);
-    c.clip(mask);
-    c.translate(0,16);
-    c.scale(1600/l,1/sy);
+    clipTear(c,l,depth,path,16);
     c.translate(l,0);
     c.rotate(Math.PI/2);
   }
 }
 
+function handStroke(p,x,y,dx,dy,noise){
+  const count=Math.ceil(Math.abs(dx+dy)/95);
+  for(let i=1;i<=count;i++){
+    const t=i/count,m=(i-.5)/count;
+    p.quadraticCurveTo(x+dx*m+noise(),y+dy*m+noise(),x+dx*t+noise(),y+dy*t+noise());
+  }
+}
+
+function jitter(amount,seed){
+  return ()=>{seed=seed*16807%2147483647;return (seed/2147483647-.5)*amount;};
+}
+
 function outline(w,h,amount,seed){
-  const p=new Path2D();
-  const noise=()=>{seed=seed*16807%2147483647;return (seed/2147483647-.5)*amount;};
+  const p=new Path2D(),noise=jitter(amount,seed);
   p.moveTo(0,0);
   for(const [x,y,dx,dy] of [[0,0,w,0],[w,0,0,h],[w,h,-w,0],[0,h,0,-h]]){
-    const count=Math.ceil(Math.abs(dx+dy)/95);
-    for(let i=1;i<=count;i++){
-      const t=i/count,m=(i-.5)/count;
-      p.quadraticCurveTo(x+dx*m+noise(),y+dy*m+noise(),x+dx*t+noise(),y+dy*t+noise());
-    }
+    handStroke(p,x,y,dx,dy,noise);
   }
   p.closePath();
   return p;
+}
+
+// Über beide Seiten hinaus zeichnen, damit die unregelmäßigen Enden keine Lücken lassen.
+function singleStroke(w,y,amount,seed){
+  const p=new Path2D();
+  p.moveTo(-20,y);
+  handStroke(p,-20,y,w+40,0,jitter(amount,seed));
+  return p;
+}
+
+function borderlessPhoto(c,{image,rect,style:{edge},sides,assets,color}){
+  const [x,y,w,h]=rect.slice(4);
+  c.save();
+  c.translate(x,y);
+  const bounds=new Path2D();
+  bounds.rect(0,0,w,h);
+  c.clip(bounds);
+  // Unten um 180° drehen. So bleibt die sichtbare Neigung beider Schnitte gleich.
+  function eachSide(draw){
+    for(const side of sides){
+      const bottom=side==="bottom";
+      if(bottom) c.transform(-1,0,0,-1,w,h);
+      draw(bottom?137:0);
+      if(bottom) c.transform(-1,0,0,-1,w,h);
+    }
+  }
+  if(edge==="torn"){
+    eachSide(()=>clipTear(c,w,h,assets["outer-edge"],0));
+    c.fillStyle=color;
+    c.fillRect(0,0,w,h);
+    eachSide(()=>clipTear(c,w,h,assets["inner-edge"],0));
+  }else if(edge==="rise" || edge==="fall" || edge==="cut"){
+    eachSide(seed=>{
+      const depth=Math.min(w*.05,h*.2);
+      const path=edge==="cut"?singleStroke(w,10,18,371+seed):new Path2D();
+      if(edge!=="cut"){
+        path.moveTo(0,edge==="rise"?depth:0);
+        path.lineTo(w,edge==="rise"?0:depth);
+      }
+      path.lineTo(w,h);
+      path.lineTo(0,h);
+      path.closePath();
+      c.clip(path);
+    });
+  }
+  c.drawImage(image,...rect.slice(0,4),0,0,w,h);
+  c.restore();
+  if(edge==="sketch" || edge==="double") drawEdgeLines(c,{rect,sides,edge,color});
+}
+
+// Die Fotokante ist die Mittellinie. Nur seitlich auf die Fotobreite begrenzen.
+export function drawEdgeLines(c,{rect,sides,edge,color}){
+  const [x,y,w,h]=rect.slice(4);
+  c.save();
+  c.translate(x,y);
+  const strip=new Path2D();
+  strip.rect(0,-20,w,h+40);
+  c.clip(strip);
+  c.strokeStyle=color;
+  c.lineJoin="round";
+  for(const side of sides){
+    const bottom=side==="bottom",seed=bottom?137:0;
+    c.save();
+    if(bottom) c.transform(-1,0,0,-1,w,h);
+    c.lineWidth=5;
+    c.stroke(singleStroke(w,edge==="double"?-5:0,15,967+seed));
+    if(edge==="double"){
+      c.lineWidth=3;
+      c.stroke(singleStroke(w,5,25,5121+seed));
+    }
+    c.restore();
+  }
+  c.restore();
 }
 
 function paper(c,w,h,edge,a,color){
@@ -126,7 +210,9 @@ function clip(c,w,h,img){
   c.drawImage(img,-60,-60,120,300);c.restore();
 }
 
-export function drawPhoto(c,{image,rect,style,assets,color}){
+export function drawPhoto(c,item){
+  if(item.sides) return borderlessPhoto(c,item);
+  const {image,rect,style,assets,color}=item;
   const {edge,mount,position}=style;
   const [x,y,dw,dh]=rect.slice(4);
   const f=margins(style),p=margins({edge});
