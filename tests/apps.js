@@ -204,7 +204,7 @@ async function test(){
   };
   clickField("foto");
   g("ueberschrift").value="Impro";
-  g("choose").click();g("adjust").click();
+  g("choose").click();
   check(textSelected("align","left") && !textButton("position","start"),"Textpost links ohne Vollbildoptionen");
   g("editTexts").click();
   mobile.width=320;mobile.height=420;
@@ -217,7 +217,7 @@ async function test(){
   set(draft("ueberschrift"),"Zeile\n".repeat(40),"input");
   await wait(()=>g("applyTexts").disabled && g("textWarning").textContent,"Zeilenüberlauf im Dialog");
   await closeText("cancelTexts");
-  g("back").click();g("back").click();clickField("foto");
+  g("back").click();clickField("foto");
   for(const key of ["unterueberschrift","kommentar"]) clickField(key);
   mobile.width=320;mobile.height=480;
   const footerVisible=id=>g(id).getBoundingClientRect().bottom<=mobile.clientHeight && g(id).offsetHeight>0;
@@ -248,28 +248,24 @@ async function test(){
     g("back").click();
   }
   const nav=mobile.contentDocument.querySelectorAll(".steps button");
-  const select=(key,value)=>g(key).querySelector('[value="'+value+'"]').click();
+  const select=(key,value)=>{
+    if(key==="postType") nav[0].click();
+    g(key).querySelector('[value="'+value+'"]').click();
+    if(key==="postType") g("choose").click();
+  };
   const png=()=>g("preview").toDataURL();
   clickField("ueberschrift");
   g("kommentar").value="Nur Fließtext";
-  nav[4].click();
+  nav[2].click();
   check(!g("png").hidden && g("photoSettings").hidden,"Direktexport ohne Überschrift oder Foto");
-  check(nav[2].textContent==="3Anpassen" && nav[3].textContent==="4(Deko)","Nur Deko als optional markiert");
+  check(nav.length===3 && nav[1].textContent==="2Gestalten","Drei Schritte für freie Posts");
   g("back").click();
-  check(!g("entry").hidden,"Zurück nach Direktexport aus Inhalte");
+  check(!g("entry").hidden && g("entry").contains(g("postType")),"Zurück zu Inhalte mit Posttyp");
   g("choose").click();
-  check(footerVisible("adjust") && g("adjust").classList.contains("primary") &&
-    g("adjust").textContent==="Weiter zum Anpassen" && g("toExport").hidden && g("toDeko").hidden,
-    "Layout führt über Anpassen");
-  nav[4].click();
-  g("back").click();
-  check(nav[1].hasAttribute("aria-current"),"Zurück zum Layout nach Export über die Schrittleiste");
-  g("adjust").click();
-  for(const [index,secondary,label] of [[2,"toDeko","Dekorieren"],[3,null,null]]){
+  {
+    const index=1;
     check(nav[index].hasAttribute("aria-current") && footerVisible("toExport") &&
-      g("toExport").classList.contains("primary"),"Direkter Export aus Schritt "+(index+1));
-    if(secondary) check(footerVisible(secondary) && g(secondary).textContent===label &&
-      !g(secondary).classList.contains("primary"),"Nebenaktion "+label);
+      g("adjustments").contains(g("toDeko")),"Gestalten mit Deko und direktem Export");
     for(const width of [320,390,540]){
       mobile.width=width;
       const footer=g("toExport").parentElement;
@@ -277,19 +273,18 @@ async function test(){
         b=>b.scrollWidth<=b.clientWidth+1),"Navigation passt bei "+width+" px in Schritt "+(index+1));
     }
     mobile.width=390;
-    for(const button of [g("toExport"),nav[4]]){
+    for(const button of [g("toExport"),nav[2]]){
       button.click();
       check(!g("png").hidden,"Export erreicht");
-      nav[4].click();
+      nav[2].click();
       g("back").click();
       check(nav[index].hasAttribute("aria-current"),"Export merkt Einstieg "+(index+1));
     }
-    if(secondary) g(secondary).click();
   }
   nav[1].click();
   const logoLabels=()=>[...g("logoMode").children].filter(b=>!b.hidden).map(b=>b.textContent).join();
   check(logoLabels()==="Ohne,Mit Logo","Logo beim Textpost");
-  check(g("photoLayout").hidden && !g("choice").hidden,"Textpost ohne Fotosteuerung");
+  check(g("photoLayout").hidden && g("photoSettings").hidden && g("choice").offsetHeight>0,"Textpost ohne Fotosteuerung");
   const centeredText=png();
   check(g("balance").offsetWidth>0 && g("balanceLabel").textContent==="Textposition" &&
     g("balance").valueAsNumber===.5 && g("balanceEnds").textContent==="ObenUnten","Textpost mit Positionsregler");
@@ -338,9 +333,11 @@ async function test(){
   await closeCrop("cancel");
   g("choose").click();
 
-  check(!g("choice").hidden,"Layout sichtbar "+g("message").textContent);
+  check(g("choice").offsetHeight>0,"Layout sichtbar "+g("message").textContent);
   for(const mode of ["classic","edge","full"]){
     select("photoMode",mode);
+    check(g("editEffects").hidden===(mode!=="classic"),"Fotoeffekte nur bei Klassisch · "+mode);
+    check(!!textButton("background","normal")===(mode==="full"),"Hinterlegung nur bei Vollbild · "+mode);
     check(logoLabels()===(mode==="classic"?"Ohne,Mit Logo":"Ohne,Overlay,Hinterlegt"),"Logooptionen "+mode);
     check(g("textPosition").hidden===(mode==="full"),"Positionsauswahl "+mode);
     check(g("balance").valueAsNumber===(mode==="full"?1:.5),"Standardwert "+mode);
@@ -372,7 +369,7 @@ async function test(){
   const withGuide=png();
   g("balance").dispatchEvent(new PointerEvent("pointerup"));
   check(g("guide").hidden && png()===withGuide,"Linie außerhalb der Exportfläche");
-  g("adjust").click();
+
   g("recrop").click();
   check(g("ratios").children.length===6 && g("ratios").firstChild.textContent==="Frei","Klassisch mit freiem Zuschnitt");
   g("ratios").children[2].click();
@@ -387,16 +384,22 @@ async function test(){
   const firstCrop=png();
   check(firstCrop===beforeScale,"Schriftgröße zurücksetzen");
   mobile.width=640;mobile.height=320;
-  check(footerVisible("toDeko") && g("preview").clientHeight>50 && g("adjustments").clientHeight>50,"Vorschau und Einstellungen im Querformat");
+  check(footerVisible("toExport") && g("preview").clientHeight>50 && g("adjustments").clientHeight>50,"Vorschau und Einstellungen im Querformat");
   mobile.width=390;mobile.height=844;
   const previewTop=g("preview").getBoundingClientRect().top;
   g("adjustments").scrollTop=500;
   check(g("adjustments").scrollTop>0 && g("preview").getBoundingClientRect().top===previewTop,"Vorschau bleibt beim Scrollen sichtbar");
-  check(g("toDeko").getBoundingClientRect().bottom<=mobile.clientHeight,"Weiter sichtbar");
+  check(g("toExport").getBoundingClientRect().bottom<=mobile.clientHeight,"Weiter sichtbar");
+  const scroll=g("adjustments").scrollTop;
+  g("editEffects").click();
   const effect=(key,value)=>g("effects").querySelector('[data-key="'+key+'"][data-value="'+value+'"]');
   check(g("effects").querySelectorAll("button").length===20,"Alle drei Gruppen der Fotogestaltung");
   effect("mount","tape").click();
   check(png()!==firstCrop,"Tape im Generator");
+  g("cancelTool").click();
+  check(png()===firstCrop && g("adjustments").scrollTop===scroll,"Effekte verwerfen und Position erhalten");
+  g("editEffects").click();
+  effect("mount","tape").click();
   effect("mount","none").click();
   check(png()===firstCrop,"Befestigung entfernen");
   effect("edge","torn").click();
@@ -404,6 +407,12 @@ async function test(){
   effect("position","left5").click();
   const combined=png();
 
+  g("applyTool").click();
+  check(png()===combined && g("effectSummary").textContent.includes("Gerissen"),"Effekte übernehmen");
+  g("editEffects").click();
+  effect("edge","none").click();
+  g("cancelTool").click();
+  check(png()===combined,"Abbrechen erhält zuvor übernommene Effekte");
   check(combined!==firstCrop,"Kante, Befestigung und Drehung zusammen");
   g("editTexts").click();
   set(draft("ueberschrift"),"Eins\nZwei\nDrei","input");
@@ -414,7 +423,7 @@ async function test(){
   g("choose").click();
   check(png()===combined && g("balance").value==="0.3","Einstellungen erhalten");
   select("photoMode","full");
-  g("adjust").click();
+
   check(textSelected("background","normal") && !textButton("position","end"),"Vollbild mit Hinterlegung");
   const plain=png();
   textButton("align","right").click();
@@ -439,7 +448,7 @@ async function test(){
   const coverAfter=g("preview").toDataURL();
   check(coverAfter!==coverBefore,"Vollbild verschieben");
 
-  g("toDeko").click();g("toExport").click();
+  g("toExport").click();
   check(!g("png").hidden && g("adjustments").hidden && png()===coverAfter,"Exportschritt");
   const download=mobile.contentWindow.HTMLAnchorElement.prototype;
   const originalClick=download.click;
@@ -462,13 +471,13 @@ async function test(){
       select("photoMode",mode);
       check(!g("message").textContent && g("preview").height===1920,"Story mit "+mode);
     }
-    g("adjust").click();
+
     g("recrop").click();
     check(g("ratios").textContent.includes("9:16"),"Vollbildzuschnitt für Story");
     dragCrop(.5,.4);
     await closeCrop("apply");
     const story=png();
-    g("toDeko").click();g("toExport").click();
+    g("toExport").click();
     check(g("description").textContent.includes("1080 × 1920"),"Story-Exportmaß");
     url=null;
     g("png").click();
@@ -489,7 +498,7 @@ async function test(){
 
   nav[0].click();
   g("ueberschrift").value="X".repeat(90);
-  nav[4].click();
+  nav[2].click();
   check(!g("entry").hidden && g("message").textContent.includes("passt nicht"),"Überlauf");
   g("ueberschrift").value=fixture.ueberschrift;
   if("serviceWorker" in mobile.contentWindow.navigator){
@@ -500,7 +509,7 @@ async function test(){
       await cache.match("../public/assets/decorations/torn-edge.svg") && await cache.match("../packages/renderer/decorations.js"),"Offline-Cache");
   }
   g("choose").click();
-  g("adjust").click();g("toDeko").click();
+  g("toDeko").click();
   await testDeko(mobile,check);
   g("restart").click();
   check(!g("home").hidden && g("editor").hidden,"Neuer Post führt zur Moduswahl");

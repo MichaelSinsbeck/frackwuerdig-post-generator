@@ -70,10 +70,8 @@
 </div>
 <nav class="steps" aria-label="Post erstellen">
 <button aria-current="step"><span>1</span><strong id="stepName">Inhalte</strong></button>
-<button disabled><span>2</span>Layout</button>
-<button disabled><span>3</span>Anpassen</button>
-<button disabled><span>4</span>(Deko)</button>
-<button disabled><span>5</span>Export</button>
+<button disabled><span>2</span><strong id="designName">Gestalten</strong></button>
+<button disabled><span>3</span>Export</button>
 </nav>
 <section id="events" hidden>
 <h1>Welchen Auftritt kündigst du an?</h1>
@@ -99,6 +97,10 @@
 <button id="removePhoto" aria-label="Foto entfernen">×</button></div>
 <button id="pick"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1"/><circle cx="8" cy="8" r="1.5"/><path d="m3 19 5-6 3 3 4-6 7 9"/></svg> Foto auswählen</button>
 </div></div>
+<h3>Posttyp</h3>
+<div id="postType" class="angles" role="group" aria-label="Posttyp">
+<button value="feed">Feed · 4:5</button><button value="story">Story · 9:16</button>
+</div>
 </section>
 <section id="finish" hidden>
 <h1 id="finishTitle"></h1>
@@ -119,11 +121,19 @@
 <textarea id="dekoText" aria-label="Dekorationstext" rows="2" wrap="off" hidden></textarea>
 </div>
 <div id="guide" hidden aria-hidden="true"></div>
-<div id="choice" hidden>
-<h3>Posttyp</h3>
-<div id="postType" class="angles" role="group" aria-label="Posttyp">
-<button value="feed">Feed · 4:5</button><button value="story">Story · 9:16</button>
-</div>
+<div id="effects" hidden></div>
+<form id="eventForm" hidden>
+<h3>Inhalt</h3>
+<label>Titel<textarea id="eventTitle" rows="2" placeholder="[Titel eingeben]" required maxlength="160"></textarea></label>
+<label>Datum<input type="date" id="eventDate" required max="9999-12-31"></label>
+<label>Typ<select id="eventType"><option>Improshow</option><option>Improlangform</option></select></label>
+<h3>Schrift</h3>
+<label>Schriftgröße <output id="eventPercent" for="eventScale"></output>
+<input id="eventScale" type="range" min="85" max="100" value="100"></label>
+</form>
+<div id="adjustments">
+<div id="choice">
+<h2>Layout</h2>
 <div id="photoLayout">
 <h3>Fotomodus</h3>
 <div id="photoMode" class="angles" role="group" aria-label="Fotomodus">
@@ -141,29 +151,34 @@
 <button value="off">Ohne</button><button value="on">Overlay</button><button value="backed">Hinterlegt</button>
 </div>
 </div>
-<form id="eventForm" hidden>
-<h3>Inhalt</h3>
-<label>Titel<textarea id="eventTitle" rows="2" placeholder="[Titel eingeben]" required maxlength="160"></textarea></label>
-<label>Datum<input type="date" id="eventDate" required max="9999-12-31"></label>
-<label>Typ<select id="eventType"><option>Improshow</option><option>Improlangform</option></select></label>
-<h3>Schrift</h3>
-<label>Schriftgröße <output id="eventPercent" for="eventScale"></output>
-<input id="eventScale" type="range" min="85" max="100" value="100"></label>
-</form>
-<div id="adjustments">
 <div id="photoSettings" hidden>
-<h3>Foto</h3>
-<button id="recrop">Bildausschnitt ändern</button>
-<div id="effects" hidden></div>
+<h2>Foto</h2>
+<button class="tool" id="recrop">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v15h15M3 6h15v15"/></svg>
+<span>Bildausschnitt ändern</span>
+</button>
+<button class="tool" id="editEffects">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 16l5-5 4 4 4-4 5 5 M15 8h1"/></svg>
+<span>Fotoeffekte<small id="effectSummary" hidden></small></span>
+</button>
 </div>
 <div id="textSettings">
-<h3>Text</h3>
+<h2>Text</h2>
+<button class="tool" id="editTexts">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg>
+<span>Texte bearbeiten</span>
+</button>
 <div id="textOptions"></div>
-<button id="editTexts">Texte bearbeiten</button>
-</div>
 <div id="options">
 <label>Schriftgröße <output id="percent"></output><input type="range" min="85" max="100" id="scale"></label>
-
+</div>
+</div>
+<div>
+<h2>Deko</h2>
+<button class="tool" id="toDeko">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 11 2 12Q10 13 10 21Q11 13 18 12Q11 11 10 3Z M19 2v6 M16 5h6"/></svg>
+<span>Dekorieren<small id="dekoSummary" hidden></small></span>
+</button>
 </div>
 </div>
 <button id="editEvent" hidden>
@@ -174,9 +189,9 @@ Bearbeiten</button>
 <p id="message" role="status">Schriften und Bilder werden geladen …</p>
 <footer>
 <button id="back" aria-label="Zurück" hidden>‹</button>
-<button class="primary forward" id="choose" disabled>Weiter zum Layout</button>
-<button class="primary forward" id="adjust" hidden>Weiter zum Anpassen</button>
-<button class="secondary" id="toDeko" hidden>Dekorieren</button>
+<button class="primary forward" id="choose" disabled>Weiter zum Gestalten</button>
+<button id="cancelTool" hidden>Abbrechen</button>
+<button class="primary" id="applyTool" hidden>Übernehmen</button>
 <button class="primary forward" id="toExport" hidden>Weiter zum Export</button>
 <button id="png" class="primary" hidden>PNG speichern</button><button id="share" hidden>Teilen</button>
 </footer>

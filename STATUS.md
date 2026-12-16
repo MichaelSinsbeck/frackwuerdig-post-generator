@@ -1,6 +1,6 @@
-# Projektstand · 15. Dezember 2026
+# Projektstand · 16. Dezember 2026
 
-Der letzte Release ist `v0.5.0` (Commit `67e6ac6`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.5.1` (Commit `9d49a5e`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -18,9 +18,11 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 | Bereich | Aktueller Stand |
 |---|---|
 | Auftrittsankündigung | Listentermine öffnen direkt den Export. „Bearbeiten“ oder Schritt 2 öffnet das gleiche Formular wie die manuelle Eingabe. |
-| Freier Post | Fünf frei anwählbare Schritte mit 31 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
+| Freier Post | Drei frei anwählbare Schritte (Inhalte, Gestalten, Export) mit 31 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
 
 ## Zuletzt abgeschlossen
+
+- 16. Dezember 2026 · Posttyp unter „Inhalte“, gemeinsame Ansicht „Gestalten“ mit Layout, Foto, Text und Deko. Fotoeffekte und Dekorationen lassen sich in eigenen Ansichten übernehmen oder verwerfen.
 
 - Textposts haben unter „Layout“ einen eigenen Regler für die vertikale Textposition. „Zurücksetzen“ stellt die bisherige Zentrierung wieder her.
 
@@ -44,6 +46,8 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 - Die angepasste [Logo-SVG](public/assets/logos/logo_header.svg) enthält den seitlichen Abstand von 64 px bereits. Die Layouts brauchen dafür keinen zusätzlichen Rand.
 
 ## Letzter Teststand
+
+Am 16. Dezember 2026 bestanden 736 Prüfungen in Firefox Headless mit frischem Profil und der Pages-Build-Test. Die aktualisierten Tests decken unter anderem kontextabhängige Optionen, Rückkehr aus den Editoren und das Verwerfen von Änderungen ab. Den neuen Ablauf noch auf Android und iOS prüfen.
 
 Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 736 Prüfungen des Generators einschließlich des [Kombinationstests für 270 Fotoeffekte](tests/effects.js). Die [Deko-Tests](tests/deko.js) prüfen alle 31 Motive und vergleichen den PNG-Download mit der Vorschau. Die lokale Pages-Ausgabe startete nach simuliertem Serverausfall unter dem Unterpfad mit `?source=home` und exportierte ein Ticket als Teil des Posts. Vor dem Deko-Umbau waren bei 172 Vergleichen mit dem Stand vor dem Aufräumen die SHA-256-Prüfsummen der Canvas-Pixel identisch. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. In Firefox wurden der lokale Einstieg und die Pages-Ausgabe unter einem Unterpfad geprüft. Nach simuliertem Serverausfall erreichten beide Modi die Exportansicht. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
 

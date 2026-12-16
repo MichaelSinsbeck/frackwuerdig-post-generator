@@ -2,20 +2,20 @@
 
 Bedienung und technische Regeln · 15. Dezember 2026 · [Galerie mit allen 31 Entwürfen](docs/dekorationen.html)
 
-Die Galerie lässt sich direkt im Browser öffnen. Dunkel, Hell und Rostrot wechseln den Untergrund. Die Nummern entsprechen dem Katalog unten. Die Beispiele zeigen Formen mit festem Beispieltext und festen Abmessungen. Die App berechnet die Motive dynamisch im Schritt „Deko“.
+Die Galerie lässt sich direkt im Browser öffnen. Dunkel, Hell und Rostrot wechseln den Untergrund. Die Nummern entsprechen dem Katalog unten. Die Beispiele zeigen Formen mit festem Beispieltext und festen Abmessungen. Die App berechnet die Motive dynamisch im Deko-Editor.
 
 Die Regeln hier konkretisieren [Schritt 4 des Layoutkonzepts](LAYOUT_REFACTORING.md#3-benutzerführung). Für freie Dekorationen gilt jetzt die Aufteilung in zwei Ebenen vor und hinter Texten und Logo.
 
 ## 1. Arbeitsablauf
 
-„Freier Post“ erhält fünf frei anwählbare Schritte **Inhalt → Layout → Anpassen → Deko → Export**. Deko ist optional. Der direkte Export bleibt erreichbar. Die separate Auftrittsankündigung bleibt unverändert. Auch die Auftrittshinweise im freien Post verwenden freie Eingaben ohne Verknüpfung zur Terminliste.
+Unter **Gestalten → Deko → Dekorieren** öffnet sich der optionale Editor. Auch die Auftrittshinweise im freien Post verwenden freie Eingaben ohne Verknüpfung zur Terminliste.
 
-Die Vorschau nutzt möglichst viel Platz. Unter ihr stehen ohne Auswahl nur **+** und **Ebenen**. Die gewöhnliche Schrittnavigation bleibt verfügbar.
+Die Vorschau nutzt möglichst viel Platz. Unter ihr stehen ohne Auswahl nur **+** und **Ebenen**. Im Editor ersetzen **Abbrechen** und **Übernehmen** die Schrittnavigation.
 
 1. **+** öffnet von unten eine scrollbare Galerie mit Kategorieüberschriften, echten Miniaturen und möglichst vier Spalten. Ein Tipp fügt das Motiv in seiner Standardgröße mittig im Post ein, schließt die Galerie und wählt es aus. Mehrere Exemplare sind möglich.
 2. **Auswählen** geht per Tipp auf das Objekt oder im Ebenenmenü. Tippen auf freie Fläche hebt die Auswahl auf.
 3. **Bearbeiten** zeigt zusätzlich die passenden Farbfelder, bei Bedarf eine mehrzeilige Texteingabe und einen Papierkorb. Keine Regler für geometrische Eigenschaften. Die Vorschau soll beim Auswählen möglichst ihre Größe behalten.
-4. **Schritt wechseln** erhält die Objekte. Sie erscheinen in jeder Postvorschau und im Export. Nur in „Deko“ reagieren sie auf Eingaben. Die Fotobearbeitung bleibt davon getrennt.
+4. **Abbrechen** stellt die ursprünglichen Objekte und ihre Reihenfolge wieder her. **Übernehmen** speichert die Änderungen im laufenden Post. Sie erscheinen in jeder Postvorschau und im Export. Nur in „Deko“ reagieren sie auf Eingaben. Die Fotobearbeitung bleibt davon getrennt.
 
 ## 2. Bewegung und Anfasser
 

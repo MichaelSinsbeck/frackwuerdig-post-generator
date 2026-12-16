@@ -60,11 +60,13 @@ Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Sei
 
 ## Freier Post
 
-Der Standardweg führt von „Inhalte“ über „Layout“ und „Anpassen“ zum Export. In „Anpassen“ kannst du mit „Dekorieren“ den optionalen Schritt „(Deko)“ öffnen. Über die Schrittleiste erreichst du alle fünf Schritte direkt. „Zurück“ im Export bringt dich zu dem Schritt, aus dem du ihn geöffnet hast.
+Unter **Inhalte** gibst du Texte ein, wählst optional ein Foto und legst Feed oder Story fest. Unter **Gestalten** siehst du die Vorschau über den Bereichen Layout, Foto, Text und Deko. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“, die Texthinterlegung bei „Vollbild“.
+
+„Bildausschnitt ändern“, „Fotoeffekte“, „Texte bearbeiten“ und „Dekorieren“ öffnen eigene Ansichten. Mit **Übernehmen** behältst du die Änderungen, mit **Abbrechen** verwirfst du sie. Über die Schrittleiste kannst du auch direkt von „Inhalte“ zum **Export** springen. „Zurück“ im Export bringt dich zum Ausgangsschritt.
 
 ## Freie Dekorationen
 
-Im freien Post öffnet Schritt 4 „Deko“ die Bearbeitung. Der direkte Sprung zum Export bleibt möglich. **+** setzt ein Motiv in die Mitte. Ziehe es zum Verschieben und nutze die Punkte für Größe, Drehung oder einzelne Anker. Mit **Ebenen** kannst du auch verdeckte Motive auswählen und am Griff vor oder hinter Texte und Logo ziehen. Die Pfeiltasten am Griff ändern ebenfalls die Reihenfolge.
+Öffne unter **Gestalten → Deko** den Editor mit **Dekorieren**. **+** setzt ein Motiv in die Mitte. Ziehe es zum Verschieben und nutze die Punkte für Größe, Drehung oder einzelne Anker. Mit **Ebenen** kannst du auch verdeckte Motive auswählen und am Griff vor oder hinter Texte und Logo ziehen. Die Pfeiltasten am Griff ändern ebenfalls die Reihenfolge.
 
 Unter **+ → Logos** stehen Bildmarke, Wortmarke und die Wort-Bild-Marke neben- oder übereinander zur Auswahl. Alle vier Logos lassen sich verschieben und proportional skalieren. Sie bleiben aufrecht und behalten ihre Originalfarben. Das Logo in der Kopfzeile lässt sich weiterhin unabhängig unter „Layout“ ein- und ausschalten.
 

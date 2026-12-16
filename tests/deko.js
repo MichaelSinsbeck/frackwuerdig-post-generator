@@ -48,7 +48,7 @@ export async function testDeko(mobile,check){
     g("dekoText").value=value;
     g("dekoText").dispatchEvent(new Event("input"));
   };
-  check(nav.length===5 && !g("handles").hidden && g("handles").clientHeight>250,"Deko-Arbeitsfläche");
+  check(nav.length===3 && !g("handles").hidden && g("handles").clientHeight>250,"Deko-Arbeitsfläche");
   g("dekoAdd").click();
   const types=[...g("dekoList").querySelectorAll("[data-type]")].map(b=>+b.dataset.type);
   check(types.length===31 && !types.some(t=>[21,26,28].includes(t)),"31 freigegebene Motive");
@@ -149,6 +149,7 @@ export async function testDeko(mobile,check){
   list.children[1].firstChild.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowUp"}));
   list.children[0].lastChild.click();
   check(png()===rotated,"Auswahl und Anfasser außerhalb des PNG");
+  g("applyTool").click();
   g("toExport").click();
   check(g("handles").hidden && png()===rotated,"Export mit Deko");
   const link=mobile.contentWindow.HTMLAnchorElement.prototype;
@@ -167,14 +168,24 @@ export async function testDeko(mobile,check){
     check(copy.toDataURL()===rotated,"Gespeicherte PNG-Datei mit Deko entspricht der Vorschau");
   }finally{link.click=original;}
   nav[1].click();
+  g("toDeko").click();
+  g("dekoLayers").click();
+  list.querySelector(".layerRow").lastChild.click();
+  g("dekoDelete").click();
+  check(png()!==rotated,"Übernommenes Motiv im Editor löschen");
+  add(13);
+  g("cancelTool").click();
+  check(png()===rotated && !g("dekoSummary").hidden,"Abbrechen stellt Dekorationen wieder her");
+  nav[0].click();
   const story=g("postType").lastElementChild;
   story.click();
   check(g("formatDialog").open && png()===rotated,"Formatwechsel wartet");
   g("formatDialog").querySelector("button").click();
   check(g("preview").height===1350 && png()===rotated,"Abbrechen erhält Deko");
   story.click();g("formatApply").click();
+  g("choose").click();
   check(g("preview").height===1920,"Formatwechsel bestätigt");
-  nav[3].click();g("dekoLayers").click();
+  g("toDeko").click();g("dekoLayers").click();
   check(!list.querySelector(".layerRow"),"Alle Dekorationen gelöscht");
   g("closeDeko").click();
   add(13);
@@ -194,6 +205,7 @@ export async function testDeko(mobile,check){
   mobile.width=320;mobile.height=480;
   check(g("dekoTools").scrollWidth<=g("dekoTools").clientWidth && overlay.clientHeight>=60,"Werkzeuge bei 320 × 480");
   mobile.width=390;mobile.height=844;
+  g("applyTool").click();
   g("toExport").click();
   check(!g("png").hidden && g("preview").height===1920,"Story mit Second Voice");
 }

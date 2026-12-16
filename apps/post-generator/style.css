@@ -2,7 +2,7 @@
 body{max-width:580px;height:100vh;height:100dvh;overflow:hidden;margin:auto;background:var(--surface);box-shadow:0 0 28px #292f3310}
 button{min-height:42px;font-weight:400;border-color:#989898}
 button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);padding:8px 2.5% 12px;box-shadow:0 6px 12px #292f3305}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);padding:8px 2.5% 12px;box-shadow:0 6px 12px #292f3305}
 .steps button{display:flex;position:relative;flex-direction:column;gap:2px;border:0;padding:0;line-height:1.35;font-size:clamp(11px,3.35vw,16px);color:#4b4c4e}
 .steps button:disabled{opacity:1}
 .steps span{border:1.5px solid #a6a6a6;border-radius:50%;display:grid;place-items:center;width:29px;height:29px;font-size:15px}
@@ -64,8 +64,8 @@ footer .primary{flex:1}
 #removePhoto::before{content:"";position:absolute;inset:-8px}
 
 #adjustments h3,#eventForm h3{margin:6px 0 9px;font-size:19px}
-#photoSettings,#textSettings{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
-#effects{margin-bottom:16px}
+#adjustments>div+div{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
+
 #logoMode button:last-of-type{flex:1.55}
 #logoMode button:has(+ [hidden]){border-radius:0 8px 8px 0}
 #effects h4,#textOptions h4{margin:14px 0 6px;font-size:15px}
@@ -88,7 +88,7 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #message{flex:none;max-height:18dvh;overflow:auto}
 #finish.editing{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
 .editing #preview{min-height:0;max-height:34dvh;flex:0 1 auto;margin:10px auto}
-#choice,#adjustments,#eventForm{min-height:min(20dvh,145px);overflow-y:auto;flex:1 0 0;padding:6px var(--edge) 18px;margin:0 calc(-1 * var(--edge));border-top:1px solid var(--line)}
+#effects,#adjustments,#eventForm{min-height:min(20dvh,145px);overflow-y:auto;flex:1 0 0;padding:6px var(--edge) 18px;margin:0 calc(-1 * var(--edge));border-top:1px solid var(--line)}
 #editEvent{display:flex;margin:0 auto;border:0;font-size:15px}
 #editEvent svg{width:17px;height:17px}
 #editEvent:hover{text-decoration:underline;text-underline-offset:3px}
@@ -110,7 +110,7 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
   .steps [aria-current]{font-weight:700;text-decoration:underline}
 }
 #textOptions button{flex:1}
-#editTexts{width:100%;margin:16px 0 4px}
+
 #textDialog[open]{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px;max-height:min(94dvh,var(--available,100dvh))}
 #textHeading{margin:0;font-size:19px}
 #textPreview{width:100%;height:min(30dvh,260px);min-height:0;object-fit:contain}
@@ -167,15 +167,7 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
   .brand{width:148px}
 }
 
-.steps.three{grid-template-columns:repeat(3,1fr)}
-#stepName{font-weight:inherit}
-.steps:not(.three) button{font-size:clamp(11px,3.15vw,16px)}
-footer:has(.secondary:not([hidden])){gap:6px;padding-inline:2%}
-footer .secondary{flex:0 0 36%;padding-inline:4px;font-size:clamp(13px,3.5vw,16px)}
-footer:has(.secondary:not([hidden])) #toExport{padding-inline:4px;font-size:clamp(13px,3.7vw,18px)}
-@media(max-width:420px){
-  footer:has(.secondary:not([hidden])) #toExport:after{display:none}
-}
+#stepName,#designName{font-weight:inherit}
 #manual{margin-top:16px}
 .eventCard{
   display:flex;justify-content:space-between;width:100%;gap:14px;padding:14px 16px;margin-bottom:9px;
@@ -237,3 +229,14 @@ footer:has(.secondary:not([hidden])) #toExport{padding-inline:4px;font-size:clam
   .dekoBar button{font-size:13px;padding:3px}
   .motifGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+#entry h3{margin:20px 0 8px;font-size:17px}
+#adjustments h2{font-size:19px;margin:6px 0 10px;letter-spacing:-.025em}
+#adjustments .tool{width:100%;justify-content:start;gap:12px;min-height:48px;text-align:left;background:white}
+.tool svg{flex:none}
+.tool small{display:block;color:#57585a;margin-top:3px}
+.tool::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}
+.tool+.tool{margin-top:8px}
+#percent{float:right}
+#finish.effects #preview{max-height:40dvh}
+#finish.effects #finishTitle{display:none}

@@ -1,3 +1,4 @@
+import {groups as effectGroups} from "../../packages/shared/modifiers.js";
 import {announcement,loadAnnouncements,prepareAnnouncement,printResolution} from "./announcement.js";
 import {setupUpdates} from "./pwa.js";
 import { $, studio, roles, orientation, picture, editCrop, download } from "../../packages/shared/studio.js";
@@ -113,7 +114,6 @@ $("recrop").onclick=()=>{
   const classic=state.photoMode==="classic";
   editCrop(photo,classic ? state.crops[post.key] ?? crop : visible,rect=>{
     change({crops:{...state.crops,[post.key]:rect}});
-    showAdjustments();
   },classic ? undefined : width/height);
 };
 $("editTexts").onclick=()=>{
@@ -122,15 +122,74 @@ $("editTexts").onclick=()=>{
     return "";
   },values=>{
     for(const [key,value] of Object.entries(values)) $(key).value=value;
-    choose(2);
+    change({});
   });
 };
+function summary(id,label){
+  $(id).hidden=!label;
+  $(id).textContent=label;
+}
 function showAdjustments(){
-  effectMenu($("effects"),post,app,modifiers=>change({modifiers}));
+  syncLayout();
+  $("photoSettings").hidden=post.t.photoMode==="none";
+  $("editEffects").hidden=!post.options.length;
+  summary("effectSummary",post.options.filter(k=>state.modifiers[k]!=="none")
+    .map(k=>effectGroups[k].items[state.modifiers[k]]).join(" · "));
+  const count=state.layers.length-1;
+  summary("dekoSummary",count ? count===1 ? "1 Dekoration" : count+" Dekorationen" : "");
   textMenu(post,text=>change({text}));
   $("scale").value=state.scale;
   $("percent").textContent=state.scale+" %";
 }
+// Beide Werkzeuge verwenden das große Vorschau-Canvas. Änderungen bleiben
+// bis zum Übernehmen in einer Arbeitskopie.
+let tool;
+function openTool(deko){
+  const button=$(deko?"toDeko":"editEffects");
+  tool={button,original:state,scroll:$("adjustments").scrollTop};
+  state={...state,layers:deko ? structuredClone(state.layers) : state.layers};
+  hideGuide();
+  note();
+  document.querySelector(".steps").hidden=$("homeBack").hidden=true;
+  $("modeTitle").textContent=deko?"Dekorieren":"Fotoeffekte";
+  $("adjustments").hidden=$("back").hidden=$("toExport").hidden=true;
+  $("cancelTool").hidden=$("applyTool").hidden=false;
+  $("finish").classList.toggle("editing",!deko);
+  $("finish").classList.toggle("decorating",deko);
+  $("finish").classList.toggle("effects",!deko);
+  setDeko(deko);
+  if(!deko){
+    post=render($("preview"));
+    effectMenu($("effects"),post,app,modifiers=>change({modifiers}));
+    $("effects").scrollTop=0;
+  }
+  $(deko?"dekoAdd":"cancelTool").focus({preventScroll:true});
+  updateShadow();
+}
+function closeTool(commit){
+  const {original,scroll,button}=tool;
+  if(!commit) state=original;
+  tool=null;
+  setDeko(false);
+  $("effects").hidden=true;
+  $("effects").replaceChildren();
+  $("finish").classList.remove("decorating","effects");
+  document.querySelector(".steps").hidden=$("homeBack").hidden=false;
+  $("cancelTool").hidden=$("applyTool").hidden=true;
+  post=render($("preview"));
+  page(1);
+  $("adjustments").scrollTop=scroll;
+  button.focus({preventScroll:true});
+  updateShadow();
+}
+$("toDeko").onclick=()=>openTool(true);
+$("editEffects").onclick=()=>openTool(false);
+$("cancelTool").onclick=()=>closeTool(false);
+$("applyTool").onclick=()=>closeTool(true);
+window.addEventListener("keydown",event=>{
+  if(tool && event.key==="Escape" && !$("dekoSheet").open) closeTool(false);
+});
+
 // Nach einem PWA-Neustart kann 100dvh über den sichtbaren Bereich hinausragen.
 // Beim Zoomen bleibt die Layoutbreite und -höhe des Dokuments unverändert.
 function fitViewport(){
@@ -161,16 +220,17 @@ window.visualViewport?.addEventListener("scroll",fitViewport);
 $("elements").addEventListener("focusin",fitViewport);
 $("elements").addEventListener("focusout",fitViewport);
 function scrollArea(){
+  if(tool) return $("effects").hidden ? $("finish") : $("effects");
   if(eventMode && !step) return $("events");
-  if(eventMode && step===2) return $("eventForm");
-  return $(["entry","choice","adjustments","finish","finish"][step]);
+  if(eventMode && step===1) return $("eventForm");
+  return $(["entry","adjustments","finish"][step]);
 }
 function updateShadow(){
   const area=scrollArea();
   document.querySelector("footer").classList.toggle("more",area.scrollHeight-area.clientHeight-area.scrollTop>1);
 }
 const observer=new ResizeObserver(updateShadow);
-for(const id of ["events","eventForm","entry","elements","choice","photoLayout","adjustments","options","textSettings","finish","preview"]){
+for(const id of ["effects","events","eventForm","entry","elements","choice","photoLayout","adjustments","options","textSettings","finish","preview"]){
   observer.observe($(id));
   $(id).addEventListener("scroll",updateShadow,{passive:true});
 }
@@ -178,52 +238,45 @@ let eventScroll=0,returnCard,exportOrigin=0;
 const drafts=new Map();
 function updateEventNavigation(){
   const blocked=eventMode && (step===0 || !post);
-  steps[4].disabled=!app || blocked;
+  steps[2].disabled=!app || blocked;
   $("toExport").disabled=blocked;
 }
 function page(next){
   hideGuide();
-  if(next===4 && step!==4) exportOrigin=step;
+  if(next===2 && step!==2) exportOrigin=step;
   step=next;
   note();
   steps.forEach((b,i)=>{
-    b.hidden=eventMode && (i===1 || i===3);
-    b.disabled=!app || (eventMode && !step && i===2);
+    b.disabled=!app || (eventMode && !step && i===1);
     b.classList.toggle("done",i<step);
     if(i===step) b.setAttribute("aria-current","step");
     else b.removeAttribute("aria-current");
   });
-  document.querySelector(".steps").classList.toggle("three",eventMode);
   $("modeTitle").textContent=eventMode?"Auftrittsankündigung":"Freier Post";
   $("stepName").textContent=eventMode?"Termin wählen":"Inhalte";
-  steps[2].firstElementChild.textContent=eventMode?"2":"3";
-  steps[4].firstElementChild.textContent=eventMode?"3":"5";
+  $("designName").textContent=eventMode?"Anpassen":"Gestalten";
+  syncFormat();
   $("entry").hidden=eventMode || step!==0;
   $("events").hidden=!eventMode || step!==0;
   $("choose").hidden=eventMode || step!==0;
   $("manual").disabled=$("choose").disabled=!app;
   document.querySelector("footer").hidden=eventMode && step===0;
   updateEventNavigation();
-  $("choice").hidden=$("adjust").hidden=step!==1;
   $("finish").hidden=step===0;
-  $("adjustments").hidden=eventMode || step!==2;
-  $("eventForm").hidden=!eventMode || step!==2;
-  $("toDeko").hidden=eventMode || step!==2;
-  $("toExport").hidden=step!==2 && step!==3;
-  $("finish").classList.toggle("decorating",step===3);
-  setDeko(step===3);
-  $("finish").classList.toggle("editing",step===1 || step===2);
-  $("png").hidden=$("restart").hidden=step!==4;
-  $("editEvent").hidden=!eventMode || step!==4 || returnCard===$("manual");
+  $("adjustments").hidden=eventMode || step!==1;
+  $("eventForm").hidden=!eventMode || step!==1;
+  $("toExport").hidden=step!==1;
+  $("finish").classList.toggle("editing",step===1);
+  $("png").hidden=$("restart").hidden=step!==2;
+  $("editEvent").hidden=!eventMode || step!==2 || returnCard===$("manual");
   $("back").hidden=step===0;
-  $("share").hidden=step!==4 || !(navigator.share && navigator.canShare?.({files:[new File(["png"],"post.png",{type:"image/png"})]}));
+  $("share").hidden=step!==2 || !(navigator.share && navigator.canShare?.({files:[new File(["png"],"post.png",{type:"image/png"})]}));
   if(step){
-    $("finishTitle").textContent=["","Wähle dein Layout","Passe deinen Post an","Deko","Dein Post ist fertig!"][step];
-    $("description").hidden=step!==4;
-    if(step===4) $("description").textContent=post.t.name+" · "+post.canvas.width+" × "+post.canvas.height+" px";
-    if(step===1) syncLayout();
-    if(step===2 && !eventMode) showAdjustments();
-    if(step===2 && eventMode) drawEvent();
+    $("finishTitle").textContent=step===2?"Dein Post ist fertig!":eventMode?"Passe deinen Post an":"Gestalte deinen Post";
+    $("description").hidden=step!==2;
+    if(step===2) $("description").textContent=post.t.name+" · "+post.canvas.width+" × "+post.canvas.height+" px";
+    if(step===1 && !eventMode) showAdjustments();
+    if(step===1 && eventMode) drawEvent();
   }
   $("finish").scrollTop=0;
   if(eventMode && step===0){
@@ -237,16 +290,14 @@ steps.forEach((b,i)=>b.onclick=()=>{
   else page(i);
 });
 $("back").onclick=()=>{
-  if(step===4) page(exportOrigin);
-  else page(eventMode ? 0 : step-1);
+  if(step===2) page(exportOrigin);
+  else page(0);
 };
 $("editEvent").onclick=()=>{
-  page(2);
-  steps[2].focus({preventScroll:true});
+  page(1);
+  steps[1].focus({preventScroll:true});
 };
-$("adjust").onclick=()=>page(2);
-$("toDeko").onclick=()=>page(3);
-$("toExport").onclick=()=>page(4);
+$("toExport").onclick=()=>page(2);
 $("choose").onclick=()=>choose(1);
 
 $("manual").onclick=()=>{
@@ -272,7 +323,7 @@ async function editEvent(event,card){
     const fromList=card!==$("manual");
     if(fromList) drawEvent();
     // Unvollständige Entwürfe müssen vor dem Export korrigiert werden.
-    page(fromList && post ? 4 : 2);
+    page(fromList && post ? 2 : 1);
     steps[step].focus({preventScroll:true});
   }catch(error){if(id===request) report(error);}
 }
@@ -330,7 +381,6 @@ function choose(target){
   }
   try{
     post=render($("preview"));
-    $("photoSettings").hidden=post.t.photoMode==="none";
     page(target);
   }catch(error){report(error);}
 }
@@ -344,9 +394,28 @@ function change(patch){
     Object.assign(state,previous);
     report(error);
   }
-  syncLayout();
+  if(!tool){
+    if("photoMode" in patch) showAdjustments();
+    else syncLayout();
+  }
 }
-const groups=["postType","photoMode","textPosition","logoMode"];
+function syncFormat(){
+  for(const button of $("postType").children)
+    button.setAttribute("aria-pressed",button.value===state.postType);
+}
+for(const button of $("postType").children) button.onclick=()=>{
+  if(button.value===state.postType) return;
+  const apply=()=>{
+    state.postType=button.value;
+    state.layers=[null];
+    syncFormat();
+  };
+  if(state.layers.length>1){
+    $("formatApply").onclick=apply;
+    $("formatDialog").showModal();
+  }else apply();
+};
+const groups=["photoMode","textPosition","logoMode"];
 function syncLayout(){
   const mode=post.t.photoMode;
   const position=mode==="full" || mode==="none";
@@ -368,12 +437,7 @@ function syncLayout(){
   }
 }
 for(const key of groups) for(const button of $(key).children)
-  button.onclick=()=>{
-    if(key==="postType" && button.value!==state.postType && state.layers.length>1){
-      $("formatApply").onclick=()=>change({postType:button.value,layers:[null]});
-      $("formatDialog").showModal();
-    }else change({[key]:button.value});
-  };
+  button.onclick=()=>change({[key]:button.value});
 function balance(value){
   change({balances:{...state.balances,[post.t.photoMode]:value}});
 }
@@ -461,7 +525,7 @@ $("homeBack").onclick=$("restart").onclick=()=>{
 };
 
 resetFields();
-const applyUpdate=setupUpdates(()=>eventMode || step!==0 || state.layers.length>1 || picking || photo ||
+const applyUpdate=setupUpdates(()=>eventMode || state.postType!=="feed" || step!==0 || state.layers.length>1 || picking || photo ||
   Object.keys(roles).some(key=>$(key).value) ||
   [...toggles].some(toggle=>toggle.checked!==toggle.defaultChecked));
 studio().then(value=>{
