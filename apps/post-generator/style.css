@@ -159,7 +159,9 @@ footer.more{box-shadow:0 -6px 12px #292f3312;z-index:1}
 #about dd{margin:0;text-align:right;overflow-wrap:anywhere}
 #about code{font-size:13px}
 #offline{text-align:left;font-size:14px;border-top:1px solid var(--line);padding-top:14px}
-#checkUpdate{width:100%;margin-top:16px}
+#installHint{font-size:14px;margin-top:16px;padding:12px;background:var(--paper);border-radius:8px}
+#installError:not(:empty){font-size:14px;margin-top:8px;color:#982d0a}
+#installApp,#checkUpdate{width:100%;margin-top:16px}
 #updateStatus{font-size:14px;margin-top:8px}
 #updateStatus:empty{display:none}
 @media(max-height:430px){

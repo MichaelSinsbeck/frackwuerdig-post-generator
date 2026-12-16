@@ -1,6 +1,6 @@
 # Projektstand · 16. Dezember 2026
 
-Der letzte Release ist `v0.5.1` (Commit `9d49a5e`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.6.0` (Commit `5b7707c`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -11,6 +11,37 @@ Der letzte Release ist `v0.5.1` (Commit `9d49a5e`). Im Arbeitsstand bleibt der P
 3. Bei Bedarf [Anforderungen](REQUIREMENTS.md) und [Architektur](ARCHITECTURE.md) heranziehen.
 4. Vor Änderungen einen Ausgangsfall in der App nachvollziehen. Für lokale Tests ein frisches Browserprofil verwenden.
 
+## Offene Aufgaben
+
+### Praxistests und Robustheit
+
+- [ ] Mehrere echte frackwürdig-Posts auf dem Handy erstellen und Probleme sowie fehlende Funktionen festhalten.
+- [ ] Auf Android und iOS Galerieauswahl, Zuschnitt, Bildschirmtastatur, feste Navigation und Moduswechsel im Hoch- und Querformat prüfen.
+- [ ] Auf beiden Plattformen PNG in der Galerie prüfen und das native Teilen testen, sofern verfügbar.
+- [ ] Auf schwächeren Geräten große Fotos, Live-Vorschau und lange Texte testen.
+- [ ] Fehlende Grafiken einzeln abfangen, damit die übrigen Funktionen nutzbar bleiben.
+
+### PWA und Updates
+
+- [ ] Unter ⓘ auf Android den Installationsdialog und auf iOS den Safari-Hinweis prüfen. Nach dem Start vom Home-Bildschirm sollten beide ausgeblendet sein.
+
+### Feature-Backlog
+
+Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sammeln wir ab sofort im Feature-Backlog. Über die Umsetzung entscheiden wir nach den ersten Praxistests.
+
+#### Layout und freier Post
+
+- [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
+- [ ] Zusätzliche Optionen für randlose Bilder klären.
+- [ ] Seitliche Ränder im Vollbild-Layout prüfen und ggf. anpassen. Mit Hinterlegung addieren sich Außenrand und Innenabstand des Textrechtecks und verringern die nutzbare Textbreite. Ohne Hinterlegung prüfen, wie die Textkanten optisch bündig mit dem Logo oben abschließen können.
+- [ ] Konfiguration der Schriftgrößen - manuell lassen oder smarte Logik implementieren?
+
+#### Dekorationen
+
+- [ ] Später ergänzen – einzelne Dekorationen duplizieren.
+- [ ] Später ergänzen – Änderungen an Dekorationen rückgängig machen und wiederholen.
+- [ ] Später ergänzen – Dekorationen spiegeln.
+
 ## Was funktioniert
 
 Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein beliebiges Textfeld muss gefüllt sein. Ohne geladenes Foto entsteht automatisch ein Textpost. Das Logo wird unter „Layout“ geschaltet.
@@ -19,6 +50,17 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 |---|---|
 | Auftrittsankündigung | Listentermine öffnen direkt den Export. „Bearbeiten“ oder Schritt 2 öffnet das gleiche Formular wie die manuelle Eingabe. |
 | Freier Post | Drei frei anwählbare Schritte (Inhalte, Gestalten, Export) mit 31 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
+
+## Letzter Teststand
+
+Am 16. Dezember 2026 bestanden 736 Prüfungen in Firefox Headless mit frischem Profil und der Pages-Build-Test. Die aktualisierten Tests decken unter anderem kontextabhängige Optionen, Rückkehr aus den Editoren und das Verwerfen von Änderungen ab. Den neuen Ablauf noch auf Android und iOS prüfen.
+
+Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 736 Prüfungen des Generators einschließlich des [Kombinationstests für 270 Fotoeffekte](tests/effects.js). Die [Deko-Tests](tests/deko.js) prüfen alle 31 Motive und vergleichen den PNG-Download mit der Vorschau. Die lokale Pages-Ausgabe startete nach simuliertem Serverausfall unter dem Unterpfad mit `?source=home` und exportierte ein Ticket als Teil des Posts. Vor dem Deko-Umbau waren bei 172 Vergleichen mit dem Stand vor dem Aufräumen die SHA-256-Prüfsummen der Canvas-Pixel identisch. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. In Firefox wurden der lokale Einstieg und die Pages-Ausgabe unter einem Unterpfad geprüft. Nach simuliertem Serverausfall erreichten beide Modi die Exportansicht. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
+
+## Bekannte Grenzen und Stolperstellen
+
+- **Arbeitsstand.** Keine Speicherung beim Neuladen. Bestehende IndexedDB-Entwürfe bleiben unberührt, die Oberfläche bietet keinen Zugriff mehr.
+- **PWA.** Bei scheinbar unverändertem Generator zuerst den aktiven Service Worker und die Cache-Version prüfen. Websitedaten zu löschen entfernt auch Entwürfe. Der WLAN-Test über HTTP reicht für die Oberfläche, aber nicht zur PWA-Abnahme.
 
 ## Zuletzt abgeschlossen
 
@@ -45,28 +87,15 @@ Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein
 
 - Die angepasste [Logo-SVG](public/assets/logos/logo_header.svg) enthält den seitlichen Abstand von 64 px bereits. Die Layouts brauchen dafür keinen zusätzlichen Rand.
 
-## Letzter Teststand
+## Erledigte Aufgaben
 
-Am 16. Dezember 2026 bestanden 736 Prüfungen in Firefox Headless mit frischem Profil und der Pages-Build-Test. Die aktualisierten Tests decken unter anderem kontextabhängige Optionen, Rückkehr aus den Editoren und das Verwerfen von Änderungen ab. Den neuen Ablauf noch auf Android und iOS prüfen.
-
-Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 736 Prüfungen des Generators einschließlich des [Kombinationstests für 270 Fotoeffekte](tests/effects.js). Die [Deko-Tests](tests/deko.js) prüfen alle 31 Motive und vergleichen den PNG-Download mit der Vorschau. Die lokale Pages-Ausgabe startete nach simuliertem Serverausfall unter dem Unterpfad mit `?source=home` und exportierte ein Ticket als Teil des Posts. Vor dem Deko-Umbau waren bei 172 Vergleichen mit dem Stand vor dem Aufräumen die SHA-256-Prüfsummen der Canvas-Pixel identisch. [Geometrietests](tests/free-post.js) prüfen beide Fotoorientierungen, Textkombinationen, Außenkanten und Reglergrenzen. Der Browser vergleicht den PNG-Export mit der Vorschau. Die vertikale Zentrierung wurde an allen elf gerenderten Plakaten nachgemessen. Manuelle Improlangform, Schalttag, Dateiname und 300 dpi wurden im Browser geprüft. Der Pages-Build-Test bestand. In Firefox wurden der lokale Einstieg und die Pages-Ausgabe unter einem Unterpfad geprüft. Nach simuliertem Serverausfall erreichten beide Modi die Exportansicht. Die manuelle Rückmeldung zum freien Post war positiv. Ein gesonderter Offline-Test des Umbaus auf Android und iOS sowie die Veröffentlichung stehen aus.
-
-## Bekannte Grenzen und Stolperstellen
-
-- **Arbeitsstand.** Keine Speicherung beim Neuladen. Bestehende IndexedDB-Entwürfe bleiben unberührt, die Oberfläche bietet keinen Zugriff mehr.
-- **PWA.** Bei scheinbar unverändertem Generator zuerst den aktiven Service Worker und die Cache-Version prüfen. Websitedaten zu löschen entfernt auch Entwürfe. Der WLAN-Test über HTTP reicht für die Oberfläche, aber nicht zur PWA-Abnahme.
-
-## To-do-Liste · Stand 15. Dezember 2026
-
-Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sammeln wir ab sofort im Feature-Backlog. Über die Umsetzung entscheiden wir nach den ersten Praxistests.
-
-### 1. MVP festhalten
+### MVP festhalten
 
 - [x] Projektdokumentation geprüft und in `4ce4b16` festgehalten.
 - [x] Commit `4ce4b16` mit dem Git-Tag `v0.1.0` markiert.
 - [x] Beide Browser-Testsuiten auf dem markierten Stand erneut ausgeführt und die Ergebnisse unter „Letzter Teststand“ dokumentiert.
 
-### 2. Hosting und Deployment
+### Hosting und Deployment
 
 - [x] Öffentliches Repository beibehalten. Nur den Generator öffentlich bereitstellen und Suchmaschinen per Robots-Meta-Tag um Ausschluss aus dem Index bitten.
 - [x] Kostenloses GitHub Pages unter der Projektadresse auf `github.io` wählen. Eigene Domain später prüfen.
@@ -74,73 +103,39 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] GitHub Actions als Pages-Quelle aktiviert. Erstes Deployment von `8fada1b` erfolgreich.
 - [x] Am HTTPS-Unterpfad alle 41 Dateien mit der lokalen Ausgabe abgeglichen. Firefox meldet „Offline verfügbar“, der Service Worker ist aktiv und die Schriften sind geladen.
 
-### 3. PWA und Updates
+### PWA und Updates
 
+- [x] Installationsbutton bei verfügbarem Browserangebot und manuellen iOS-Hinweis im Infodialog ergänzt.
+- [x] PWA-Icon und Splash-Screen nach Neuinstallation auf dem Handy geprüft. Beide werden wie gewünscht angezeigt.
 - [x] Android mit Chrome: Installation und Online-Nutzung erfolgreich.
 - [x] App unter iOS installiert und über den Home-Bildschirm gestartet.
 - [x] Android im Flugmodus erneut geprüft. Nach dem Update gelangen Neustart und PNG-Export. Mit Cache v21 zeigte Chrome im Flugmodus „Du bist offline“. Die Ursache auf dem Gerät ist offen. Lokal scheiterte v21 bei einer Startadresse mit Zusatzparametern. Mit v22 startete die Pages-Ausgabe in Firefox nach Abschalten des Testservers unter dem Projektpfad, mit `?source=home` und über `index.html`.
-- [ ] Entscheiden, ob ein Installationsbutton oder ein Installationshinweis sinnvoll ist.
 - [x] Unter iOS im Flugmodus über den Home-Bildschirm gestartet und ein PNG erfolgreich exportiert.
 - [x] Automatische Prüfung beim Start, nach 30 Minuten im Hintergrund und bei Rückkehr ins Netz umgesetzt. Cache-Wechsel mit geändertem App-Inhalt lokal getestet. Vorübergehende Build-Anzeige im Export.
 - [x] Erste Fassung mit Build-Anzeige auf einem installierten Gerät nach mehreren Anläufen bestätigt. Zweite Fassung am Platzhalter „Frack an, Bühne frei!“ im Überschriftenfeld erkennbar.
 - [x] Automatischer Wechsel auf Android ohne Neuinstallation bestätigt. Beim Neuladen wanderte „Weiter“ aus dem sichtbaren Bereich, bis die App erneut in den Vordergrund kam.
 - [x] Android-Test mit Build `bd9532cd454aa23e` bestanden. „Weiter“ ist nach dem Update ohne App-Wechsel wieder an der richtigen Stelle. Der Button bewegt sich beim Neuladen kurz. Das ist vorerst akzeptiert.
 
-### 4. Praxistests und Robustheit
-
-- [ ] Mehrere echte frackwürdig-Posts auf dem Handy erstellen und Probleme sowie fehlende Funktionen festhalten.
-- [ ] Auf Android und iOS Galerieauswahl, Zuschnitt, Bildschirmtastatur, feste Navigation und Moduswechsel im Hoch- und Querformat prüfen.
-- [ ] Auf beiden Plattformen PNG in der Galerie prüfen und das native Teilen testen, sofern verfügbar.
-- [ ] Auf schwächeren Geräten große Fotos, Live-Vorschau und lange Texte testen.
-- [ ] Fehlende Grafiken einzeln abfangen, damit die übrigen Funktionen nutzbar bleiben.
-
-### Feature-Backlog
-
-#### 5. Layoutlogik und freier Post
+### Freier Post
 
 - [x] Für „Freier Post“ Layoutvorlagen und Matching durch sechs dynamisch berechnete Grundvarianten ersetzen. Schrittnavigation, kontextabhängigen Schieberegler und Logoauswahl anpassen. Details und Abnahmekriterien in [LAYOUT_REFACTORING.md](LAYOUT_REFACTORING.md).
 - [x] Posttyp „Feed“ oder „Story“ unter „Layout“ für freie Posts wählen. Bildausschnitte bleiben pro Format erhalten.
-- [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
 - [x] [Freiform-Dekorationen](DECORATIONS.md) als optionalen vierten Schritt mit [31 Motiven](docs/dekorationen.html) umgesetzt.
-  - [ ] Später ergänzen – einzelne Dekorationen duplizieren.
-  - [ ] Später ergänzen – Änderungen an Dekorationen rückgängig machen und wiederholen.
-  - [ ] Später ergänzen – Dekorationen spiegeln.
   - [x] Das frackwürdig-Logo in vier Varianten unter „Deko → + → Logos“ ergänzt. Alle vier Varianten bleiben aufrecht. Das Kopfzeilenlogo bleibt unabhängig.
-- [ ] Zusätzliche Optionen für randlose Bilder klären.
-- [ ] Seitliche Ränder im Vollbild-Layout prüfen und ggf. anpassen. Mit Hinterlegung addieren sich Außenrand und Innenabstand des Textrechtecks und verringern die nutzbare Textbreite. Ohne Hinterlegung prüfen, wie die Textkanten optisch bündig mit dem Logo oben abschließen können.
-- [ ] Konfiguration der Schriftgrößen - manuell lassen oder smarte Logik implementieren?
-
-**Offene Ideen** sind noch nicht zur Umsetzung beschlossen.
-
-- [ ] Automatische Zwischenspeicherung des aktuellen Posts prüfen.
-- [ ] Textdekorationen wie Unterstreichungen, Textmarker und Rahmen besprechen.
-- [ ] Bedarf an quadratischen Posts (1:1) klären.
-
-#### 6. Moduswahl und Auftrittsankündigungen
-
-- [x] Infodialog mit Version, Release-Datum, Build, Offline-Status und manueller Updateprüfung auf der Startseite. Build-Anzeige im Export entfernt.
-
-- [x] Das Layout für die Auftrittsankündigung mit einem Beispielauftritt umsetzen und prüfen.
-
-- [x] Festlegen, welche Angaben aus der Auftrittsliste kommen und welche zentral vorgegeben werden.
-- [x] `public/data/auftritte.json` mit Beispieldaten für kommende Auftritte anlegen.
-- [x] Auswahl kommender Auftritte mit lokalem Datum und deutscher Zeitangabe umsetzen.
-- [x] Die Terminliste wird über das bestehende PWA-Update aktualisiert. Da sich die Termine voraussichtlich nur einmal im Jahr ändern, verzichten wir auf eine separate Online-Aktualisierung und die Anzeige des Aktualisierungsdatums.
-- [x] Ankündigung automatisch erstellen und vor dem Export optionale Änderungen in „Anpassen“ ermöglichen.
-- [x] Moduswahl mit „Auftrittsankündigung“ und „Freier Post“. Rückkehr zur Startseite verwirft den Post.
-
-
-#### 7. Kleinigkeiten
-
-Schnell behebbare Bugs und Mängel
-
-- [ ] Icon für PWA verbessern -> Pinguin größer machen.
-
-### Bereits erledigt · Freier Post
-
 - [x] „Foto unten · Randlos“ mit Foto unten über die gesamte Breite erstellen.
 - [x] „Foto oben · Randlos“ mit optionaler Logoüberlagerung und schaltbarer Hinterlegung erstellen.
 - [x] Textausrichtung, Vollbildposition, Hinterlegung, inverse Schrift und Textbearbeitung mit Live-Vorschau ergänzen.
 - [x] Längere Texte in „Nur Text“ ermöglichen.
 - [x] Namen der Layouts vereinheitlichen.
 - [x] Logo an den seitlichen Layouträndern ausrichten.
+
+### Moduswahl und Auftrittsankündigungen
+
+- [x] Infodialog mit Version, Release-Datum, Build, Offline-Status und manueller Updateprüfung auf der Startseite. Build-Anzeige im Export entfernt.
+- [x] Das Layout für die Auftrittsankündigung mit einem Beispielauftritt umsetzen und prüfen.
+- [x] Festlegen, welche Angaben aus der Auftrittsliste kommen und welche zentral vorgegeben werden.
+- [x] `public/data/auftritte.json` mit Beispieldaten für kommende Auftritte anlegen.
+- [x] Auswahl kommender Auftritte mit lokalem Datum und deutscher Zeitangabe umsetzen.
+- [x] Die Terminliste wird über das bestehende PWA-Update aktualisiert. Da sich die Termine voraussichtlich nur einmal im Jahr ändern, verzichten wir auf eine separate Online-Aktualisierung und die Anzeige des Aktualisierungsdatums.
+- [x] Ankündigung automatisch erstellen und vor dem Export optionale Änderungen in „Anpassen“ ermöglichen.
+- [x] Moduswahl mit „Auftrittsankündigung“ und „Freier Post“. Rückkehr zur Startseite verwirft den Post.

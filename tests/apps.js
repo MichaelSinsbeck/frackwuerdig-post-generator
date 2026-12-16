@@ -147,6 +147,32 @@ async function testAnnouncements(){
   mobile.width=390;
 }
 
+function testInstallation(){
+  const win=mobile.contentWindow;
+  const install=g("installApp");
+  const offer=()=>{
+    const event=new win.Event("beforeinstallprompt",{cancelable:true});
+    event.prompt=async()=>{calls++;return {outcome:"dismissed"};};
+    win.dispatchEvent(event);
+    return event.defaultPrevented && !install.hidden;
+  };
+  let calls=0;
+  check(install.hidden,"Kein Installationsangebot im eingebetteten Browser");
+  Object.defineProperty(win.navigator,"standalone",{value:true,configurable:true});
+  try{
+    check(!offer() && g("installHint").hidden,"Keine Installation in der gestarteten iOS-App");
+  }finally{
+    delete win.navigator.standalone;
+  }
+  check(offer(),"Installation im Infodialog verfügbar");
+  install.click();
+  install.click();
+  check(calls===1 && install.hidden,"Einmalige Installationseinladung nach Abbruch verbraucht");
+  check(offer(),"Neues Angebot nach Abbruch");
+  win.dispatchEvent(new win.Event("appinstalled"));
+  check(install.hidden && g("installHint").hidden,"Keine Installationsoption nach Installation");
+}
+
 async function test(){
   await wait(()=>g("choose")&&!g("choose").disabled,"Start");
   await testFreePost(check);
@@ -159,6 +185,7 @@ async function test(){
   }
   mobile.width=390;
   g("info").click();
+  testInstallation();
   check(g("about").open && g("version").textContent && g("released").dateTime,"Release-Information");
   if("serviceWorker" in mobile.contentWindow.navigator){
     await wait(()=>!g("checkUpdate").disabled,"Updateprüfung verfügbar");

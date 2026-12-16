@@ -40,7 +40,7 @@ Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy 
 ## Generator aktualisieren
 
 1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v27` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v29` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
@@ -85,6 +85,8 @@ Eine Terminkarte öffnet direkt den Export. „Bearbeiten“ unter der Vorschau 
 Die Texte in [index.html](apps/post-generator/index.html) stehen unter dem Kommentar „Startseite: Texte der Moduswahl“. Die Überschrift und der einleitende Satz stehen vor den Karten. Je Karte enthält `cardText` den Titel und die Beschreibung. `&shy;` erlaubt einen Zeilenumbruch im langen Titel. Beide Karten öffnen ihren jeweiligen Arbeitsablauf.
 
 Der Pfeil in der Moduszeile und „Neuen Post erstellen“ führen zur Startseite und verwerfen alle Eingaben. Die Navigation innerhalb des freien Posts behält die Eingaben.
+
+Unter ⓘ erscheint **App installieren**, sobald der Browser die Installation anbietet. Nach einem Abbruch kann der Button erst bei einem neuen Angebot wieder erscheinen. Auf iPhone und iPad erklärt ein Hinweis den Weg über Safari. Beim Start vom Home-Bildschirm bleibt der Hinweis verborgen. In einem normalen Safari-Tab kann er auch nach der Installation erscheinen.
 
 ## Neue Version veröffentlichen
 

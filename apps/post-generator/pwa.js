@@ -2,7 +2,50 @@
 const build="lokal";
 const pause=30*60*1000;
 
+function setupInstallation(){
+  const button=document.getElementById("installApp");
+  const hint=document.getElementById("installHint");
+  const error=document.getElementById("installError");
+  const standalone=matchMedia("(display-mode: standalone)");
+  // iPadOS kann sich im Desktopmodus als Mac melden.
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  let pending,installed=false;
+  function refresh(){
+    const inApp=installed || standalone.matches || navigator.standalone===true;
+    button.hidden=inApp || !pending;
+    hint.hidden=inApp || !ios || !!pending;
+    error.textContent="";
+  }
+  window.addEventListener("beforeinstallprompt",event=>{
+    event.preventDefault();
+    pending=event;
+    refresh();
+  });
+  window.addEventListener("appinstalled",()=>{
+    installed=true;
+    pending=null;
+    refresh();
+  });
+  button.onclick=async()=>{
+    if(!pending || button.hidden) return;
+    // Der Browser erlaubt pro Ereignis nur einen Aufruf, auch bei Abbruch.
+    const request=pending;
+    pending=null;
+    refresh();
+    try{
+      await request.prompt();
+    }catch{
+      error.textContent="Installation konnte nicht gestartet werden. Versuche es über das Browsermenü.";
+    }
+  };
+  standalone.addEventListener("change",refresh);
+  window.addEventListener("pageshow",refresh);
+  refresh();
+}
+
 export function setupUpdates(hasWork){
+  setupInstallation();
   const workers=navigator.serviceWorker;
   const button=document.getElementById("checkUpdate");
   const status=document.getElementById("offline");
