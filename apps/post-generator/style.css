@@ -63,7 +63,7 @@ footer .primary{flex:1}
 
 #removePhoto::before{content:"";position:absolute;inset:-8px}
 
-#adjustments h3,#eventForm h3{margin:6px 0 9px;font-size:19px}
+#adjustments h3{margin:6px 0 9px;font-size:19px}
 
 
 #logoMode button:last-of-type{flex:1.42}
