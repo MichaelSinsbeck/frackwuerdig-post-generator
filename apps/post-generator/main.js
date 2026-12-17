@@ -36,31 +36,57 @@ function input(){
   for(const key of Object.keys(roles)){
     if(active.has(key)) data[key]=$(key).value.trim();
   }
-  if(active.has("foto") && photo) data.foto={crop};
+  if(photo) data.foto={crop};
   return data;
 }
 
-const toggles=$("elements").querySelectorAll("[data-field]");
+const optionalTexts=$("elements").querySelectorAll(".addText");
+function fieldError(field,message){
+  const hint=$(field.id+"Error");
+  if(hint.textContent===message) return;
+  hint.textContent=message;
+  field.setAttribute("aria-invalid",String(!!message));
+  if(message) field.setAttribute("aria-describedby",hint.id);
+  else field.removeAttribute("aria-describedby");
+}
+function clearTextErrors(){
+  fieldError($("ueberschrift"),"");
+}
+$("ueberschrift").oninput=clearTextErrors;
+
+function setOptionalText(add,visible){
+  const key=add.getAttribute("aria-controls");
+  const heading=$(key).labels[0].parentElement;
+  add.hidden=visible;
+  heading.hidden=$(key).hidden=!visible;
+  if(visible) active.add(key);
+  else{
+    active.delete(key);
+    $(key).value="";
+  }
+}
 function resetFields(){
+  clearTextErrors();
   active.clear();
-  for(const toggle of toggles) if(toggle.defaultChecked) active.add(toggle.dataset.field);
+  active.add("ueberschrift");
+  for(const add of optionalTexts) setOptionalText(add,false);
   updateInput();
 }
-for(const toggle of toggles){
-  toggle.onchange=()=>{
-    const key=toggle.dataset.field;
-    if(toggle.checked) active.add(key); else active.delete(key);
-    updateInput();
+for(const add of optionalTexts){
+  const field=$(add.getAttribute("aria-controls"));
+  const label=field.labels[0];
+  add.onclick=()=>{
+    setOptionalText(add,true);
+    field.focus();
+  };
+  label.parentElement.querySelector("button").onclick=()=>{
+    if(field.value.trim() && !confirm(label.textContent+" und den eingegebenen Text entfernen?")) return;
+    setOptionalText(add,false);
+    add.focus();
     note();
   };
 }
 function updateInput(){
-  for(const toggle of toggles){
-    const key=toggle.dataset.field;
-    toggle.checked=active.has(key);
-    if(roles[key]) $(key).hidden=!toggle.checked;
-  }
-  $("upload").hidden=!active.has("foto");
   $("thumb").hidden=!photo;
   if(photo){
     const mini=$("mini");
@@ -76,7 +102,6 @@ function updateInput(){
 $("removePhoto").onclick=()=>{
   request++;picking=false;photo=crop=undefined;
   clearLayoutCrops();
-  active.delete("foto");
   updateInput();note();
 };
 let picking=false;
@@ -336,7 +361,13 @@ $("manual").onclick=()=>{
   const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
   editEvent({titel:"",datum:today,typ:"Improshow"},$("manual"));
 };
-$("eventForm").oninput=$("eventForm").onchange=drawEvent;
+let eventEdited=false;
+const editedTitles=new Set();
+$("eventForm").oninput=$("eventForm").onchange=e=>{
+  if(e.target===$("eventTitle")) editedTitles.add(returnCard);
+  eventEdited=true;
+  drawEvent();
+};
 $("eventForm").onsubmit=e=>e.preventDefault();
 
 async function editEvent(event,card){
@@ -367,16 +398,18 @@ function drawEvent(){
   drafts.set(returnCard,draft);
   $("eventPercent").textContent=draft.scale+" %";
   const title=draft.titel.trim();
+  fieldError($("eventTitle"),!title && (returnCard!==$("manual") || editedTitles.has(returnCard)) ? "Gib einen Titel ein." : "");
+  fieldError($("eventDate"),"");
   post=undefined;
   note();
   try{
     const preview=announcement($("preview"),app.ci,{...draft,titel:title || $("eventTitle").placeholder});
     if(title) post=preview;
-    else if(returnCard!==$("manual") || draft.titel) note("Gib einen Titel ein.",true);
     $("preview").hidden=false;
   }catch(error){
     $("preview").hidden=true;
-    report(error);
+    const field=$("eventDate").validity.valid ? $("eventTitle") : $("eventDate");
+    fieldError(field,error.message);
   }
   updateEventNavigation();
 }
@@ -401,12 +434,17 @@ function render(canvas,texts={}){
   return {canvas,scene,t,state,key,groups,options,guideY,hasOverlay,source:()=>scene.commands.find(c=>c.image===photo)};
 }
 function choose(target){
+  clearTextErrors();
+  note();
   if(picking){
     note("Das Foto wird noch geladen.");
     return;
   }
-  if(!Object.keys(roles).some(key=>active.has(key) && $(key).value.trim())){
-    note("Gib mindestens einen Text ein.",true);
+  const field=$("ueberschrift");
+  if(!field.value.trim()){
+    fieldError(field,"Gib eine Überschrift ein.");
+    field.focus();
+    field.scrollIntoView({block:"nearest"});
     return;
   }
   try{
@@ -517,7 +555,10 @@ async function exportPost(share){
     if(filename) blob=await printResolution(blob);
     const name=filename ?? "frackwürdig-"+t.id+(state.postType==="story"?"-story":"")+".png";
     if(share) await navigator.share({files:[new File([blob],name,{type:blob.type})]});
-    else download(blob,name);
+    else{
+      download(blob,name);
+      if(step===2 && post?.canvas===canvas) note("Download gestartet.");
+    }
   }catch(e){if(e.name!=="AbortError") report(e);}
 }
 $("png").onclick=()=>exportPost(false);
@@ -535,6 +576,10 @@ function openEditor(isEvent){
   $("homeBack").focus({preventScroll:true});
 };
 $("homeBack").onclick=()=>{
+  const edited=eventMode ? eventEdited : photo || state.layers.length>1 ||
+    Object.keys(roles).some(key=>$(key).value.trim());
+  if(edited && !confirm("Post verwerfen und zur Startseite zurückkehren? Deine Änderungen gehen verloren.")) return;
+  eventEdited=false;
   request++;picking=false;
   const origin=eventMode?"announcement":"freePost";
   eventMode=false;
@@ -542,6 +587,7 @@ $("homeBack").onclick=()=>{
   eventScroll=0;
   returnCard=undefined;
   drafts.clear();
+  editedTitles.clear();
   $("preview").hidden=false;
   photo=crop=post=undefined;
   state=initialState();
@@ -560,7 +606,7 @@ $("homeBack").onclick=()=>{
 resetFields();
 const applyUpdate=setupUpdates(()=>eventMode || state.postType!=="feed" || step!==0 || state.layers.length>1 || picking || photo ||
   Object.keys(roles).some(key=>$(key).value) ||
-  [...toggles].some(toggle=>toggle.checked!==toggle.defaultChecked));
+  active.size>1);
 studio().then(value=>{
   app=value;
   page(0);

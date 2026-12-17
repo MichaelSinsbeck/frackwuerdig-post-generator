@@ -60,7 +60,9 @@ Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Sei
 
 ## Freier Post
 
-Unter **Inhalte** gibst du Texte ein, wählst optional ein Foto und legst Feed oder Story fest. Unter **Gestalten** siehst du die Vorschau über den Bereichen Layout, Foto, Text und Deko. Über das Symbol rechts neben der Vorschau kannst du den ganzen Post vergrößern. Mit einem Tipp an eine beliebige Stelle oder der Escape-Taste kehrst du an dieselbe Stelle in den Einstellungen zurück. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“ und „Randlos“, die Texthinterlegung bei „Vollbild“.
+Unter **Inhalte** gibst du die Überschrift ein und wählst Feed oder Story. Unterüberschrift, Fließtext und Foto kannst du hinzufügen. Über den Papierkorb entfernst du ein optionales Textfeld samt Inhalt. Unter **Gestalten** siehst du die Vorschau über den Bereichen Layout, Foto, Text und Deko. Über das Symbol rechts neben der Vorschau kannst du den ganzen Post vergrößern. Mit einem Tipp an eine beliebige Stelle oder der Escape-Taste kehrst du an dieselbe Stelle in den Einstellungen zurück. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“ und „Randlos“, die Texthinterlegung bei „Vollbild“.
+
+Unter **Inhalte** und bei **Klassisch** kannst du den Bildausschnitt frei ziehen. Bei **Randlos** und **Vollbild** gibt das Layout das Seitenverhältnis vor.
 
 Bei **Randlos** gestaltest du die Fotokante zum Text. Liegt das Foto zwischen Logobalken und Text, gilt deine Auswahl für beide Kanten. Der Bildausschnitt bleibt im Editor rechteckig. Schnitte blenden nur Teile des Fotos am Rand aus. Mit „Ohne“ siehst du wieder den ganzen Ausschnitt.
 
@@ -86,7 +88,7 @@ Eine Terminkarte öffnet direkt den Export. „Bearbeiten“ unter der Vorschau 
 
 Die Texte in [index.html](apps/post-generator/index.html) stehen unter dem Kommentar „Startseite: Texte der Moduswahl“. Die Überschrift steht vor den Karten. Je Karte enthält `cardText` den Titel und die Beschreibung. `&shy;` erlaubt einen Zeilenumbruch im langen Titel. Beide Karten öffnen ihren jeweiligen Arbeitsablauf.
 
-Das Haus links neben den Schritten führt zur Startseite und verwirft alle Eingaben. Die Navigation innerhalb des freien Posts behält die Eingaben.
+Über das Haus kehrst du zur Startseite zurück. Bei eigenen Inhalten fragt die App vorher, ob du den Post verwerfen möchtest. Die Navigation innerhalb des freien Posts behält die Eingaben.
 
 Unter ⓘ erscheint **App installieren**, sobald der Browser die Installation anbietet. Nach einem Abbruch kann der Button erst bei einem neuen Angebot wieder erscheinen. Auf iPhone und iPad erklärt ein Hinweis den Weg über Safari. Beim Start vom Home-Bildschirm bleibt der Hinweis verborgen. In einem normalen Safari-Tab kann er auch nach der Installation erscheinen.
 

@@ -1,4 +1,4 @@
-:root{--surface:#fcfaf8;--panel:#ebe8e1;--panel-shadow:12px -3px #292f3336;--edge:clamp(16px,4.6vw,28px);--indent:36px;background:#eeeae6;color:#202122}
+:root{--surface:#fcfaf8;--panel:#ebe8e1;--panel-shadow:12px -3px #292f3336;--edge:clamp(16px,4.6vw,28px);background:#eeeae6;color:#202122}
 body{max-width:580px;height:100vh;height:100dvh;overflow:hidden;margin:auto;background:var(--surface);box-shadow:0 0 28px #292f3310}
 button{min-height:42px;font-weight:400;border-color:#989898}
 button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -16,25 +16,25 @@ h1{font-size:clamp(21px,6.1vw,30px);letter-spacing:-.04em;line-height:1.24;margi
 section>p{color:#49494c;font-size:clamp(14px,3.8vw,16px);line-height:1.32}
 #elements{margin-top:14px}
 #elements label{min-height:39px;display:flex;align-items:center;font-size:clamp(16px,4.25vw,19px);font-weight:bold;cursor:pointer;letter-spacing:-.025em}
-#elements label span{margin-left:calc(var(--indent) - 23px)}
-#elements input[type=checkbox]{appearance:none;display:grid;place-items:center;margin:0;width:23px;height:22px;border:1px solid #999;border-radius:5px;background:white;flex:none;cursor:pointer}
-#elements input:checked{background:linear-gradient(125deg,#ffda70,#f6bd36);border-color:#f7bd33}
-#elements input:checked:after{content:"";width:12px;height:6px;border:solid #161616;border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
-#elements input:disabled{opacity:1;cursor:default}
-#elements textarea{width:calc(100% - var(--indent));margin:0 0 5px var(--indent);border:1px solid #959595;background:transparent;font:400 16px/1.26 Lexend,sans-serif;letter-spacing:-.025em;padding:6px 9px;border-radius:8px;resize:none;field-sizing:content;min-height:35px}
+#elements .addText{display:flex;width:100%;justify-content:flex-start;min-height:44px;padding:0;gap:9px;border:0;background:transparent;color:#50585c;font-size:clamp(14px,4vw,15px);font-weight:400;text-align:left}
+.addText span{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--gold);color:var(--ink)}
+.addText span::before,.addText span::after{content:"";grid-area:1/1;width:10px;height:2px;background:currentColor}
+.addText span::after{transform:rotate(90deg)}
+#elements .addText:is(:hover,:focus-visible){color:var(--ink)}
+#elements .addText:focus-visible{outline:2px solid var(--ink)}
+.textHeading{display:flex;align-items:center;justify-content:space-between}
+.textHeading button{width:44px;min-height:44px;padding:0;border:0}
+.textHeading svg{width:18px;height:18px}
+.textHeading button:hover{color:#a52c08}
+#elements textarea{width:100%;margin:0 0 5px;border:1px solid #959595;background:white;font:400 16px/1.26 Lexend,sans-serif;letter-spacing:-.025em;padding:6px 9px;border-radius:8px;resize:none;field-sizing:content;min-height:35px}
 #elements textarea::placeholder{color:#686868;opacity:1}
 #elements #kommentar{min-height:90px}
 .photoLabel{margin-top:18px;border-top:1px solid #c5c5c5;padding:12px 0}
-#upload{margin-left:var(--indent);display:flex;align-items:center;justify-content:space-between;gap:12px}
+#upload{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #pick{padding:9px 12px;font-size:14px;white-space:nowrap;gap:9px}
 #thumb{position:relative;width:39%;max-width:168px}
 #crop #selection{max-height:calc(94dvh - 180px);margin:0 auto;min-height:0;object-fit:contain}
 #ratios{display:flex;justify-content:center;align-items:center;font-size:14px;min-height:42px}
-#ratios button{flex:1;padding:0;border-radius:0;font-size:clamp(12px,3.7vw,15px)}
-#ratios button:first-child{border-radius:8px 0 0 8px}
-#ratios button:last-child{border-radius:0 8px 8px 0}
-#ratios button+button{border-left:0}
-#ratios button[aria-pressed=true]{background:var(--ink);color:white}
 #cropAgain{padding:0;border:none;width:100%;display:block;font-size:12px;color:#505050;line-height:2}
 #mini{display:block;width:100%;aspect-ratio:1.55;object-fit:contain;background:#292f330a;border-radius:9px}
 #removePhoto{position:absolute;right:-5px;top:-8px;background:#505050;color:white;border:1px solid #fff9;border-radius:50%;font:24px/1 Arial;width:26px;height:26px;min-height:0;padding:0}
@@ -50,7 +50,7 @@ footer .primary{flex:1}
 .balanceRow,#balanceEnds{display:flex;align-items:center;justify-content:space-between}
 .balanceRow label{font-weight:bold;font-size:15px}
 #balanceEnds,#resetBalance{font-size:13px}
-#resetBalance{border:0;text-decoration:underline;padding:0}
+#resetBalance{border:0;text-decoration:underline;padding:0 8px;min-height:44px}
 #balance{display:block;width:100%;margin:0;accent-color:var(--ink);height:26px}
 #balanceEnds{margin-bottom:12px}
 #photoMode button{flex:1}
@@ -59,7 +59,7 @@ footer .primary{flex:1}
 #guide{position:fixed;pointer-events:none;height:2px;background:var(--gold);box-shadow:0 0 0 1px #0009;transform:translateY(-50%)}
 #preview{display:block;margin:16px auto;width:100%;object-fit:contain}
 #recrop{width:100%}
-@media(max-width:365px){:root{--indent:31px}#pick{font-size:13px;padding:7px;gap:4px}#pick svg{width:17px}#upload{gap:9px}}
+@media(max-width:365px){#pick{font-size:13px;padding:7px;gap:4px}#pick svg{width:17px}#upload{gap:9px}}
 
 #removePhoto::before{content:"";position:absolute;inset:-8px}
 
@@ -276,3 +276,23 @@ main{height:100%;display:flex;flex-direction:column}
 .tool::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}
 .tool+.tool{margin-top:8px}
 #percent{float:right}
+
+.steps{counter-reset:step}
+.steps button{counter-increment:step}
+.steps button::before{content:counter(step) ". "}
+.steps button.done::before{content:"✓ ";color:var(--gold)}
+#postType button,#photoMode button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+#postType button::before,#photoMode button::before{content:"";box-sizing:border-box;border:1.5px solid currentColor;border-radius:2px;width:20px;height:25px}
+#postType [value=story]::before{width:15px;height:27px}
+#photoMode button{flex:1;flex-direction:column;gap:4px;padding:7px 0}
+#photoMode button::before{
+  --photo:linear-gradient(currentColor 0 0) 50% 85% / 74% 46%;
+  background:linear-gradient(currentColor 0 0) 25% 16% / 65% 2px,
+    linear-gradient(currentColor 0 0) 20% 30% / 42% 1px,var(--photo);
+  background-repeat:no-repeat
+}
+#photoMode [value=edge]::before{--photo:linear-gradient(currentColor 0 0) bottom / 100% 52%}
+#photoMode [value=full]::before{--photo:linear-gradient(135deg,transparent 45%,currentColor 46%) center / 100% 100%}
+.fieldError{display:block;color:#a52c08;font-size:14px;font-weight:400;margin:4px 0 8px}
+.fieldError:empty{display:none}
+[aria-invalid=true]{outline:2px solid #a52c08}

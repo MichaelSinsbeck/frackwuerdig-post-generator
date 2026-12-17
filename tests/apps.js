@@ -37,7 +37,7 @@ function upload(input,file){
   input.files=files.files;
   input.dispatchEvent(new Event("change"));
 }
-const clickField=key=>g("elements").querySelector('[data-field="'+key+'"]').click();
+const addField=key=>g("elements").querySelector('[aria-controls="'+key+'"]').click();
 async function testAnnouncements(){
   const ctx=mobile.contentDocument.createElement("canvas").getContext("2d");
   let initialSize;
@@ -98,7 +98,7 @@ async function testAnnouncements(){
       set(g("eventScale"),85,"input");
       check(preview()!==edited && g("eventPercent").textContent==="85 %","Schriftgröße");
       set(g("eventTitle"),"X".repeat(100),"input");
-      check(steps[2].disabled && g("toExport").disabled && g("message").textContent,"Überlauf");
+      check(steps[2].disabled && g("toExport").disabled && g("eventTitleError").textContent,"Überlauf");
       set(g("eventTitle"),"Abend\nmit Impro","input");
     }
     g("back").click();
@@ -115,9 +115,12 @@ async function testAnnouncements(){
   check(!footer.hidden && g("toExport").disabled && steps[2].disabled && !g("preview").hidden,"Platzhalter nur in Vorschau");
   set(g("eventTitle"),"  ","input");
   check(g("toExport").disabled && steps[2].disabled,"Leerzeichen reichen nicht");
+  set(g("eventTitle"),"","input");
+  check(g("eventTitleError").textContent,"Fehlender Titel direkt am Feld");
   set(g("eventDate"),"");
   set(g("eventTitle"),"Frack / Bühne");
   check(g("toExport").disabled && steps[2].disabled,"Datum erforderlich");
+  check(g("eventDateError").textContent && !g("eventTitleError").textContent,"Fehlendes Datum direkt am Feld");
   set(g("eventDate"),"2028-02-29");
   set(g("eventType"),"Improlangform");
   check(!g("toExport").disabled && !steps[2].disabled,"Gültige manuelle Angaben");
@@ -215,19 +218,26 @@ async function test(){
     check(g("updateStatus").textContent==="Die App ist aktuell.","Manuelle Updateprüfung");
   }
   g("closeInfo").click();
+  mobile.contentWindow.confirm=()=>true;
   await testAnnouncements();
   g("freePost").click();
   check(g("homeBack").parentElement.offsetHeight<=52,"Kompakte Navigation ohne Modustitel");
   check(g("kommentar").placeholder.includes("gibt.\n\nImprovisationstheater") && !g("kommentar").value,
     "Fließtext zeigt zwei Beispielabsätze ohne Eingabe");
-  g("ueberschrift").value="Verwerfen";
-  clickField("foto");
+  g("choose").click();
+  check(g("ueberschriftError").textContent && mobile.contentDocument.activeElement===g("ueberschrift"),"Hinweis und Fokus bei fehlendem Text");
+  set(g("ueberschrift"),"Verwerfen","input");
+  check(!g("ueberschriftError").textContent,"Hinweis nach Eingabe entfernt");
+  mobile.contentWindow.confirm=()=>false;
+  g("homeBack").click();
+  check(!g("editor").hidden && g("ueberschrift").value==="Verwerfen","Verwerfen abgebrochen");
+  mobile.contentWindow.confirm=()=>true;
   g("homeBack").click();
   check(!g("home").hidden && g("editor").hidden,"Zurück zur Moduswahl");
   g("freePost").click();
   check(!g("ueberschrift").value && !g("editor").hidden,"Eingaben verworfen");
   check(mobile.contentDocument.documentElement.scrollWidth<=390,"Überbreite Eingabe");
-  const defaults=()=>Array.from(g("elements").querySelectorAll("input:checked"),el=>el.dataset.field).join() === "ueberschrift,foto"
+  const defaults=()=>!g("elements").querySelector("input[type=checkbox]") && g("ueberschrift").required
     && g("unterueberschrift").hidden && g("kommentar").hidden && !g("upload").hidden;
   check(defaults(),"Nur Überschrift und Foto beim Start");
   // Nach einem PWA-Update kann die sichtbare Höhe kleiner als 100dvh sein.
@@ -260,7 +270,6 @@ async function test(){
     g(id).click();
     await closed;
   };
-  clickField("foto");
   g("ueberschrift").value="Impro";
   g("choose").click();
   check(textSelected("align","left") && !textButton("position","start"),"Textpost links ohne Vollbildoptionen");
@@ -276,8 +285,20 @@ async function test(){
   set(draft("ueberschrift"),"Zeile\n".repeat(40),"input");
   await wait(()=>g("applyTexts").disabled && g("textWarning").textContent,"Zeilenüberlauf im Dialog");
   await closeText("cancelTexts");
-  g("back").click();clickField("foto");
-  for(const key of ["unterueberschrift","kommentar"]) clickField(key);
+  g("back").click();
+  for(const key of ["unterueberschrift","kommentar"]){
+    addField(key);
+    const field=g(key),remove=field.labels[0].parentElement.querySelector("button");
+    check(!field.hidden && mobile.contentDocument.activeElement===field,"Optionales Feld aktiv "+key);
+    field.value="Test";
+    mobile.contentWindow.confirm=()=>false;
+    remove.click();
+    check(!field.hidden && field.value==="Test","Text behalten "+key);
+    mobile.contentWindow.confirm=()=>true;
+    remove.click();
+    check(field.hidden && !field.value,"Text entfernt "+key);
+    addField(key);
+  }
   mobile.width=320;mobile.height=480;
   const footerVisible=id=>g(id).getBoundingClientRect().bottom<=mobile.clientHeight && g(id).offsetHeight>0;
   g("entry").scrollTop=800;
@@ -313,10 +334,13 @@ async function test(){
     if(key==="postType") g("choose").click();
   };
   const png=()=>g(g("toolDialog").open?"toolPreview":"preview").toDataURL();
-  clickField("ueberschrift");
-  g("kommentar").value="Nur Fließtext";
+  g("ueberschrift").value="  ";
+  g("kommentar").value="Fließtext";
   nav[2].click();
-  check(!g("png").hidden && g("photoSettings").hidden,"Direktexport ohne Überschrift oder Foto");
+  check(!g("entry").hidden && g("ueberschriftError").textContent,"Kein Export ohne Überschrift");
+  g("ueberschrift").value="Impro";
+  nav[2].click();
+  check(!g("png").hidden && g("photoSettings").hidden,"Direktexport ohne Foto");
   check(nav[0].getBoundingClientRect().left-g("homeBack").getBoundingClientRect().right>=24,"Abstand zwischen Haus und Schritten");
   check([...nav].every(button=>Math.abs(button.clientWidth-nav[0].clientWidth)<=1),"Gleich breite Schritte");
   check(nav.length===3 && nav[1].textContent==="Gestalten","Drei Schritte für freie Posts");
@@ -374,7 +398,6 @@ async function test(){
   mobile.width=390;mobile.height=844;
   select("postType","feed");
   nav[0].click();
-  clickField("ueberschrift");
   for(const key of ["ueberschrift","unterueberschrift","kommentar"]) g(key).value=fixture[key];
   upload(g("file"),new File([await (await fetch("fixtures/testbild.svg")).blob()],"foto.svg",{type:"image/svg+xml"}));
   await wait(()=>!g("thumb").hidden,"Bildübernahme");
@@ -386,7 +409,7 @@ async function test(){
   };
   g("cropAgain").click();
   checkEditor("crop");
-  check(g("ratios").children.length===6 && g("ratios").firstChild.textContent==="Frei","Grundzuschnitt mit Formatwahl");
+  check(!g("ratios").children.length && g("ratios").textContent==="Seitenverhältnis frei","Freier Grundzuschnitt");
   const selection=g("selection");
   function dragCrop(from,to,vertical=false){
     const rect=selection.getBoundingClientRect();
@@ -457,11 +480,12 @@ async function test(){
   check(g("guide").hidden && png()===withGuide,"Linie außerhalb der Exportfläche");
 
   g("recrop").click();
-  check(g("ratios").children.length===6 && g("ratios").firstChild.textContent==="Frei","Klassisch mit freiem Zuschnitt");
-  g("ratios").children[2].click();
+  check(!g("ratios").children.length && g("ratios").textContent==="Seitenverhältnis frei","Klassisch mit freiem Zuschnitt");
+  dragCrop(0,.15);
+  const freeCrop=selection.toDataURL();
   await closeCrop("apply");
   g("recrop").click();
-  check(g("ratios").children[2].getAttribute("aria-pressed")==="true","Klassisches Format erhalten");
+  check(selection.toDataURL()===freeCrop,"Klassisches Format erhalten");
   await closeCrop("cancel");
   const beforeScale=png();
   set(g("scale"),85,"input");
@@ -508,6 +532,8 @@ async function test(){
   check(png()===combined,"Abbrechen erhält zuvor übernommene Effekte");
   check(combined!==firstCrop,"Kante, Befestigung und Drehung zusammen");
   g("editTexts").click();
+  set(draft("ueberschrift")," ","input");
+  check(g("applyTexts").disabled,"Überschrift trotz optionaler Texte erforderlich");
   set(draft("ueberschrift"),"Eins\nZwei\nDrei","input");
   await closeText("applyTexts");
   check(g("ueberschrift").value==="Eins\nZwei\nDrei" && png()!==combined,"Text übernehmen");
@@ -559,7 +585,7 @@ async function test(){
   check(png()!==plain,"Starke Hinterlegung");
   const coverBefore=png();
   g("recrop").click();
-  check(!g("ratios").children.length && g("ratios").textContent.includes("4:5"),"Vollbild mit festem Format");
+  check(!g("ratios").children.length && g("ratios").textContent==="Seitenverhältnis fest","Vollbild mit festem Format");
   dragCrop(.5,.6);
   await closeCrop("apply");
   const coverAfter=g("preview").toDataURL();
@@ -574,6 +600,7 @@ async function test(){
   try{
     g("png").click();
     await wait(()=>url,"PNG-Link");
+    check(g("message").textContent==="Download gestartet.","Download bestätigt");
     const result=await (await fetch(url)).blob();
     const decoded=await createImageBitmap(result);
     check(result.type==="image/png" && decoded.width===1080 && decoded.height===1350,"PNG-Datei");
@@ -608,7 +635,7 @@ async function test(){
     }
 
     g("recrop").click();
-    check(g("ratios").textContent.includes("9:16"),"Vollbildzuschnitt für Story");
+    check(g("ratios").textContent==="Seitenverhältnis fest","Vollbildzuschnitt für Story");
     dragCrop(.5,.4);
     await closeCrop("apply");
     const story=png();
@@ -653,6 +680,10 @@ async function test(){
   g("freePost").click();
   check(!g("entry").hidden && !g("ueberschrift").value && g("thumb").hidden,"Neuer Post");
   check(defaults(),"Vorauswahl für neuen Post");
+  upload(g("file"),new File([await (await fetch("fixtures/testbild.svg")).blob()],"foto.svg",{type:"image/svg+xml"}));
+  await wait(()=>!g("thumb").hidden,"Neues Foto");
+  g("removePhoto").click();
+  check(g("thumb").hidden && g("pick").offsetWidth && !g("elements").querySelector('[data-field="foto"]'),"Fotoauswahl nach Entfernen sichtbar");
   output.textContent="OK · "+count+" Prüfungen";
 }
 test().catch(error=>{output.textContent="Fehler: "+error.message+" "+error.stack;});

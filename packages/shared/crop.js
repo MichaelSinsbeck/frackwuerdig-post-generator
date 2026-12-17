@@ -7,32 +7,9 @@ export function editCrop(image, initial, commit, fixed) {
   const factor = Math.min(1,1400/Math.max(image.naturalWidth,image.naturalHeight));
   const w = canvas.width = Math.max(1,Math.round(image.naturalWidth*factor));
   const h = canvas.height = Math.max(1,Math.round(image.naturalHeight*factor));
-  let box = {...(initial ?? full())}, ratio = 0, drag;
-  const segments = $("ratios");
-  const relative = image.naturalHeight/image.naturalWidth;
-  let preset=box.preset ?? "Frei";
-  segments.replaceChildren();
-  const choices={"Frei":0,"1:1":1,"3:4":3/4,"4:3":4/3,"4:5":4/5,"16:9":16/9};
-  if (fixed) {
-    ratio=fixed*relative;
-    const label=fixed===9/16?"9:16":Object.keys(choices).find(key=>Math.abs(choices[key]-fixed)<1e-8);
-    segments.textContent="Festes Bildformat · "+(label ?? fixed.toLocaleString("de-DE",{maximumFractionDigits:3})+" : 1");
-  } else {
-    ratio=choices[preset]*relative;
-    for(const [label,value] of Object.entries(choices)){
-      const button=document.createElement("button");
-      button.textContent=label;
-      button.setAttribute("aria-pressed",label===preset);
-      button.onclick=()=>{
-        if(label===preset) return;
-        preset=label;
-        ratio=value*relative;
-        for(const el of segments.children) el.setAttribute("aria-pressed",el===button);
-        if(ratio) fitPreset();
-      };
-      segments.append(button);
-    }
-  }
+  let box = {...(initial ?? full())}, drag;
+  const ratio = fixed ? fixed*image.naturalHeight/image.naturalWidth : 0;
+  $("ratios").textContent = fixed ? "Seitenverhältnis fest" : "Seitenverhältnis frei";
   function display() {
     const {x,y,width,height} = box;
     const left=x*w, top=y*h;
@@ -50,13 +27,6 @@ export function editCrop(image, initial, commit, fixed) {
       const dx=(sx ? 6 : 14)*unit, dy=(sy ? 6 : 14)*unit;
       ctx.fillRect(x*w-dx,y*h-dy,2*dx,2*dy);
     }
-  }
-  function fitPreset(){
-    const width=Math.min(1,ratio),height=width/ratio;
-    const x=limit(box.x+(box.width-width)/2,1-width);
-    const y=limit(box.y+(box.height-height)/2,1-height);
-    box={x,y,width,height};
-    display();
   }
   function point(e) {
     const r=canvas.getBoundingClientRect();
@@ -129,7 +99,6 @@ export function editCrop(image, initial, commit, fixed) {
   dialog.returnValue="";
   dialog.onclose=()=>{
     if(dialog.returnValue!=="apply") return;
-    if(!fixed) box.preset=preset;
     commit(box);
   };
   dialog.showModal();

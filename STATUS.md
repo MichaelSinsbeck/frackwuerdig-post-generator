@@ -1,6 +1,6 @@
-# Projektstand · 16. Dezember 2026
+# Projektstand · 17. Dezember 2026
 
-Der letzte Release ist `v0.9.0` (Commit `1fc7f05`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.10.0` (Commit `4c28f19`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -16,10 +16,24 @@ Der letzte Release ist `v0.9.0` (Commit `1fc7f05`). Im Arbeitsstand bleibt der P
 ### Praxistests und Robustheit
 
 - [ ] Mehrere echte frackwürdig-Posts auf dem Handy erstellen und Probleme sowie fehlende Funktionen festhalten.
+- [ ] Gruppenmitglieder ohne vorherige Erklärung einen freien Post und eine Auftrittsankündigung erstellen lassen. Beobachten, wo sie zögern, Funktionen übersehen oder Hilfe brauchen.
 - [ ] Auf Android und iOS Galerieauswahl, Zuschnitt, Bildschirmtastatur, feste Navigation und Moduswechsel im Hoch- und Querformat prüfen.
 - [ ] Auf beiden Plattformen PNG in der Galerie prüfen und das native Teilen testen, sofern verfügbar.
 - [ ] Auf schwächeren Geräten große Fotos, Live-Vorschau und lange Texte testen.
 - [ ] Fehlende Grafiken einzeln abfangen, damit die übrigen Funktionen nutzbar bleiben.
+
+### UI/UX
+
+- [ ] Über das Haus ohne Warnung ins Hauptmenü zurückkehren. Den angefangenen Post für die laufende Sitzung behalten und im Hauptmenü über die Karte „Weiter bearbeiten“ wieder öffnen.
+- [ ] Erst beim Start eines neuen Posts nachfragen, ob der vorhandene Entwurf verworfen werden soll. Bei Abbruch bleibt der Entwurf erhalten.
+- [ ] Festlegen, was nach dem Export mit dem Entwurf passiert.
+- [ ] Seite "Inhalte": Muss man wirklich immer einen Text eingeben oder wäre ein Reiner Foto-Post denkbar?
+- [ ] Seite "Gestalten": Werkzeugleiste mit vier Bereichen
+- [ ] Berührungsflächen prüfen und bei Bedarf vergrößern, besonders bei Deko-Griffen, Farbauswahl, Zuschnitt und kleinen Symbolbuttons.
+- [ ] Werkzeuge im Deko-Editor übersichtlicher gruppieren, besonders Farbauswahl, Texteingabe und Löschen.
+- [ ] Änderungen an Dekorationen rückgängig machen und wiederholen können.
+- [ ] Prüfen, ob nach dem Export die Aktion „Neuen Post erstellen“ angeboten werden soll.
+- [ ] Slider werden teilweise versehentlich verschoben, wenn ich scrollen will.
 
 ### PWA und Updates
 
@@ -39,12 +53,33 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 #### Dekorationen
 
 - [ ] Später ergänzen – einzelne Dekorationen duplizieren.
-- [ ] Später ergänzen – Änderungen an Dekorationen rückgängig machen und wiederholen.
 - [ ] Später ergänzen – Dekorationen spiegeln.
+
+#### Zurückgestellte UI/UX-Ideen
+
+- [ ] Eigene Sicherheitsabfragen in CI-Farben für das Verwerfen eines Entwurfs und das Löschen ausgefüllter Textfelder gestalten.
+
+- [ ] Auf dem Desktop Vorschau und Werkzeuge nebeneinander anzeigen.
+- [ ] Foto, Text und Dekorationen durch Antippen in der Vorschau bearbeiten.
+- [ ] Auf der Startseite die beiden Moduskarten sprachlich angleichen und den schnellen Weg zur fertigen Auftrittsankündigung deutlicher machen.
+- [ ] Den nächsten Auftritt in der Terminliste hervorheben.
+- [ ] Wochentage in der Terminliste anzeigen.
+- [ ] Begriffe und Beschriftungen in der gesamten App vereinheitlichen.
+- [ ] Entwürfe lokal über das Ende der Sitzung hinaus speichern.
+
+### Umgesetzt · UI/UX am 17. Dezember 2026
+
+- [x] Schritte nummeriert und frühere Schritte mit Haken markiert.
+- [x] Überschrift als Pflichtfeld festgelegt. Unterüberschrift und Fließtext lassen sich einzeln hinzufügen und per Papierkorb entfernen.
+- [x] Foto-Checkbox entfernt und Formatwahl sowie Fotomodi mit schematischen Grafiken ergänzt.
+- [x] Freier oder fester Bildzuschnitt ohne Verhältniswahl und Zahlenwert.
+- [x] Berührungsfläche von „Zurücksetzen“ vergrößert.
+- [x] Pflichtangaben erklärt und fehlende Eingaben direkt am Feld markiert.
+- [x] Vor dem Verwerfen eigener Inhalte über das Haus nachfragen und den Start des PNG-Downloads bestätigen.
 
 ## Was funktioniert
 
-Für „Freier Post“ sind Überschrift und Foto vorausgewählt. Mindestens ein beliebiges Textfeld muss gefüllt sein. Ohne geladenes Foto entsteht automatisch ein Textpost. Das Logo wird unter „Layout“ geschaltet.
+Für „Freier Post“ ist die Überschrift erforderlich. Unterüberschrift, Fließtext und Foto sind optional. Ohne geladenes Foto entsteht automatisch ein Textpost. Das Logo wird unter „Layout“ geschaltet.
 
 | Bereich | Aktueller Stand |
 |---|---|

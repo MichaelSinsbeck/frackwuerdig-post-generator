@@ -32,8 +32,8 @@
 <path d="M16 32h7v6h-7zm12 0h7v6h-7zm12 0h7v6h-7zM16 43h7v6h-7zm12 0h7v6h-7z"/>
 </svg>
 <span class="cardText">
-<strong>Auftritts&shy;ankündigung</strong>
-<span>Titel, Datum und Ort für einen Post im Feed</span>
+<strong>Auftritt ankündigen</strong>
+<span>Wähle einen Termin und erhalte deinen fertigen Post.</span>
 </span>
 </button>
 <button class="modeCard" id="freePost">
@@ -45,7 +45,7 @@
 </svg>
 <span class="cardText">
 <strong>Post frei gestalten</strong>
-<span>Gestalte einen Post mit Text, Foto und Dekoration.</span>
+<span>Kombiniere eigene Texte, Fotos und Dekorationen.</span>
 </span>
 </button>
 </div>
@@ -87,17 +87,29 @@
 </section>
 <section id="entry">
 <h1>Was soll in deinen Post?</h1>
-<p>Wähle deine Inhalte aus. In allen Textfeldern kannst du Zeilenumbrüche setzen.</p>
+<p>Die Überschrift ist erforderlich. Weitere Textfelder und ein Foto sind optional.</p>
 <div id="elements">
-<label><input type="checkbox" data-field="ueberschrift" checked><span>Überschrift</span></label>
-<textarea aria-label="Überschrift" id="ueberschrift" rows="1" placeholder="frackwürdig Improvisationstheater"></textarea>
-<label><input type="checkbox" data-field="unterueberschrift"><span>Unterüberschrift</span></label>
-<textarea aria-label="Unterüberschrift" id="unterueberschrift" hidden rows="1" placeholder="Frack an, Bühne frei!"></textarea>
-<label><input type="checkbox" data-field="kommentar"><span>Fließtext</span></label>
-<textarea aria-label="Fließtext" id="kommentar" hidden rows="4" placeholder="Bei uns ist nichts geplant und alles möglich. Begleitet uns durch die kleinen und großen Geschichten des Lebens, lasst euch vom Unerwarteten überraschen und erlebt einen Abend, den es so nur einmal gibt.
+<label for="ueberschrift">Überschrift</label>
+<textarea required id="ueberschrift" rows="1" placeholder="frackwürdig Improvisationstheater"></textarea><span class="fieldError" id="ueberschriftError" role="alert"></span>
+<button type="button" class="addText" aria-controls="unterueberschrift"><span aria-hidden="true"></span> Unterüberschrift hinzufügen</button>
+<div class="textHeading" hidden>
+<label for="unterueberschrift">Unterüberschrift</label>
+<button type="button" aria-label="Unterüberschrift entfernen">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+</button>
+</div>
+<textarea id="unterueberschrift" hidden rows="1" placeholder="Frack an, Bühne frei!"></textarea>
+<button type="button" class="addText" aria-controls="kommentar"><span aria-hidden="true"></span> Fließtext hinzufügen</button>
+<div class="textHeading" hidden>
+<label for="kommentar">Fließtext</label>
+<button type="button" aria-label="Fließtext entfernen">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+</button>
+</div>
+<textarea id="kommentar" hidden rows="4" placeholder="Bei uns ist nichts geplant und alles möglich. Begleitet uns durch die kleinen und großen Geschichten des Lebens, lasst euch vom Unerwarteten überraschen und erlebt einen Abend, den es so nur einmal gibt.
 
 Improvisationstheater mit echten Menschen, offenen Armen und Platz für alle."></textarea>
-<label class="photoLabel"><input type="checkbox" data-field="foto" checked><span>Foto</span></label>
+<h3 class="photoLabel">Foto</h3>
 <div id="upload">
 <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
 <div id="thumb" hidden>
@@ -105,7 +117,7 @@ Improvisationstheater mit echten Menschen, offenen Armen und Platz für alle."><
 <button id="removePhoto" aria-label="Foto entfernen">×</button></div>
 <button id="pick"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1"/><circle cx="8" cy="8" r="1.5"/><path d="m3 19 5-6 3 3 4-6 7 9"/></svg> Foto auswählen</button>
 </div></div>
-<h3 id="postTypeTitle">Wo soll dein Post erscheinen?</h3>
+<h3 id="postTypeTitle">Format</h3>
 <div id="postType" class="angles" role="group" aria-labelledby="postTypeTitle">
 <button value="feed"><span><strong>Feed</strong> · 4:5</span></button><button value="story"><span><strong>Story</strong> · 9:16</span></button>
 </div>
@@ -122,8 +134,9 @@ Improvisationstheater mit echten Menschen, offenen Armen und Platz für alle."><
 </div>
 <form id="eventForm" hidden>
 <h3>Inhalt</h3>
-<label>Titel<textarea id="eventTitle" rows="2" placeholder="[Titel eingeben]" required maxlength="160"></textarea></label>
-<label>Datum<input type="date" id="eventDate" required max="9999-12-31"></label>
+<p>Titel und Datum sind Pflichtfelder.</p>
+<label>Titel<textarea id="eventTitle" rows="2" placeholder="[Titel eingeben]" required maxlength="160"></textarea><span class="fieldError" id="eventTitleError" role="alert"></span></label>
+<label>Datum<input type="date" id="eventDate" required max="9999-12-31"><span class="fieldError" id="eventDateError" role="alert"></span></label>
 <label>Typ<select id="eventType"><option>Improshow</option><option>Improlangform</option></select></label>
 <h3>Schrift</h3>
 <label>Schriftgröße <output id="eventPercent" for="eventScale"></output>
@@ -245,7 +258,7 @@ Bearbeiten</button>
 <dialog class="editorDialog" id="crop" aria-labelledby="cropHeading">
 <h2 id="cropHeading">Bildausschnitt</h2>
 <canvas id="selection" aria-label="Ausschnitt an Kanten oder Ecken ändern und in der Mitte verschieben"></canvas>
-<div id="ratios" role="group" aria-label="Seitenverhältnis"></div>
+<div id="ratios"></div>
 <div class="bar"><button id="cancel">Abbrechen</button><button class="primary" id="apply">Übernehmen</button></div>
 </dialog>
 <script type="module" src="main.js"></script>
