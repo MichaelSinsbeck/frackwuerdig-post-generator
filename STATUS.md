@@ -1,6 +1,6 @@
 # Projektstand · 17. Dezember 2026
 
-Der letzte Release ist `v0.12.0` (Commit `35c4e3e`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.12.1` (Commit `82994fe`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -11,12 +11,24 @@ Der letzte Release ist `v0.12.0` (Commit `35c4e3e`). Im Arbeitsstand bleibt der 
 3. Bei Bedarf [Anforderungen](REQUIREMENTS.md) und [Architektur](ARCHITECTURE.md) heranziehen.
 4. Vor Änderungen einen Ausgangsfall in der App nachvollziehen. Für lokale Tests ein frisches Browserprofil verwenden.
 
+## UI/UX für die nächste Sitzung
+
+Die folgenden Unterlagen enthalten die Entscheidungen aus dem Review, offene Fragen und Prüfkriterien. Vorschläge sind noch keine Umsetzungsaufträge. Der Ordner `incoming/` wird lokal von Git ignoriert.
+
+| Thema | Arbeitsgrundlage |
+|---|---|
+| Bisherige Entscheidungen und Alternativen | [Startseite, Inhalte, Terminliste, Typografie und Sprache](incoming/ux-entscheidungen.md) |
+| Haus, Hauptmenü und Export | [Sitzungsentwurf, Weiter bearbeiten, Warnungen und Abschluss](incoming/ux-entwurf-export.md) |
+| Freier Post | [Werkzeugleiste, Vorschau, Desktop und reine Fotoposts](incoming/ux-gestalten.md) |
+| Mobile Bearbeitung | [Deko, Rückgängig, Berührungsflächen, Regler und Zuschnitt](incoming/ux-deko-touch.md) |
+| Tests mit Gruppenmitgliedern | [Aufgaben, Beobachtungen und Geräteprüfung](incoming/ux-praxistest.md) |
+
 ## Offene Aufgaben
 
 ### Praxistests und Robustheit
 
 - [ ] Mehrere echte frackwürdig-Posts auf dem Handy erstellen und Probleme sowie fehlende Funktionen festhalten.
-- [ ] Gruppenmitglieder ohne vorherige Erklärung einen freien Post und eine Auftrittsankündigung erstellen lassen. Beobachten, wo sie zögern, Funktionen übersehen oder Hilfe brauchen.
+- [ ] [Praxistest](incoming/ux-praxistest.md) durchführen. Gruppenmitglieder ohne vorherige Erklärung einen freien Post und eine Auftrittsankündigung erstellen lassen. Beobachten, wo sie zögern, Funktionen übersehen oder Hilfe brauchen.
 - [ ] Auf Android und iOS Galerieauswahl, Zuschnitt, Bildschirmtastatur, feste Navigation und Moduswechsel im Hoch- und Querformat prüfen.
 - [ ] Auf beiden Plattformen PNG in der Galerie prüfen und das native Teilen testen, sofern verfügbar.
 - [ ] Auf schwächeren Geräten große Fotos, Live-Vorschau und lange Texte testen.
@@ -24,16 +36,16 @@ Der letzte Release ist `v0.12.0` (Commit `35c4e3e`). Im Arbeitsstand bleibt der 
 
 ### UI/UX
 
-- [ ] Über das Haus ohne Warnung ins Hauptmenü zurückkehren. Den angefangenen Post für die laufende Sitzung behalten und im Hauptmenü über die Karte „Weiter bearbeiten“ wieder öffnen.
+- [ ] [Sitzungsentwurf](incoming/ux-entwurf-export.md) umsetzen. Über das Haus ohne Warnung ins Hauptmenü zurückkehren. Den angefangenen Post für die laufende Sitzung behalten und im Hauptmenü über die Karte „Weiter bearbeiten“ wieder öffnen.
 - [ ] Erst beim Start eines neuen Posts nachfragen, ob der vorhandene Entwurf verworfen werden soll. Bei Abbruch bleibt der Entwurf erhalten.
 - [ ] Festlegen, was nach dem Export mit dem Entwurf passiert.
-- [ ] Seite "Inhalte": Muss man wirklich immer einen Text eingeben oder wäre ein Reiner Foto-Post denkbar?
-- [ ] Seite "Gestalten": Werkzeugleiste mit vier Bereichen
+- [ ] Entscheiden, ob [reine Fotoposts](incoming/ux-gestalten.md) künftig erlaubt sein sollen. Vorerst bleibt die Überschrift Pflicht.
+- [ ] Die [Werkzeugleiste](incoming/ux-gestalten.md) auf Android und iOS im Hoch- und Querformat mit Gruppenmitgliedern erproben.
 - [ ] Berührungsflächen prüfen und bei Bedarf vergrößern, besonders bei Deko-Griffen, Farbauswahl, Zuschnitt und kleinen Symbolbuttons.
-- [ ] Werkzeuge im Deko-Editor übersichtlicher gruppieren, besonders Farbauswahl, Texteingabe und Löschen.
+- [ ] [Werkzeuge im Deko-Editor](incoming/ux-deko-touch.md) übersichtlicher gruppieren, besonders Farbauswahl, Texteingabe und Löschen.
 - [ ] Änderungen an Dekorationen rückgängig machen und wiederholen können.
 - [ ] Prüfen, ob nach dem Export die Aktion „Neuen Post erstellen“ angeboten werden soll.
-- [ ] Slider werden teilweise versehentlich verschoben, wenn ich scrollen will.
+- [ ] [Unbeabsichtigtes Verstellen der Regler beim Scrollen](incoming/ux-deko-touch.md) nachvollziehen und beheben.
 
 ### PWA und Updates
 
@@ -61,14 +73,16 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 - [ ] Auf dem Desktop Vorschau und Werkzeuge nebeneinander anzeigen.
 - [ ] Foto, Text und Dekorationen durch Antippen in der Vorschau bearbeiten.
-- [ ] Auf der Startseite die beiden Moduskarten sprachlich angleichen und den schnellen Weg zur fertigen Auftrittsankündigung deutlicher machen.
 - [ ] Wochentage in der Terminliste anzeigen.
 - [ ] Begriffe und Beschriftungen in der gesamten App vereinheitlichen.
 - [ ] Entwürfe lokal über das Ende der Sitzung hinaus speichern.
 
 ### Umgesetzt · UI/UX am 17. Dezember 2026
 
-- [x] Termine in einer weißen Karte je Gruppe mit eingerückten Trennlinien zusammengefasst und „Auftritt selbst eingeben“ in die feste Fußleiste verschoben.
+- [x] Feste Werkzeugleiste mit Symbolen über Layout, Foto, Text und Deko. Auswahl und individuelle Scrollpositionen bleiben beim Wechsel erhalten. Ohne Foto sind drei Bereiche sichtbar.
+
+- [x] Moduskarten sprachlich angeglichen und den direkten Weg zur fertigen Ankündigung beschrieben.
+- [x] Termine in einer weißen Karte je Gruppe mit eingerückten Trennlinien und durchgehend 16 px für beide Textzeilen zusammengefasst und „Auftritt selbst eingeben“ in die feste Fußleiste verschoben.
 
 - [x] Schritte nummeriert und frühere Schritte mit Haken markiert.
 - [x] Überschrift als Pflichtfeld festgelegt. Unterüberschrift und Fließtext lassen sich einzeln hinzufügen und per Papierkorb entfernen.
@@ -88,6 +102,8 @@ Für „Freier Post“ ist die Überschrift erforderlich. Unterüberschrift, Fli
 | Freier Post | Drei frei anwählbare Schritte (Inhalte, Gestalten, Export) mit 31 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
 
 ## Letzter Teststand
+
+Am 17. Dezember 2026 bestanden mit der Werkzeugleiste 1.032 Prüfungen in Firefox Headless und der Pages-Build-Test. Geprüft wurden unter anderem der Wechsel per Tastatur, die Scrollposition beim Wechsel und nach dem Export sowie die Rückkehr zu Layout nach Entfernen des Fotos.
 
 Am 16. Dezember 2026 bestanden mit den Randlos-Effekten 1.001 Prüfungen in Firefox Headless mit frischem Profil und der Pages-Build-Test. Geprüft wurden unter anderem die Kantenauswahl, der unveränderte Zuschnitt in Feed und Story, die Neigungen und der PNG-Vergleich mit zwei Doppellinien. Praxistests auf Android und iOS stehen aus.
 

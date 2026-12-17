@@ -155,9 +155,46 @@ function summary(id,label){
   $(id).hidden=!label;
   $(id).textContent=label;
 }
+const designTabs=[...$("designTabs").children];
+const designScroll=new Map();
+let selectedTab=$("layoutTab");
+
+function selectTab(tab){
+  const area=$("adjustments");
+  if(tab!==selectedTab){
+    designScroll.set(selectedTab,area.scrollTop);
+    selectedTab=tab;
+    hideGuide();
+  }
+  for(const button of designTabs){
+    const selected=button===tab;
+    button.setAttribute("aria-selected",selected);
+    button.tabIndex=selected ? 0 : -1;
+    $(button.getAttribute("aria-controls")).hidden=!selected;
+  }
+  area.scrollTop=designScroll.get(tab) ?? 0;
+}
+for(const button of designTabs){
+  button.onclick=()=>{
+    if(button!==selectedTab) selectTab(button);
+  };
+  button.onkeydown=e=>{
+    const tabs=designTabs.filter(tab=>!tab.hidden);
+    const index=tabs.indexOf(button);
+    const next={
+      ArrowLeft:tabs[(index+tabs.length-1)%tabs.length],
+      ArrowRight:tabs[(index+1)%tabs.length],
+      Home:tabs[0],End:tabs.at(-1)
+    }[e.key];
+    if(!next) return;
+    e.preventDefault();
+    next.click();
+    next.focus({preventScroll:true});
+  };
+}
 function showAdjustments(){
   syncLayout();
-  $("photoSettings").hidden=post.t.photoMode==="none";
+
   $("editEffects").hidden=!post.options.length;
   summary("effectSummary",post.options.filter(k=>state.modifiers[k]!=="none")
     .map(k=>post.groups[k].items[state.modifiers[k]]).join(" · "));
@@ -287,6 +324,7 @@ function updateEventNavigation(){
   $("toExport").disabled=blocked;
 }
 function page(next){
+  if(!eventMode && step===1) designScroll.set(selectedTab,$("adjustments").scrollTop);
   hideGuide();
   if(next===2 && step!==2) exportOrigin=step;
   step=next;
@@ -307,7 +345,7 @@ function page(next){
   $("manual").hidden=$("events").hidden;
   updateEventNavigation();
   $("finish").hidden=step===0;
-  $("adjustments").hidden=eventMode || step!==1;
+  $("designTabs").hidden=$("adjustments").hidden=eventMode || step!==1;
   $("eventForm").hidden=!eventMode || step!==1;
   $("toExport").hidden=step!==1;
   $("finish").classList.toggle("editing",step===1);
@@ -320,7 +358,12 @@ function page(next){
     $("finishTitle").hidden=step!==2;
     $("description").hidden=step!==2;
     if(step===2) $("description").textContent=post.t.name+" · "+post.canvas.width+" × "+post.canvas.height+" px";
-    if(step===1 && !eventMode) showAdjustments();
+    if(step===1 && !eventMode){
+      $("photoTab").hidden=post.t.photoMode==="none";
+      if(selectedTab.hidden) selectedTab=$("layoutTab");
+      showAdjustments();
+      selectTab(selectedTab);
+    }
     if(step===1 && eventMode) drawEvent();
   }
   $("finish").scrollTop=0;
@@ -328,7 +371,7 @@ function page(next){
     arrangeEvents($("eventList"));
     $("events").scrollTop=eventScroll;
     returnCard?.focus({preventScroll:true});
-  }else scrollArea().scrollTop=0;
+  }else if(eventMode || step!==1) scrollArea().scrollTop=0;
 }
 $("expandPreview").onclick=()=>{
   const source=$("preview"), target=$("largePreview");
@@ -590,6 +633,8 @@ $("homeBack").onclick=()=>{
   $("preview").hidden=false;
   photo=crop=post=undefined;
   state=initialState();
+  selectedTab=$("layoutTab");
+  designScroll.clear();
   $("effects").replaceChildren();
   $("textOptions").replaceChildren();
   $("preview").width=$("mini").width=1;

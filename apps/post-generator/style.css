@@ -45,8 +45,8 @@ footer button{border-radius:11px;min-height:46px;font-size:clamp(15px,4.1vw,18px
 footer .primary{flex:1}
 .forward:after{content:"";border:solid currentColor;border-width:2px 2px 0 0;width:10px;height:10px;transform:rotate(45deg);margin-left:10px}
 #back{border-color:#292f3366;font:30px/1 Arial;width:46px;padding:0}
-#choice h3{margin:6px 0;font-size:16px}
-#textPosition{margin-top:8px}
+#photoLayout{padding-top:8px}
+#logoMode{margin-top:8px}
 .balanceRow,#balanceEnds{display:flex;align-items:center;justify-content:space-between}
 .balanceRow label{font-weight:bold;font-size:15px}
 #balanceEnds,#resetBalance{font-size:13px}
@@ -64,9 +64,9 @@ footer .primary{flex:1}
 #removePhoto::before{content:"";position:absolute;inset:-8px}
 
 #adjustments h3,#eventForm h3{margin:6px 0 9px;font-size:19px}
-#adjustments>div+div{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
 
-#logoMode button:last-of-type{flex:1.55}
+
+#logoMode button:last-of-type{flex:1.42}
 #logoMode button:has(+ [hidden]){border-radius:0 8px 8px 0}
 #effects h4,#textOptions h4{margin:14px 0 6px;font-size:15px}
 .samples,.angles{display:flex}
@@ -88,6 +88,22 @@ main{height:100%;display:flex;flex-direction:column}
 #expandPreview{display:none;width:44px;height:44px;padding:0}
 .editing #previewArea{display:flex;position:relative;z-index:1;flex:0 1 30dvh;min-height:44px;margin:6px 0}
 .editing #previewArea::before{content:"";position:absolute;inset:-6px calc(-1 * var(--edge));background:var(--panel);box-shadow:0 5px var(--panel-shadow);z-index:-1}
+.editing:has(#designTabs:not([hidden])) #previewArea::before{box-shadow:none}
+#designTabs{
+  display:flex;flex:none;z-index:1;margin:0 calc(-1 * var(--edge));padding:0 8px;
+  background:var(--panel);box-shadow:0 5px var(--panel-shadow)
+}
+#designTabs button{
+  flex:1;flex-direction:column;gap:3px;padding:6px 0 5px;border:0;border-bottom:3px solid transparent;
+  border-radius:0;color:#50585c;font-size:14px;line-height:1.25
+}
+#designTabs button[aria-selected=true]{font-weight:700;color:var(--ink);border-color:var(--gold)}
+#designTabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+#designTabs button:hover{color:var(--ink)}
+@media(max-height:540px){
+  #designTabs button{gap:1px;padding:3px 0;font-size:12px;min-height:44px}
+  #designTabs svg{width:18px;height:18px}
+}
 .editing:has(#adjustments:not([hidden])) #expandPreview{display:flex;position:absolute;right:0;bottom:0}
 .editing #preview{height:100%;max-height:none;margin:auto}
 .editing:has(#adjustments:not([hidden])) #preview{width:calc(100% - 96px)}
@@ -277,7 +293,7 @@ main{height:100%;display:flex;flex-direction:column}
 }
 
 #entry h3{margin:20px 0 8px;font-size:17px}
-#adjustments h2{font-size:19px;margin:6px 0 10px;letter-spacing:-.025em}
+#adjustments .tool:first-child{margin-top:8px}
 #adjustments .tool{width:100%;justify-content:start;gap:12px;min-height:48px;text-align:left;background:white}
 .tool svg{flex:none}
 .tool small{display:block;color:#57585a;margin-top:3px}

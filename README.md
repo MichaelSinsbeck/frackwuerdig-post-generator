@@ -60,7 +60,7 @@ Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Sei
 
 ## Freier Post
 
-Unter **Inhalte** gibst du die Überschrift ein und wählst Feed oder Story. Unterüberschrift, Fließtext und Foto kannst du hinzufügen. Über den Papierkorb entfernst du ein optionales Textfeld samt Inhalt. Unter **Gestalten** siehst du die Vorschau über den Bereichen Layout, Foto, Text und Deko. Über das Symbol rechts neben der Vorschau kannst du den ganzen Post vergrößern. Mit einem Tipp an eine beliebige Stelle oder der Escape-Taste kehrst du an dieselbe Stelle in den Einstellungen zurück. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“ und „Randlos“, die Texthinterlegung bei „Vollbild“.
+Unter **Inhalte** gibst du die Überschrift ein und wählst Feed oder Story. Unterüberschrift, Fließtext und Foto kannst du hinzufügen. Über den Papierkorb entfernst du ein optionales Textfeld samt Inhalt. Unter **Gestalten** wechselst du direkt unter der Vorschau zwischen **Layout**, **Foto**, **Text** und **Deko**. Ohne Bild entfällt Foto. Unter Deko öffnest du den Editor mit „Dekorieren“. Die App merkt sich beim Wechsel die Scrollposition je Bereich und bei der Rückkehr aus dem Export das zuletzt gewählte Werkzeug. Über das Symbol rechts neben der Vorschau kannst du den ganzen Post vergrößern. Mit einem Tipp an eine beliebige Stelle oder der Escape-Taste kehrst du an dieselbe Stelle in den Einstellungen zurück. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“ und „Randlos“, die Texthinterlegung bei „Vollbild“.
 
 Unter **Inhalte** und bei **Klassisch** kannst du den Bildausschnitt frei ziehen. Bei **Randlos** und **Vollbild** gibt das Layout das Seitenverhältnis vor.
 

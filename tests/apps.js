@@ -17,7 +17,7 @@ function checkPanels(area){
   area.scrollTop=area.scrollHeight;
   const upper=win.getComputedStyle(preview,"::before"),lower=win.getComputedStyle(footer);
   check(area.scrollTop>0 && preview.getBoundingClientRect().bottom===top && footer.getBoundingClientRect().top===bottom &&
-    upper.backgroundColor===lower.backgroundColor && upper.boxShadow!=="none" && lower.boxShadow!=="none",
+    upper.backgroundColor===lower.backgroundColor && (area.id==="adjustments" ? upper.boxShadow==="none" && win.getComputedStyle(g("designTabs")).boxShadow!=="none" : upper.boxShadow!=="none") && lower.boxShadow!=="none",
     "Feste Flächen und Schatten am Ende der Optionen · "+area.id);
   area.scrollTop=scroll;
 }
@@ -292,7 +292,11 @@ async function test(){
   };
   g("ueberschrift").value="Impro";
   g("choose").click();
+  check(g("photoTab").hidden && g("layoutTab").getAttribute("aria-selected")==="true","Textpost startet mit Layout ohne Foto-Tab");
+  g("layoutTab").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight"}));
+  check(!g("textSettings").hidden && mobile.contentDocument.activeElement===g("textTab"),"Pfeiltaste überspringt Foto");
   check(textSelected("align","left") && !textButton("position","start"),"Textpost links ohne Vollbildoptionen");
+  g("textTab").click();
   g("editTexts").click();
   mobile.width=320;mobile.height=420;
   checkEditor("textDialog");
@@ -344,12 +348,14 @@ async function test(){
   for(const separator of ["\n"," "]){
     g("kommentar").value=standard.join(separator);
     g("choose").click();
+    g("layoutTab").click();
     check(!g("choice").hidden && g("photoLayout").hidden,"Standardtext mit "+(separator===" "?"automatischem":"manuellem")+" Umbruch");
     g("back").click();
   }
   const nav=mobile.contentDocument.querySelectorAll(".steps button");
   const select=(key,value)=>{
     if(key==="postType") nav[0].click();
+    else g("layoutTab").click();
     g(key).querySelector('[value="'+value+'"]').click();
     if(key==="postType") g("choose").click();
   };
@@ -387,8 +393,9 @@ async function test(){
     }
   }
   nav[1].click();
+  g("layoutTab").click();
   const logoLabels=()=>[...g("logoMode").children].filter(b=>!b.hidden).map(b=>b.textContent).join();
-  check(logoLabels()==="Aus,An","Logo beim Textpost");
+  check(logoLabels()==="Ohne Logo,Mit Logo","Logo beim Textpost");
   check(g("photoLayout").hidden && g("photoSettings").hidden && g("choice").offsetHeight>0,"Textpost ohne Fotosteuerung");
   const centeredText=png();
   check(g("balance").offsetWidth>0 && g("balanceLabel").textContent==="Textposition" &&
@@ -449,12 +456,16 @@ async function test(){
   g("choose").click();
 
   check(g("finishTitle").hidden && Math.abs(g("preview").clientHeight-mobile.clientHeight*.30)<2,"Kompakte Vorschau ohne Überschrift");
+  check(!g("photoTab").hidden && g("designTabs").children.length===4,"Vier Werkzeuge mit Foto");
   check(g("choice").offsetHeight>0,"Layout sichtbar "+g("message").textContent);
+  const layoutPositions=()=>["logoMode","balance"].map(id=>g(id).getBoundingClientRect().top).join();
+  const initialPositions=layoutPositions();
   for(const mode of ["classic","edge","full"]){
     select("photoMode",mode);
+    check(layoutPositions()===initialPositions,"Logo und Regler bleiben an Ort und Stelle · "+mode);
     check(g("editEffects").hidden===(mode==="full"),"Fotoeffekte außer im Vollbild · "+mode);
     check(!!textButton("background","normal")===(mode==="full"),"Hinterlegung nur bei Vollbild · "+mode);
-    check(logoLabels()===(mode==="classic"?"Aus,An":"Aus,An,Mit Balken"),"Logooptionen "+mode);
+    check(logoLabels()===(mode==="classic"?"Ohne Logo,Mit Logo":"Ohne Logo,Mit Logo,Logo + Balken"),"Logooptionen "+mode);
     check(g("textPosition").hidden===(mode==="full"),"Positionsauswahl "+mode);
     check(g("balance").valueAsNumber===(mode==="full"?1:.5),"Standardwert "+mode);
     const guide=g("guide");
@@ -485,7 +496,7 @@ async function test(){
   }
   select("logoMode","backed");
   select("photoMode","classic");
-  check(g("logoMode").querySelector('[aria-pressed="true"]').textContent==="An","Mit Balken wird bei Klassisch als An angezeigt");
+  check(g("logoMode").querySelector('[aria-pressed="true"]').textContent==="Mit Logo","Logo + Balken wird bei Klassisch als Mit Logo angezeigt");
   select("photoMode","full");
   check(g("logoMode").querySelector('[aria-pressed="true"]').value==="backed","Hinterlegung erhalten");
   select("logoMode","on");
@@ -499,14 +510,17 @@ async function test(){
   g("balance").dispatchEvent(new PointerEvent("pointerup"));
   check(g("guide").hidden && png()===withGuide,"Linie außerhalb der Exportfläche");
 
+  g("photoTab").click();
   g("recrop").click();
   check(!g("ratios").children.length && g("ratios").textContent==="Seitenverhältnis frei","Klassisch mit freiem Zuschnitt");
   dragCrop(0,.15);
   const freeCrop=selection.toDataURL();
   await closeCrop("apply");
+  g("photoTab").click();
   g("recrop").click();
   check(selection.toDataURL()===freeCrop,"Klassisches Format erhalten");
   await closeCrop("cancel");
+  g("textTab").click();
   const beforeScale=png();
   set(g("scale"),85,"input");
   check(png()!==beforeScale,"Schriftgröße");
@@ -515,18 +529,31 @@ async function test(){
   check(firstCrop===beforeScale,"Schriftgröße zurücksetzen");
   mobile.width=640;mobile.height=320;
   check(footerVisible("toExport") && g("preview").clientHeight>50 && g("adjustments").clientHeight>50,"Vorschau und Einstellungen im Querformat");
-  mobile.width=390;mobile.height=844;
+  g("layoutTab").click();
+  mobile.width=320;mobile.height=480;
   checkPanels(g("adjustments"));
   const previewTop=g("preview").getBoundingClientRect().top;
   g("adjustments").scrollTop=500;
   check(g("adjustments").scrollTop>0 && g("preview").getBoundingClientRect().top===previewTop,"Vorschau bleibt beim Scrollen sichtbar");
   check(g("toExport").getBoundingClientRect().bottom<=mobile.clientHeight,"Weiter sichtbar");
   const scroll=g("adjustments").scrollTop;
+  const tabsTop=g("designTabs").getBoundingClientRect().top;
+  g("dekoTab").click();
+  check(!g("dekoSettings").hidden && g("toDeko").offsetWidth && !g("toolDialog").open && !g("adjustments").scrollTop,"Deko zeigt Zugang ohne direkten Dialog");
+  g("layoutTab").click();
+  check(g("adjustments").scrollTop===scroll && g("designTabs").getBoundingClientRect().top===tabsTop && png()===firstCrop,"Werkzeugwechsel erhält Position und Post");
+  g("toExport").click();
+  check(g("designTabs").hidden,"Keine Werkzeugleiste im Export");
+  g("back").click();
+  check(g("adjustments").scrollTop===scroll && !g("choice").hidden,"Zurück mit Scrollposition");
   g("expandPreview").click();
   check(g("previewDialog").open && g("largePreview").toDataURL()===firstCrop,"Großansicht zeigt den vollständigen Post");
   g("closePreview").click();
   check(!g("previewDialog").open && nav[1].hasAttribute("aria-current") && png()===firstCrop &&
     g("adjustments").scrollTop===scroll,"Großansicht erhält Schritt, Post und Scrollposition");
+  g("photoTab").click();
+  mobile.width=390;mobile.height=844;
+  const photoScroll=g("adjustments").scrollTop;
   g("editEffects").click();
   checkEditor("toolDialog");
   const effect=(key,value)=>g("effects").querySelector('[data-key="'+key+'"][data-value="'+value+'"]');
@@ -534,7 +561,8 @@ async function test(){
   effect("mount","tape").click();
   check(png()!==firstCrop,"Tape im Generator");
   g("cancelTool").click();
-  check(png()===firstCrop && g("adjustments").scrollTop===scroll,"Effekte verwerfen und Position erhalten");
+  check(png()===firstCrop && !g("photoSettings").hidden && g("adjustments").scrollTop===photoScroll,"Effekte verwerfen und Position erhalten");
+  g("photoTab").click();
   g("editEffects").click();
   effect("mount","tape").click();
   effect("mount","none").click();
@@ -546,11 +574,13 @@ async function test(){
 
   g("applyTool").click();
   check(png()===combined && g("effectSummary").textContent.includes("Gerissen"),"Effekte übernehmen");
+  g("photoTab").click();
   g("editEffects").click();
   effect("edge","none").click();
   g("cancelTool").click();
   check(png()===combined,"Abbrechen erhält zuvor übernommene Effekte");
   check(combined!==firstCrop,"Kante, Befestigung und Drehung zusammen");
+  g("textTab").click();
   g("editTexts").click();
   set(draft("ueberschrift")," ","input");
   check(g("applyTexts").disabled,"Überschrift trotz optionaler Texte erforderlich");
@@ -564,6 +594,7 @@ async function test(){
   select("photoMode","edge");
   check(g("effectSummary").textContent==="Gerissen","Nur gemeinsame Kante übernehmen");
   const torn=png();
+  g("photoTab").click();
   g("editEffects").click();
   check(g("effects").querySelectorAll("button").length===7,"Randlos hat sieben Optionen");
   const edges=new Set();
@@ -578,6 +609,7 @@ async function test(){
   select("photoMode","classic");
   check(png()===combined,"Klassische Befestigung und Drehung erhalten");
   select("photoMode","edge");
+  g("photoTab").click();
   g("editEffects").click();
   effect("edge","fall").click();
   g("applyTool").click();
@@ -587,6 +619,7 @@ async function test(){
   check(g("effectSummary").hidden,"Keine Schräge nach Rückwechsel");
   select("photoMode","full");
 
+  g("textTab").click();
   check(textSelected("background","normal") && !textButton("position","end"),"Vollbild mit Hinterlegung");
   const plain=png();
   textButton("align","right").click();
@@ -604,6 +637,7 @@ async function test(){
   textButton("background","strong").click();
   check(png()!==plain,"Starke Hinterlegung");
   const coverBefore=png();
+  g("photoTab").click();
   g("recrop").click();
   check(!g("ratios").children.length && g("ratios").textContent==="Seitenverhältnis fest","Vollbild mit festem Format");
   dragCrop(.5,.6);
@@ -630,9 +664,11 @@ async function test(){
     check(compare.toDataURL()===coverAfter,"Exportierte Auswahl");
     decoded.close();
     nav[1].click();
+    check(!g("photoSettings").hidden,"Foto nach Export wieder aktiv");
     select("photoMode","edge");
     select("textPosition","bottom");
     select("logoMode","backed");
+    g("photoTab").click();
     g("editEffects").click();
     effect("edge","double").click();
     const lines=png();
@@ -654,6 +690,7 @@ async function test(){
       check(!g("message").textContent && g("preview").height===1920,"Story mit "+mode);
     }
 
+    g("photoTab").click();
     g("recrop").click();
     check(g("ratios").textContent==="Seitenverhältnis fest","Vollbildzuschnitt für Story");
     dragCrop(.5,.4);
@@ -691,6 +728,7 @@ async function test(){
       await cache.match("../public/assets/decorations/torn-edge.svg") && await cache.match("../packages/renderer/decorations.js"),"Offline-Cache");
   }
   g("choose").click();
+  g("dekoTab").click();
   g("toDeko").click();
   checkEditor("toolDialog");
   await testDeko(mobile,check);
@@ -702,8 +740,15 @@ async function test(){
   check(defaults(),"Vorauswahl für neuen Post");
   upload(g("file"),new File([await (await fetch("fixtures/testbild.svg")).blob()],"foto.svg",{type:"image/svg+xml"}));
   await wait(()=>!g("thumb").hidden,"Neues Foto");
+  g("ueberschrift").value="Test";
+  g("choose").click();
+  check(!g("choice").hidden,"Neuer Post beginnt mit Layout");
+  g("photoTab").click();
+  g("back").click();
   g("removePhoto").click();
   check(g("thumb").hidden && g("pick").offsetWidth && !g("elements").querySelector('[data-field="foto"]'),"Fotoauswahl nach Entfernen sichtbar");
+  g("choose").click();
+  check(g("photoTab").hidden && !g("choice").hidden,"Nach Fotoentfernung zurück zum Layout");
   output.textContent="OK · "+count+" Prüfungen";
 }
 test().catch(error=>{output.textContent="Fehler: "+error.message+" "+error.stack;});

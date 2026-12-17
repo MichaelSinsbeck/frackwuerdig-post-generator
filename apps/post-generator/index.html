@@ -138,28 +138,38 @@ Improvisationstheater mit echten Menschen, offenen Armen und Platz für alle."><
 <label>Schriftgröße <output id="eventPercent" for="eventScale"></output>
 <input id="eventScale" type="range" min="85" max="100" value="100"></label>
 </form>
+<div id="designTabs" role="tablist" aria-label="Werkzeuge" hidden>
+<button id="layoutTab" role="tab" aria-controls="choice">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z M3 10h18 M11 10v11"/></svg>Layout
+</button>
+<button id="photoTab" role="tab" aria-controls="photoSettings">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8h.1"/></svg>Foto
+</button>
+<button id="textTab" role="tab" aria-controls="textSettings">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3 M12 4v16 M8 20h8"/></svg>Text
+</button>
+<button id="dekoTab" role="tab" aria-controls="dekoSettings">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 11 2 12Q10 13 10 21Q11 13 18 12Q11 11 10 3Z M19 2v6 M16 5h6"/></svg>Deko
+</button>
+</div>
 <div id="adjustments">
-<div id="choice">
-<h2>Layout</h2>
+<div id="choice" role="tabpanel" aria-labelledby="layoutTab">
 <div id="photoLayout">
-<h3>Fotomodus</h3>
 <div id="photoMode" class="angles" role="group" aria-label="Fotomodus">
 <button value="classic">Klassisch</button><button value="edge">Randlos</button><button value="full">Vollbild</button>
 </div>
-<div id="textPosition" class="angles" role="group" aria-label="Textposition">
-<button value="top">Text oben</button><button value="bottom">Text unten</button>
 </div>
+<div id="logoMode" class="angles" role="group" aria-label="Logo">
+<button value="off">Ohne Logo</button><button value="on">Mit Logo</button><button value="backed" aria-label="Logo mit Balken">Logo + Balken</button>
 </div>
 <div class="balanceRow"><label id="balanceLabel" for="balance"></label><button id="resetBalance">Zurücksetzen</button></div>
 <input type="range" min="0" max="1" step="0.01" id="balance" aria-describedby="balanceEnds">
 <div id="balanceEnds"></div>
-<h3>Logo</h3>
-<div id="logoMode" class="angles" role="group" aria-label="Logo">
-<button value="off">Aus</button><button value="on">An</button><button value="backed">Mit Balken</button>
+<div id="textPosition" class="angles" role="group" aria-label="Textposition">
+<button value="top">Text oben</button><button value="bottom">Text unten</button>
 </div>
 </div>
-<div id="photoSettings" hidden>
-<h2>Foto</h2>
+<div id="photoSettings" role="tabpanel" aria-labelledby="photoTab" hidden>
 <button class="tool" id="recrop" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v15h15M3 6h15v15"/></svg>
 <span>Bildausschnitt ändern</span>
@@ -169,8 +179,7 @@ Improvisationstheater mit echten Menschen, offenen Armen und Platz für alle."><
 <span>Fotoeffekte<small id="effectSummary" hidden></small></span>
 </button>
 </div>
-<div id="textSettings">
-<h2>Text</h2>
+<div id="textSettings" role="tabpanel" aria-labelledby="textTab" hidden>
 <button class="tool" id="editTexts" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg>
 <span>Texte bearbeiten</span>
@@ -180,8 +189,7 @@ Improvisationstheater mit echten Menschen, offenen Armen und Platz für alle."><
 <label>Schriftgröße <output id="percent"></output><input type="range" min="85" max="100" id="scale"></label>
 </div>
 </div>
-<div>
-<h2>Deko</h2>
+<div id="dekoSettings" role="tabpanel" aria-labelledby="dekoTab" hidden>
 <button class="tool" id="toDeko" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 11 2 12Q10 13 10 21Q11 13 18 12Q11 11 10 3Z M19 2v6 M16 5h6"/></svg>
 <span>Dekorieren<small id="dekoSummary" hidden></small></span>
