@@ -12,12 +12,37 @@ let background;
 export async function prepareAnnouncement(){
   background??=await picture(asset("assets/backgrounds/background.png"));
 }
+export function localDay(){
+  const now=new Date();
+  return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+
+// Karten bleiben erhalten, weil Entwürfe und Rücksprung an ihnen hängen.
+export function arrangeEvents(list,today=localDay()){
+  const cards=[...list.querySelectorAll(".eventCard")];
+  const upcoming=cards.filter(card=>card.dataset.date>=today);
+  const past=cards.filter(card=>card.dataset.date<today);
+  upcoming.sort((a,b)=>a.dataset.date.localeCompare(b.dataset.date));
+  past.sort((a,b)=>b.dataset.date.localeCompare(a.dataset.date));
+  list.querySelector(".nextEvent")?.remove();
+  if(upcoming.length){
+    const badge=document.createElement("span");
+    badge.className="nextEvent";
+    badge.textContent="Nächster Auftritt";
+    upcoming[0].firstElementChild.prepend(badge);
+  }
+  if(past.length){
+    const heading=document.createElement("h2");
+    heading.textContent="Vergangene Auftritte";
+    list.replaceChildren(...upcoming,heading,...past);
+  }else list.replaceChildren(...upcoming);
+}
+
 export async function loadAnnouncements(openEvent){
   let events=[];
   try{
     const rows=await json(asset("data/auftritte.json"));
-    events=rows.filter(e=>typeof e?.titel==="string" && e.titel.trim() && dateLabel(e.datum) && types.includes(e.typ))
-      .sort((a,b)=>a.datum.localeCompare(b.datum));
+    events=rows.filter(e=>typeof e?.titel==="string" && e.titel.trim() && dateLabel(e.datum) && types.includes(e.typ));
   }catch{
     // Die manuelle Eingabe bleibt auch ohne Terminliste nutzbar.
   }
@@ -25,13 +50,20 @@ export async function loadAnnouncements(openEvent){
     const button=document.createElement("button");
     button.type="button";
     button.className="eventCard";
+    button.dataset.date=event.datum;
     button.onclick=()=>openEvent(event,button);
     const details=document.createElement("span"),date=document.createElement("strong");
-    date.textContent=dateLabel(event.datum)+" · "+event.typ;
-    details.append(date,event.titel);
+    const meta=document.createElement("span"),type=document.createElement("span");
+    meta.className="eventMeta";
+    type.className="eventType";
+    date.textContent=dateLabel(event.datum);
+    type.textContent="· "+event.typ;
+    meta.append(date," ",type);
+    details.append(meta,event.titel);
     button.append(details);
     $("eventList").append(button);
   }
+  arrangeEvents($("eventList"));
   $("eventNotice").hidden=events.length>0;
 }
 

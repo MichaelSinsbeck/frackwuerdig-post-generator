@@ -182,21 +182,26 @@ main{height:100%;display:flex;flex-direction:column}
 }
 
 #stepName,#designName{font-weight:inherit}
-#manual{margin-top:16px;gap:8px}
-#manual svg{flex:none;width:18px;height:18px;fill:currentColor;stroke:none}
-#manual strong{flex:1}
+#manual{min-height:44px;margin:4px 0 8px;padding:0;border:0;color:#50585c;font-size:15px}
+#manual:is(:hover,:focus-visible){color:var(--ink)}
+#eventList .nextEvent{display:block;width:fit-content;padding:4px 10px;margin-bottom:9px;border-radius:20px;background:var(--gold);color:var(--ink);font-weight:700;font-size:13px}
+#eventList h2{margin:22px 0 10px;font-size:17px}
 .eventCard{
-  display:flex;justify-content:space-between;width:100%;gap:14px;padding:14px 16px;margin-bottom:9px;
-  background:white;border:1px solid var(--line);border-radius:10px;text-align:left;overflow-wrap:anywhere
+  display:flex;justify-content:space-between;width:100%;gap:12px;padding:10px 8px 10px 0;
+  background:transparent;border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;
+  font-size:16px;font-weight:400
 }
+.eventCard+.eventCard{border-top:1px solid var(--line)}
 .eventCard::after{
-  content:"";flex:none;width:9px;height:9px;border:solid currentColor;
-  border-width:3px 3px 0 0;transform:rotate(45deg)
+  content:"";flex:none;width:9px;height:9px;border:solid #596166;
+  border-width:2px 2px 0 0;transform:rotate(45deg)
 }
-.eventCard:active{background:#f0c15120;border-color:#ad7800}
-
-#eventList button{font-weight:400}
-#eventList strong{display:block;font-size:14px;margin-bottom:3px}
+@media(hover:hover){.eventCard:hover{background:#292f3309}}
+.eventCard:active{background:#292f3312}
+.eventCard:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+#eventList h2~.eventCard{color:#50585c}
+.eventMeta{display:block;font-size:14px;margin-bottom:3px}
+.eventType{color:#596166;white-space:nowrap}
 #eventForm label{display:block;font-weight:700;margin-bottom:12px}
 #eventForm :is(input,textarea,select){display:block;font-weight:400;margin-top:4px;min-height:44px;width:100%}
 #eventForm input[type=range]{padding:0}

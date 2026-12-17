@@ -51,6 +51,7 @@ export function editTexts(active,render,commit){
     if(!active.has(key)) continue;
     const label=document.createElement("label"),field=document.createElement("textarea");
     field.name=key;
+    field.required=key==="ueberschrift";
     field.rows=key==="kommentar"?4:2;
     field.value=$(key).value;
     label.append(key==="kommentar"?"Fließtext":name,field);
@@ -65,7 +66,7 @@ export function editTexts(active,render,commit){
     const draft=Object.fromEntries(Object.entries(values()).map(([k,v])=>[k,v.trim()]));
     let warning="",invalid=false;
     try{
-      if(!Object.values(draft).some(Boolean)) throw Error("Gib mindestens einen Text ein.");
+      if(!draft.ueberschrift) throw Error("Gib eine Überschrift ein.");
       warning=render(draft,canvas);
     }catch(error){
       invalid=true;
@@ -78,7 +79,7 @@ export function editTexts(active,render,commit){
   }
   fields.oninput=()=>{
     clearTimeout(timer);
-    $("applyTexts").disabled=![...inputs.values()].some(field=>field.value.trim());
+    $("applyTexts").disabled=!inputs.get("ueberschrift").value.trim();
     timer=setTimeout(refresh,120);
   };
   $("applyTexts").onclick=()=>{

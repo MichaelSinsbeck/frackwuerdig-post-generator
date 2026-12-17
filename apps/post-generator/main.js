@@ -1,5 +1,5 @@
 import {effectGroups} from "../../packages/shared/modifiers.js";
-import {announcement,loadAnnouncements,prepareAnnouncement,printResolution} from "./announcement.js";
+import {announcement,arrangeEvents,localDay,loadAnnouncements,prepareAnnouncement,printResolution} from "./announcement.js";
 import {setupUpdates} from "./pwa.js";
 import { $, studio, roles, orientation, picture, editCrop, download } from "../../packages/shared/studio.js";
 import {textMenu,editTexts} from "./text.js";
@@ -325,6 +325,7 @@ function page(next){
   }
   $("finish").scrollTop=0;
   if(eventMode && step===0){
+    arrangeEvents($("eventList"));
     $("events").scrollTop=eventScroll;
     returnCard?.focus({preventScroll:true});
   }else scrollArea().scrollTop=0;
@@ -357,9 +358,7 @@ $("toExport").onclick=()=>page(2);
 $("choose").onclick=()=>choose(1);
 
 $("manual").onclick=()=>{
-  const now=new Date();
-  const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-  editEvent({titel:"",datum:today,typ:"Improshow"},$("manual"));
+  editEvent({titel:"",datum:localDay(),typ:"Improshow"},$("manual"));
 };
 let eventEdited=false;
 const editedTitles=new Set();

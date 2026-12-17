@@ -1,6 +1,6 @@
 import {testDeko} from "./deko.js";
 import {testEffects} from "./effects.js";
-import {announcementBlock} from "../apps/post-generator/announcement.js";
+import {announcementBlock,arrangeEvents,localDay} from "../apps/post-generator/announcement.js";
 import {testFreePost} from "./free-post.js";
 const output=document.querySelector("pre");
 const mobile=document.getElementById("mobile");
@@ -61,14 +61,31 @@ async function testAnnouncements(){
     december[1].baseline-december[0].baseline,"Dezemberplakat mit größerem Abstand vor dem Datum");
   g("announcement").click();
   const data=await (await fetch("../public/data/auftritte.json")).json();
-  await wait(()=>g("eventList").children.length===data.length,"JSON-Termine");
+  await wait(()=>g("eventList").querySelectorAll("button").length===data.length,"JSON-Termine");
   const steps=mobile.contentDocument.querySelectorAll(".steps button:not([hidden])");
   check(steps.length===3 && steps[0].textContent==="Termin" && steps[1].textContent==="Anpassen" && steps[2].textContent==="Export","Drei Schritte");
   const footer=mobile.contentDocument.querySelector("footer");
   check(footer.hidden && steps[1].disabled && steps[2].disabled,"Terminliste ohne Weiterbutton");
   const preview=()=>g("preview").toDataURL();
-  const events=[...data].sort((a,b)=>a.datum.localeCompare(b.datum));
-  for(const [i,card] of [...g("eventList").children].entries()){
+  const sample=document.createElement("div");
+  for(const date of ["2026-03-01","2026-01-01","2026-04-01","2026-02-01"]){
+    const card=document.createElement("button");
+    card.className="eventCard";
+    card.dataset.date=date;
+    card.append(document.createElement("span"));
+    sample.append(card);
+  }
+  arrangeEvents(sample,"2026-03-01");
+  check([...sample.children].map(c=>c.dataset.date||c.textContent).join()==="2026-03-01,2026-04-01,Vergangene Auftritte,2026-02-01,2026-01-01","Heute, künftige und vergangene Termine");
+  check(sample.firstChild.querySelector(".nextEvent") && sample.querySelectorAll(".nextEvent").length===1,"Nur heute hervorgehoben");
+  arrangeEvents(sample,"2027-01-01");
+  check(!sample.querySelector(".nextEvent") && sample.firstChild.tagName==="H2","Nur vergangene Termine");
+  arrangeEvents(sample,"2025-01-01");
+  check(!sample.querySelector("h2") && sample.firstChild.dataset.date==="2026-01-01","Nur künftige Termine");
+  const today=localDay();
+  const events=[...data.filter(e=>e.datum>=today).sort((a,b)=>a.datum.localeCompare(b.datum)),
+    ...data.filter(e=>e.datum<today).sort((a,b)=>b.datum.localeCompare(a.datum))];
+  for(const [i,card] of [...g("eventList").querySelectorAll("button")].entries()){
     g("events").scrollTop=card.offsetTop;
     const scroll=g("events").scrollTop;
     card.click();
@@ -107,7 +124,7 @@ async function testAnnouncements(){
   g("events").scrollTop=0;
   g("manual").click();
   mobile.width=320;
-  await wait(()=>!g("eventForm").hidden,"Daten selbst eingeben");
+  await wait(()=>!g("eventForm").hidden,"Auftritt selbst eingeben");
   mobile.height=480;
   checkPanels(g("eventForm"));
   mobile.height=844;
@@ -152,13 +169,13 @@ async function testAnnouncements(){
   check(!g("eventForm").hidden && g("eventType").value==="Improlangform","Manuelle Angaben erhalten");
   if(events.length){
     steps[0].click();
-    g("eventList").firstChild.click();
+    g("eventList").querySelector("button").click();
     await wait(()=>!g("editEvent").hidden,"Termin wieder öffnen");
     g("editEvent").click();
     check(g("eventTitle").value==="Abend\nmit Impro" && g("eventScale").value==="85","Entwürfe je Termin");
     set(g("eventTitle"),"","input");
     g("back").click();
-    g("eventList").firstChild.click();
+    g("eventList").querySelector("button").click();
     await wait(()=>!g("eventForm").hidden,"Unvollständiger Entwurf");
     check(g("toExport").disabled && steps[2].disabled,"Ungültigen Entwurf vor Export bearbeiten");
   }

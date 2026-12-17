@@ -1,6 +1,6 @@
 # Projektstand · 17. Dezember 2026
 
-Der letzte Release ist `v0.10.0` (Commit `4c28f19`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.11.0` (Commit `c938a9a`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -62,12 +62,13 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [ ] Auf dem Desktop Vorschau und Werkzeuge nebeneinander anzeigen.
 - [ ] Foto, Text und Dekorationen durch Antippen in der Vorschau bearbeiten.
 - [ ] Auf der Startseite die beiden Moduskarten sprachlich angleichen und den schnellen Weg zur fertigen Auftrittsankündigung deutlicher machen.
-- [ ] Den nächsten Auftritt in der Terminliste hervorheben.
 - [ ] Wochentage in der Terminliste anzeigen.
 - [ ] Begriffe und Beschriftungen in der gesamten App vereinheitlichen.
 - [ ] Entwürfe lokal über das Ende der Sitzung hinaus speichern.
 
 ### Umgesetzt · UI/UX am 17. Dezember 2026
+
+- [x] „Auftritt selbst eingeben“ als Textbutton gestaltet, Termine als kompakte, anklickbare Zeilen angeordnet, nächsten Auftritt goldfarben markiert und vergangene Auftritte unter den kommenden Terminen gruppiert.
 
 - [x] Schritte nummeriert und frühere Schritte mit Haken markiert.
 - [x] Überschrift als Pflichtfeld festgelegt. Unterüberschrift und Fließtext lassen sich einzeln hinzufügen und per Papierkorb entfernen.
