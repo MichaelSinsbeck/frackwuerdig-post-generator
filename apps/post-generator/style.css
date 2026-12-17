@@ -182,25 +182,28 @@ main{height:100%;display:flex;flex-direction:column}
 }
 
 #stepName,#designName{font-weight:inherit}
-#manual{min-height:44px;margin:4px 0 8px;padding:0;border:0;color:#50585c;font-size:15px}
-#manual:is(:hover,:focus-visible){color:var(--ink)}
-#eventList .nextEvent{display:block;width:fit-content;padding:4px 10px;margin-bottom:9px;border-radius:20px;background:var(--gold);color:var(--ink);font-weight:700;font-size:13px}
-#eventList h2{margin:22px 0 10px;font-size:17px}
+#manual{flex:1;gap:9px;border:0}
+#manual:not(.primary){background:transparent}
+#manual.primary span{background:var(--ink);color:var(--gold)}
+#manual:focus-visible{outline:2px solid var(--ink)}
+#eventList h2{margin:20px 0 9px;font-size:17px}
+.eventRows{--inset:15px;overflow:hidden;border:1px solid #c9c6c3;border-radius:10px;background:white}
 .eventCard{
-  display:flex;justify-content:space-between;width:100%;gap:12px;padding:10px 8px 10px 0;
+  display:flex;justify-content:space-between;width:100%;gap:12px;position:relative;padding:10px var(--inset);
   background:transparent;border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;
   font-size:16px;font-weight:400
 }
-.eventCard+.eventCard{border-top:1px solid var(--line)}
+.eventCard:only-child{padding-block:13px}
+.eventCard+.eventCard::before{content:"";position:absolute;inset:0 var(--inset) auto;height:1px;background:var(--line)}
 .eventCard::after{
   content:"";flex:none;width:9px;height:9px;border:solid #596166;
   border-width:2px 2px 0 0;transform:rotate(45deg)
 }
-@media(hover:hover){.eventCard:hover{background:#292f3309}}
-.eventCard:active{background:#292f3312}
+@media(hover:hover){.eventCard:hover{background:#f7f7f7}}
+.eventCard:active{background:#eee}
 .eventCard:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-#eventList h2~.eventCard{color:#50585c}
-.eventMeta{display:block;font-size:14px;margin-bottom:3px}
+.pastEvents .eventCard{color:#50585c}
+.eventMeta{display:block;margin-bottom:3px}
 .eventType{color:#596166;white-space:nowrap}
 #eventForm label{display:block;font-weight:700;margin-bottom:12px}
 #eventForm :is(input,textarea,select){display:block;font-weight:400;margin-top:4px;min-height:44px;width:100%}

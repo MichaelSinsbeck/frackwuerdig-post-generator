@@ -24,18 +24,23 @@ export function arrangeEvents(list,today=localDay()){
   const past=cards.filter(card=>card.dataset.date<today);
   upcoming.sort((a,b)=>a.dataset.date.localeCompare(b.dataset.date));
   past.sort((a,b)=>b.dataset.date.localeCompare(a.dataset.date));
-  list.querySelector(".nextEvent")?.remove();
-  if(upcoming.length){
-    const badge=document.createElement("span");
-    badge.className="nextEvent";
-    badge.textContent="Nächster Auftritt";
-    upcoming[0].firstElementChild.prepend(badge);
-  }
-  if(past.length){
+  list.replaceChildren();
+  function group(title,items,kind){
+    if(!items.length) return;
+    const section=document.createElement("div");
+    section.className=kind;
     const heading=document.createElement("h2");
-    heading.textContent="Vergangene Auftritte";
-    list.replaceChildren(...upcoming,heading,...past);
-  }else list.replaceChildren(...upcoming);
+    heading.textContent=title;
+    const rows=document.createElement("div");
+    rows.className="eventRows";
+    rows.append(...items);
+    section.append(heading,rows);
+    list.append(section);
+  }
+  group("Nächster Auftritt",upcoming.slice(0,1),"nextEvent");
+  group("Weitere Auftritte",upcoming.slice(1),"moreEvents");
+  group("Vergangene Auftritte",past,"pastEvents");
+  list.closest("main")?.querySelector("#manual")?.classList.toggle("primary",!upcoming.length);
 }
 
 export async function loadAnnouncements(openEvent){

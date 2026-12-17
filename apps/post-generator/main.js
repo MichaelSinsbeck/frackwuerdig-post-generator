@@ -304,7 +304,7 @@ function page(next){
   $("events").hidden=!eventMode || step!==0;
   $("choose").hidden=eventMode || step!==0;
   $("manual").disabled=$("choose").disabled=!app;
-  document.querySelector("footer").hidden=eventMode && step===0;
+  $("manual").hidden=$("events").hidden;
   updateEventNavigation();
   $("finish").hidden=step===0;
   $("adjustments").hidden=eventMode || step!==1;

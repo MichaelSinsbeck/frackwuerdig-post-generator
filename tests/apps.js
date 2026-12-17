@@ -65,7 +65,7 @@ async function testAnnouncements(){
   const steps=mobile.contentDocument.querySelectorAll(".steps button:not([hidden])");
   check(steps.length===3 && steps[0].textContent==="Termin" && steps[1].textContent==="Anpassen" && steps[2].textContent==="Export","Drei Schritte");
   const footer=mobile.contentDocument.querySelector("footer");
-  check(footer.hidden && steps[1].disabled && steps[2].disabled,"Terminliste ohne Weiterbutton");
+  check(footer.contains(g("manual")) && !g("manual").hidden && g("choose").hidden && steps[1].disabled && steps[2].disabled,"Manuelle Eingabe in Fußleiste");
   const preview=()=>g("preview").toDataURL();
   const sample=document.createElement("div");
   for(const date of ["2026-03-01","2026-01-01","2026-04-01","2026-02-01"]){
@@ -76,12 +76,15 @@ async function testAnnouncements(){
     sample.append(card);
   }
   arrangeEvents(sample,"2026-03-01");
-  check([...sample.children].map(c=>c.dataset.date||c.textContent).join()==="2026-03-01,2026-04-01,Vergangene Auftritte,2026-02-01,2026-01-01","Heute, künftige und vergangene Termine");
-  check(sample.firstChild.querySelector(".nextEvent") && sample.querySelectorAll(".nextEvent").length===1,"Nur heute hervorgehoben");
+  check([...sample.querySelectorAll("h2,button")].map(c=>c.dataset.date||c.textContent).join()==="Nächster Auftritt,2026-03-01,Weitere Auftritte,2026-04-01,Vergangene Auftritte,2026-02-01,2026-01-01","Gruppen und Reihenfolge");
+  check(sample.querySelectorAll(".nextEvent button").length===1,"Nur heute hervorgehoben");
+  check(sample.querySelectorAll(".eventRows").length===3 && sample.querySelectorAll(".pastEvents .eventRows > button").length===2,"Eine gemeinsame Karte je Termingruppe");
+  arrangeEvents(sample,"2026-04-01");
+  check(!sample.querySelector(".moreEvents") && sample.querySelector(".nextEvent button").dataset.date==="2026-04-01","Letzter kommender Termin");
   arrangeEvents(sample,"2027-01-01");
-  check(!sample.querySelector(".nextEvent") && sample.firstChild.tagName==="H2","Nur vergangene Termine");
+  check(sample.children.length===1 && sample.querySelector(".pastEvents"),"Nur vergangene Termine");
   arrangeEvents(sample,"2025-01-01");
-  check(!sample.querySelector("h2") && sample.firstChild.dataset.date==="2026-01-01","Nur künftige Termine");
+  check(!sample.querySelector(".pastEvents") && sample.querySelector("button").dataset.date==="2026-01-01","Nur künftige Termine");
   const today=localDay();
   const events=[...data.filter(e=>e.datum>=today).sort((a,b)=>a.datum.localeCompare(b.datum)),
     ...data.filter(e=>e.datum<today).sort((a,b)=>b.datum.localeCompare(a.datum))];
