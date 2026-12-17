@@ -88,6 +88,19 @@ async function testAnnouncements(){
   const today=localDay();
   const events=[...data.filter(e=>e.datum>=today).sort((a,b)=>a.datum.localeCompare(b.datum)),
     ...data.filter(e=>e.datum<today).sort((a,b)=>b.datum.localeCompare(a.datum))];
+  if(events.length){
+    g("eventList").querySelector("button").click();
+    await wait(()=>!g("png").hidden,"Standardtermin");
+    g("homeBack").click();
+    check(g("resumeArea").hidden,"Listenauswahl allein bleibt ohne Entwurf");
+    g("announcement").click();
+  }
+  g("manual").click();
+  await wait(()=>!g("eventForm").hidden,"Manuelle Eingabe vor Export");
+  set(g("eventTitle"),"Noch nicht exportiert","input");
+  g("homeBack").click();
+  check(g("resumeArea").hidden && !g("eventTitle").value,"Keine Karte vor dem ersten Ankündigungsexport");
+  g("announcement").click();
   for(const [i,card] of [...g("eventList").querySelectorAll("button")].entries()){
     g("events").scrollTop=card.offsetTop;
     const scroll=g("events").scrollTop;
@@ -168,6 +181,10 @@ async function testAnnouncements(){
     while(pos<png.byteLength && png.getUint32(pos+4)!==0x70485973) pos+=png.getUint32(pos)+12;
     check(pos<png.byteLength && png.getUint32(pos+8)===11811 && png.getUint32(pos+12)===11811,"300 dpi");
   }finally{link.click=original;}
+  g("homeBack").click();
+  check(!g("resumeArea").hidden && g("resumeTitle").textContent==="Frack / Bühne","Ankündigung nach Download fortsetzbar");
+  g("resume").click();
+  check(!g("png").hidden && preview()===manualPreview,"Manuellen Export unverändert fortsetzen");
   g("back").click();
   check(!g("eventForm").hidden && g("eventType").value==="Improlangform","Manuelle Angaben erhalten");
   if(events.length){
@@ -176,14 +193,24 @@ async function testAnnouncements(){
     await wait(()=>!g("editEvent").hidden,"Termin wieder öffnen");
     g("editEvent").click();
     check(g("eventTitle").value==="Abend\nmit Impro" && g("eventScale").value==="85","Entwürfe je Termin");
+    g("toExport").click();
+    g("homeBack").click();
+    check(g("resumeTitle").textContent==="Abend\nmit Impro","Individuell bearbeiteter Termin");
+    const thumb=g("resumePreview").toDataURL();
+    g("resume").click();
+    g("back").click();
     set(g("eventTitle"),"","input");
+    g("homeBack").click();
+    check(!g("resumeArea").hidden && g("resumePreview").toDataURL()===thumb,"Letzte gültige Ankündigung als Miniatur");
+    g("resume").click();
+    check(!g("eventForm").hidden && !g("eventTitle").value && g("toExport").disabled,"Leeren Titel fortsetzen");
     g("back").click();
     g("eventList").querySelector("button").click();
     await wait(()=>!g("eventForm").hidden,"Unvollständiger Entwurf");
     check(g("toExport").disabled && steps[2].disabled,"Ungültigen Entwurf vor Export bearbeiten");
   }
   g("homeBack").click();
-  check(!g("eventTitle").value && g("eventForm").hidden,"Termin zurückgesetzt");
+  check(!g("resumeArea").hidden,"Ankündigung bis zum Neustart behalten");
   mobile.width=390;
 }
 
@@ -221,7 +248,7 @@ async function test(){
   check(g("home").querySelector("img").naturalWidth>0,"Logo auf Startseite");
   for(const width of [320,390,430,1024]){
     mobile.width=width;
-    for(const card of g("home").querySelectorAll(".modeCard")){
+    for(const card of g("home").querySelectorAll(".modes > .modeCard")){
       check(card.scrollWidth<=card.clientWidth && (width<=430 ? card.offsetHeight<144 : card.offsetHeight>=144),
         "Kartenhöhe und verfügbare Breite für "+card.id+" bei "+width);
     }
@@ -238,8 +265,13 @@ async function test(){
     check(g("updateStatus").textContent==="Die App ist aktuell.","Manuelle Updateprüfung");
   }
   g("closeInfo").click();
-  mobile.contentWindow.confirm=()=>true;
+  let prompts=0;
+  mobile.contentWindow.confirm=()=>{prompts++;return false;};
   await testAnnouncements();
+  check(prompts===0,"Haus ohne Rückfrage");
+  g("freePost").click();
+  check(prompts===1 && !g("home").hidden && !g("resumeArea").hidden,"Moduswechsel abgebrochen");
+  mobile.contentWindow.confirm=()=>true;
   g("freePost").click();
   check(g("homeBack").parentElement.offsetHeight<=52,"Kompakte Navigation ohne Modustitel");
   check(g("kommentar").placeholder.includes("gibt.\n\nImprovisationstheater") && !g("kommentar").value,
@@ -250,9 +282,8 @@ async function test(){
   check(!g("ueberschriftError").textContent,"Hinweis nach Eingabe entfernt");
   mobile.contentWindow.confirm=()=>false;
   g("homeBack").click();
-  check(!g("editor").hidden && g("ueberschrift").value==="Verwerfen","Verwerfen abgebrochen");
+  check(!g("home").hidden && g("resumeArea").hidden,"Inhalte allein ohne Entwurf");
   mobile.contentWindow.confirm=()=>true;
-  g("homeBack").click();
   check(!g("home").hidden && g("editor").hidden,"Zurück zur Moduswahl");
   g("freePost").click();
   check(!g("ueberschrift").value && !g("editor").hidden,"Eingaben verworfen");
@@ -367,6 +398,9 @@ async function test(){
   g("ueberschrift").value="Impro";
   nav[2].click();
   check(!g("png").hidden && g("photoSettings").hidden,"Direktexport ohne Foto");
+  g("homeBack").click();
+  check(!g("resumeArea").hidden && g("resumeTitle").textContent==="Impro","Direktexport fortsetzbar");
+  g("resume").click();
   check(nav[0].getBoundingClientRect().left-g("homeBack").getBoundingClientRect().right>=24,"Abstand zwischen Haus und Schritten");
   check([...nav].every(button=>Math.abs(button.clientWidth-nav[0].clientWidth)<=1),"Gleich breite Schritte");
   check(nav.length===3 && nav[1].textContent==="Gestalten","Drei Schritte für freie Posts");
@@ -537,6 +571,9 @@ async function test(){
   check(g("adjustments").scrollTop>0 && g("preview").getBoundingClientRect().top===previewTop,"Vorschau bleibt beim Scrollen sichtbar");
   check(g("toExport").getBoundingClientRect().bottom<=mobile.clientHeight,"Weiter sichtbar");
   const scroll=g("adjustments").scrollTop;
+  g("homeBack").click();
+  g("resume").click();
+  check(!g("choice").hidden && g("adjustments").scrollTop===scroll && png()===firstCrop,"Layout mit Scrollposition und Foto fortgesetzt");
   const tabsTop=g("designTabs").getBoundingClientRect().top;
   g("dekoTab").click();
   check(!g("dekoSettings").hidden && g("toDeko").offsetWidth && !g("toolDialog").open && !g("adjustments").scrollTop,"Deko zeigt Zugang ohne direkten Dialog");
@@ -735,6 +772,15 @@ async function test(){
   check(g("preview").clientHeight>mobile.clientHeight*.47 && g("finish").scrollHeight<=g("finish").clientHeight,"Story nutzt die verfügbare Exporthöhe");
   g("homeBack").click();
   check(!g("home").hidden && g("editor").hidden,"Haus im Export führt zur Moduswahl");
+  check(g("resumePreview").width/g("resumePreview").height<.57,"Story-Miniatur");
+  const storyPost=png();
+  mobile.contentWindow.confirm=()=>false;
+  g("freePost").click();
+  check(!g("home").hidden && !g("resumeArea").hidden,"Neustart desselben Modus abbrechen");
+  g("resume").click();
+  check(!g("png").hidden && png()===storyPost,"Story mit Deko fortgesetzt");
+  mobile.contentWindow.confirm=()=>true;
+  g("homeBack").click();
   g("freePost").click();
   check(!g("entry").hidden && !g("ueberschrift").value && g("thumb").hidden,"Neuer Post");
   check(defaults(),"Vorauswahl für neuen Post");
@@ -749,6 +795,27 @@ async function test(){
   check(g("thumb").hidden && g("pick").offsetWidth && !g("elements").querySelector('[data-field="foto"]'),"Fotoauswahl nach Entfernen sichtbar");
   g("choose").click();
   check(g("photoTab").hidden && !g("choice").hidden,"Nach Fotoentfernung zurück zum Layout");
+  g("back").click();
+  set(g("ueberschrift"),"","input");
+  g("homeBack").click();
+  check(!g("resumeArea").hidden && g("resumeTitle").textContent==="Test","Letzte gültige Überschrift");
+  g("resume").click();
+  check(!g("entry").hidden && !g("ueberschrift").value,"Aktueller unvollständiger Inhalt");
+  set(g("ueberschrift"),"Korrigiert","input");
+  g("homeBack").click();
+  check(g("resumeTitle").textContent==="Korrigiert","Aktualisierte Miniatur nach Korrektur");
+  g("resume").click();
+  set(g("ueberschrift"),"X".repeat(90),"input");
+  g("homeBack").click();
+  check(g("resumeTitle").textContent==="Korrigiert","Überlauf behält letzte gültige Miniatur");
+  g("resume").click();
+  check(g("ueberschrift").value.length===90,"Überlanger Text bleibt bearbeitbar");
+  g("homeBack").click();
+  g("freePost").click();
+  upload(g("file"),new File([await (await fetch("fixtures/testbild.svg")).blob()],"foto.svg",{type:"image/svg+xml"}));
+  await wait(()=>!g("thumb").hidden,"Foto ohne Text");
+  g("homeBack").click();
+  check(g("resumeArea").hidden && g("thumb").hidden,"Foto allein reicht nicht");
   output.textContent="OK · "+count+" Prüfungen";
 }
 test().catch(error=>{output.textContent="Fehler: "+error.message+" "+error.stack;});

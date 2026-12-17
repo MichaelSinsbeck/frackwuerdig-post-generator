@@ -324,6 +324,8 @@ function updateEventNavigation(){
   $("toExport").disabled=blocked;
 }
 function page(next){
+  // Vor dem Wechsel zu Inhalte kann die nächste Eingabe die Vorschau ungültig machen.
+  if(!eventMode && step && next===0 && post) rememberPreview($("ueberschrift").value);
   if(!eventMode && step===1) designScroll.set(selectedTab,$("adjustments").scrollTop);
   hideGuide();
   if(next===2 && step!==2) exportOrigin=step;
@@ -365,6 +367,10 @@ function page(next){
       selectTab(selectedTab);
     }
     if(step===1 && eventMode) drawEvent();
+    if(eventMode && step===2 && isCustomEvent()){
+      resumeEvent=returnCard;
+      rememberPreview($("eventTitle").value);
+    }
   }
   $("finish").scrollTop=0;
   if(eventMode && step===0){
@@ -403,11 +409,16 @@ $("choose").onclick=()=>choose(1);
 $("manual").onclick=()=>{
   editEvent({titel:"",datum:localDay(),typ:"Improshow"},$("manual"));
 };
-let eventEdited=false;
+let originalEvent,resumeEvent;
+function isCustomEvent(){
+  if(returnCard===$("manual")) return true;
+  const draft=drafts.get(returnCard);
+  return draft.titel.trim()!==originalEvent.titel.trim() || draft.datum!==originalEvent.datum ||
+    draft.typ!==originalEvent.typ || draft.scale!==(originalEvent.scale ?? 100);
+}
 const editedTitles=new Set();
 $("eventForm").oninput=$("eventForm").onchange=e=>{
   if(e.target===$("eventTitle")) editedTitles.add(returnCard);
-  eventEdited=true;
   drawEvent();
 };
 $("eventForm").onsubmit=e=>e.preventDefault();
@@ -419,6 +430,7 @@ async function editEvent(event,card){
     if(id!==request) return;
     eventScroll=$("events").scrollTop;
     returnCard=card;
+    originalEvent=event;
     const draft=drafts.get(card) ?? event;
     $("eventTitle").value=draft.titel;
     $("eventDate").value=draft.datum;
@@ -446,7 +458,10 @@ function drawEvent(){
   note();
   try{
     const preview=announcement($("preview"),app.ci,{...draft,titel:title || $("eventTitle").placeholder});
-    if(title) post=preview;
+    if(title){
+      post=preview;
+      if(returnCard===resumeEvent) rememberPreview(title);
+    }
     $("preview").hidden=false;
   }catch(error){
     $("preview").hidden=true;
@@ -610,22 +625,72 @@ $("info").onclick=()=>$("about").showModal();
 $("closeInfo").onclick=()=>$("about").close();
 $("announcement").onclick=()=>openEditor(true);
 $("freePost").onclick=()=>openEditor(false);
-function openEditor(isEvent){
-  eventMode=isEvent;
-  page(0);
+// Genau eine laufende Bearbeitung. Formular und Editor bleiben im selben Dokument.
+// Nur die letzte gültige Miniatur ist vom aktuellen Inhalt unabhängig.
+let resumable=false,pausedScroll=0;
+function rememberPreview(title){
+  const source=$("preview"),thumb=$("resumePreview");
+  thumb.width=160;
+  thumb.height=Math.round(thumb.width*source.height/source.width);
+  const ctx=thumb.getContext("2d");
+  ctx.imageSmoothingQuality="high";
+  ctx.drawImage(source,0,0,thumb.width,thumb.height);
+  $("resumeTitle").textContent=title.trim();
+  resumable=true;
+}
+function showEditor(){
   $("home").hidden=true;
   $("editor").hidden=false;
   $("homeBack").focus({preventScroll:true});
+}
+function openEditor(isEvent){
+  if(resumable){
+    if(!confirm("Neue Bearbeitung starten? Deine bisherige Bearbeitung geht verloren.")) return;
+    resetEditor();
+  }
+  eventMode=isEvent;
+  page(0);
+  showEditor();
+}
+$("resume").onclick=()=>{
+  showEditor();
+  scrollArea().scrollTop=pausedScroll;
 };
 $("homeBack").onclick=()=>{
-  const edited=eventMode ? eventEdited : photo || state.layers.length>1 ||
-    Object.keys(roles).some(key=>$(key).value.trim());
-  if(edited && !confirm("Post verwerfen und zur Startseite zurückkehren? Deine Änderungen gehen verloren.")) return;
-  eventEdited=false;
-  request++;picking=false;
+  request++;
+  picking=false;
   const origin=eventMode?"announcement":"freePost";
+  if(!eventMode){
+    const title=$("ueberschrift").value;
+    if(step) rememberPreview(title);
+    else if(resumable && title.trim()){
+      // Nach einer Rückkehr zu Inhalte auch neue, gültige Änderungen zeigen.
+      // Bei Überlauf bleiben die alte Miniatur und die aktuellen Eingaben erhalten.
+      try{
+        render($("preview"));
+        rememberPreview(title);
+      }catch(error){report(error);}
+    }
+  }
+  if(resumable) pausedScroll=scrollArea().scrollTop;
+  else resetEditor();
+  $("editor").hidden=true;
+  $("resumeArea").hidden=!resumable;
+  $("home").hidden=false;
+  $(resumable?"resume":origin).focus();
+  applyUpdate();
+};
+function resetEditor(){
+  resumable=false;
+  resumeEvent=originalEvent=undefined;
+  $("resumeArea").hidden=true;
+  $("resumePreview").width=$("resumePreview").height=1;
+  $("resumeTitle").textContent="";
+  step=exportOrigin=pausedScroll=0;
   eventMode=false;
   $("eventForm").reset();
+  fieldError($("eventTitle"),"");
+  fieldError($("eventDate"),"");
   eventScroll=0;
   returnCard=undefined;
   drafts.clear();
@@ -641,14 +706,10 @@ $("homeBack").onclick=()=>{
   for(const key of Object.keys(roles)) $(key).value="";
   resetFields();
   page(0);
-  $("editor").hidden=true;
-  $("home").hidden=false;
-  $(origin).focus({preventScroll:true});
-  applyUpdate();
-};
+}
 
 resetFields();
-const applyUpdate=setupUpdates(()=>eventMode || state.postType!=="feed" || step!==0 || state.layers.length>1 || picking || photo ||
+const applyUpdate=setupUpdates(()=>resumable || eventMode || state.postType!=="feed" || step!==0 || state.layers.length>1 || picking || photo ||
   Object.keys(roles).some(key=>$(key).value) ||
   active.size>1);
 studio().then(value=>{

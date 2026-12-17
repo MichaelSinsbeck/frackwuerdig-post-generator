@@ -48,6 +48,15 @@
 <span>Kombiniere eigene Texte, Fotos und Dekorationen.</span>
 </span>
 </button>
+<div id="resumeArea" hidden>
+<button type="button" class="modeCard" id="resume">
+<canvas id="resumePreview" width="1" height="1" aria-hidden="true"></canvas>
+<span class="cardText">
+<strong>Bearbeitung fortsetzen</strong>
+<span id="resumeTitle"></span>
+</span>
+</button>
+</div>
 </div>
 </div>
 <dialog id="about" aria-labelledby="aboutTitle">
@@ -67,7 +76,7 @@
 </dialog>
 <main id="editor" hidden>
 <div class="mode">
-<button id="homeBack" aria-label="Zur Moduswahl und Post verwerfen">
+<button id="homeBack" aria-label="Zur Startseite">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2.5 21 10v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg>
 </button>
 <nav class="steps" aria-label="Post erstellen">

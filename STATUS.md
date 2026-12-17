@@ -1,6 +1,6 @@
 # Projektstand · 17. Dezember 2026
 
-Der letzte Release ist `v0.12.1` (Commit `82994fe`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.13.0` (Commit `7e14c8d`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -18,7 +18,7 @@ Die folgenden Unterlagen enthalten die Entscheidungen aus dem Review, offene Fra
 | Thema | Arbeitsgrundlage |
 |---|---|
 | Bisherige Entscheidungen und Alternativen | [Startseite, Inhalte, Terminliste, Typografie und Sprache](incoming/ux-entscheidungen.md) |
-| Haus, Hauptmenü und Export | [Sitzungsentwurf, Weiter bearbeiten, Warnungen und Abschluss](incoming/ux-entwurf-export.md) |
+| Haus, Hauptmenü und Export | [Sitzungsentwurf, Bearbeitung fortsetzen, Warnungen und Abschluss](incoming/ux-entwurf-export.md) |
 | Freier Post | [Werkzeugleiste, Vorschau, Desktop und reine Fotoposts](incoming/ux-gestalten.md) |
 | Mobile Bearbeitung | [Deko, Rückgängig, Berührungsflächen, Regler und Zuschnitt](incoming/ux-deko-touch.md) |
 | Tests mit Gruppenmitgliedern | [Aufgaben, Beobachtungen und Geräteprüfung](incoming/ux-praxistest.md) |
@@ -36,9 +36,7 @@ Die folgenden Unterlagen enthalten die Entscheidungen aus dem Review, offene Fra
 
 ### UI/UX
 
-- [ ] [Sitzungsentwurf](incoming/ux-entwurf-export.md) umsetzen. Über das Haus ohne Warnung ins Hauptmenü zurückkehren. Den angefangenen Post für die laufende Sitzung behalten und im Hauptmenü über die Karte „Weiter bearbeiten“ wieder öffnen.
-- [ ] Erst beim Start eines neuen Posts nachfragen, ob der vorhandene Entwurf verworfen werden soll. Bei Abbruch bleibt der Entwurf erhalten.
-- [ ] Festlegen, was nach dem Export mit dem Entwurf passiert.
+- [ ] [Bearbeitung fortsetzen](README.md#bearbeitung-fortsetzen) auf Android und iOS nach App-Wechsel, offline und mit wartendem Update prüfen.
 - [ ] Entscheiden, ob [reine Fotoposts](incoming/ux-gestalten.md) künftig erlaubt sein sollen. Vorerst bleibt die Überschrift Pflicht.
 - [ ] Die [Werkzeugleiste](incoming/ux-gestalten.md) auf Android und iOS im Hoch- und Querformat mit Gruppenmitgliedern erproben.
 - [ ] Berührungsflächen prüfen und bei Bedarf vergrößern, besonders bei Deko-Griffen, Farbauswahl, Zuschnitt und kleinen Symbolbuttons.
@@ -75,7 +73,6 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [ ] Foto, Text und Dekorationen durch Antippen in der Vorschau bearbeiten.
 - [ ] Wochentage in der Terminliste anzeigen.
 - [ ] Begriffe und Beschriftungen in der gesamten App vereinheitlichen.
-- [ ] Entwürfe lokal über das Ende der Sitzung hinaus speichern.
 
 ### Umgesetzt · UI/UX am 17. Dezember 2026
 
@@ -90,7 +87,8 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 - [x] Freier oder fester Bildzuschnitt ohne Verhältniswahl und Zahlenwert.
 - [x] Berührungsfläche von „Zurücksetzen“ vergrößert.
 - [x] Pflichtangaben erklärt und fehlende Eingaben direkt am Feld markiert.
-- [x] Vor dem Verwerfen eigener Inhalte über das Haus nachfragen und den Start des PNG-Downloads bestätigen.
+- [x] Haus ohne Rückfrage und „Bearbeitung fortsetzen“ mit letzter gültiger Miniatur im Arbeitsspeicher umgesetzt. Rückfrage erst beim Ersetzen. Speichern und Teilen erhalten den Post.
+- [x] Start des PNG-Downloads bestätigen.
 
 ## Was funktioniert
 
@@ -102,6 +100,8 @@ Für „Freier Post“ ist die Überschrift erforderlich. Unterüberschrift, Fli
 | Freier Post | Drei frei anwählbare Schritte (Inhalte, Gestalten, Export) mit 31 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
 
 ## Letzter Teststand
+
+Am 17. Dezember 2026 bestanden 1.055 Prüfungen in Firefox Headless und der Pages-Build-Test. Geprüft wurden unter anderem Direktexport, Terminauswahl, spätere ungültige Eingaben, Miniaturen und Abbruch beim Ersetzen.
 
 Am 17. Dezember 2026 bestanden mit der Werkzeugleiste 1.032 Prüfungen in Firefox Headless und der Pages-Build-Test. Geprüft wurden unter anderem der Wechsel per Tastatur, die Scrollposition beim Wechsel und nach dem Export sowie die Rückkehr zu Layout nach Entfernen des Fotos.
 
@@ -202,4 +202,4 @@ Am 15. Dezember 2026 bestanden in Firefox Headless mit frischem Offline-Cache 73
 - [x] Auswahl kommender Auftritte mit lokalem Datum und deutscher Zeitangabe umsetzen.
 - [x] Die Terminliste wird über das bestehende PWA-Update aktualisiert. Da sich die Termine voraussichtlich nur einmal im Jahr ändern, verzichten wir auf eine separate Online-Aktualisierung und die Anzeige des Aktualisierungsdatums.
 - [x] Ankündigung automatisch erstellen und vor dem Export optionale Änderungen in „Anpassen“ ermöglichen.
-- [x] Moduswahl mit „Auftrittsankündigung“ und „Freier Post“. Rückkehr zur Startseite verwirft den Post.
+- [x] Moduswahl mit „Auftrittsankündigung“ und „Freier Post“.

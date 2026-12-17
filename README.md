@@ -82,13 +82,21 @@ Tippe bei Motiven mit Schrift ins Textfeld. Während du schreibst, siehst du die
 
 Die [Terminliste](public/data/auftritte.json) enthält alle Auftritte als JSON-Array. Pro Auftritt einen Eintrag ergänzen, zum Beispiel `{"titel":"Diesmal aber wirklich","datum":"2027-01-14","typ":"Improshow"}`. Erlaubte Typen sind `Improshow` und `Improlangform`. Das Datum ist ein Kalendertag im Format JJJJ-MM-TT. Ab dem heutigen Tag erscheinen die Termine in aufsteigender Reihenfolge. Unter „Nächster Auftritt“ steht der erste Termin auf einer weißen Karte mit dünnem grauem Rand. „Weitere Auftritte“ listet die übrigen kommenden Termine. Vergangene Auftritte folgen darunter, der jüngste zuerst. Änderungen werden mit der App veröffentlicht und offline gespeichert. Beim lokalen Test ein frisches Browserprofil verwenden.
 
-Die gesamte Terminzeile öffnet direkt den Export. „Bearbeiten“ unter der Vorschau und Schritt 2 öffnen „Anpassen“. „Auftritt selbst eingeben“ in der festen Fußleiste führt direkt zu „Anpassen“. Unter „Inhalt“ lassen sich Titel, Zeilenumbrüche, Datum und Typ ändern. Unter „Schrift“ skaliert der Regler Titel und Datum gemeinsam von 85 bis 100 % der automatisch ermittelten Größe. Die App merkt sich Änderungen je Termin bis zur Rückkehr zur Startseite. Die JSON-Datei bleibt unverändert. Uhrzeit, Ort, Eintritt und Logo gehören zum [Hintergrund](public/assets/backgrounds/background.png). Bei einem Wechsel dieser Angaben das Hintergrundbild austauschen. Titel und Datum bilden einen vertikal zentrierten Block über dem Pinguin. Bei längeren Titeln verkleinert die App beide Schriftgrößen gemeinsam.
+Die gesamte Terminzeile öffnet direkt den Export. „Bearbeiten“ unter der Vorschau und Schritt 2 öffnen „Anpassen“. „Auftritt selbst eingeben“ in der festen Fußleiste führt direkt zu „Anpassen“. Unter „Inhalt“ lassen sich Titel, Zeilenumbrüche, Datum und Typ ändern. Unter „Schrift“ skaliert der Regler Titel und Datum gemeinsam von 85 bis 100 % der automatisch ermittelten Größe. Die App merkt sich Änderungen je Termin während der laufenden Bearbeitung. Die JSON-Datei bleibt unverändert. Uhrzeit, Ort, Eintritt und Logo gehören zum [Hintergrund](public/assets/backgrounds/background.png). Bei einem Wechsel dieser Angaben das Hintergrundbild austauschen. Titel und Datum bilden einen vertikal zentrierten Block über dem Pinguin. Bei längeren Titeln verkleinert die App beide Schriftgrößen gemeinsam.
 
 ## Startseite
 
 Die Texte in [index.html](apps/post-generator/index.html) stehen unter dem Kommentar „Startseite: Texte der Moduswahl“. Die Überschrift steht vor den Karten. Je Karte enthält `cardText` den Titel und die Beschreibung. `&shy;` erlaubt einen Zeilenumbruch im langen Titel. Beide Karten öffnen ihren jeweiligen Arbeitsablauf.
 
-Über das Haus kehrst du zur Startseite zurück. Bei eigenen Inhalten fragt die App vorher, ob du den Post verwerfen möchtest. Die Navigation innerhalb des freien Posts behält die Eingaben.
+### Bearbeitung fortsetzen
+
+Über das Haus kehrst du ohne Rückfrage zur Startseite zurück. Die Karte **Bearbeitung fortsetzen** bringt dich zum letzten Schritt zurück, auch nach dem Speichern oder Teilen.
+
+- Ein freier Post bleibt erhalten, sobald du „Gestalten“ oder direkt „Export“ erreicht hast. Bis dahin gehen Eingaben und Foto beim Wechsel ins Hauptmenü verloren.
+- Bei einer eigenen oder individuell geänderten Ankündigung musst du einmal „Export“ erreichen. Die bloße Auswahl eines hinterlegten Termins genügt nicht.
+- Bei späteren ungültigen Eingaben zeigt die Karte die letzte gültige Vorschau. Im Editor findest du deine aktuellen Eingaben.
+
+Eine neue Bearbeitung ersetzt die bisherige erst nach Bestätigung. Browser und installierte App halten die Bearbeitung nur im Arbeitsspeicher. Neuladen, Schließen oder das Beenden durch das Betriebssystem kann sie löschen.
 
 Unter ⓘ erscheint **App installieren**, sobald der Browser die Installation anbietet. Nach einem Abbruch kann der Button erst bei einem neuen Angebot wieder erscheinen. Auf iPhone und iPad erklärt ein Hinweis den Weg über Safari. Beim Start vom Home-Bildschirm bleibt der Hinweis verborgen. In einem normalen Safari-Tab kann er auch nach der Installation erscheinen.
 
@@ -118,11 +126,11 @@ Ist der Commit bereits auf `origin/main`, genügt `git push origin refs/tags/v0.
 
 Der Workflow prüft mit `python3 tests/test_pages.py` die Versionsbildung und Prüfsummen. Im Protokoll des anschließenden Packschritts steht die veröffentlichte Build-Kennung. Sie steht unter ⓘ auf der Startseite. Version und Release-Datum stammen bei Pages vom letzten erreichbaren Git-Tag im Format `v0.1.0`. Bei unveränderten App-Dateien bleibt sie gleich, auch wenn ein neuer Commit die Dokumentation aktualisiert.
 
-Beim Start, nach mindestens 30 Minuten im Hintergrund und bei Rückkehr ins Netz prüft der Generator auf Updates. Der Download läuft im Hintergrund. Bei leerem Formular wird die neue Fassung automatisch geladen. Eingaben, geänderte Feldauswahl, Fotoauswahl und weitere Bearbeitungsschritte schützen den laufenden Post. Nach dem Export verwirft die Rückkehr zur Startseite den aktuellen Post und übernimmt ein bereitstehendes Update. Bei mehreren offenen Generatorfenstern kann sich die Aktivierung verzögern. Den Post vor manuellem Neuladen oder Schließen exportieren.
+Beim Start, nach mindestens 30 Minuten im Hintergrund und bei Rückkehr ins Netz prüft der Generator auf Updates. Der Download läuft im Hintergrund. Bei leerem Formular wird die neue Fassung automatisch geladen. Eingaben, geänderte Feldauswahl, Fotoauswahl und weitere Bearbeitungsschritte schützen den laufenden Post. Auch im Hauptmenü verhindert eine fortsetzbare Bearbeitung den automatischen Updatewechsel. Bei mehreren offenen Generatorfenstern kann sich die Aktivierung verzögern. Den Post vor manuellem Neuladen oder Schließen exportieren.
 
 ### Auf dem Handy prüfen
 
 1. Beim ersten Wechsel von v22 die App online öffnen, den Download abwarten, alle Generatorfenster einschließlich Browser-Tabs schließen und neu starten. Auf der Startseite unter ⓘ die Build-Kennung mit dem letzten Packschritt vergleichen.
 2. Für den nächsten Test einen Post anfangen. Eine Änderung am Generator auf `main` veröffentlichen und das erfolgreiche Deployment abwarten. Die App kurz offline und wieder online bringen. Prüfen, dass der angefangene Post erhalten bleibt.
-3. PNG exportieren und über das Haus zur Startseite wechseln. Unter ⓘ die neue Kennung prüfen und im freien Post die Änderung prüfen. Bei leerem Formular soll der Wechsel beim Online-Start automatisch erfolgen.
+3. PNG exportieren und über das Haus zur Startseite wechseln. Prüfen, dass die Karte erhalten bleibt und die alte Kennung unter ⓘ noch sichtbar ist. Nach Sicherung des PNG einen neuen freien Post bestätigen und leer über das Haus zurückkehren. Dann die neue Kennung und die Änderung prüfen. Bei leerem Formular soll der Wechsel beim Online-Start automatisch erfolgen.
 4. App nach dem Export schließen, im Flugmodus erneut starten und ein PNG erstellen. Weder Neuinstallation noch Löschen der Websitedaten gehören zum Update.

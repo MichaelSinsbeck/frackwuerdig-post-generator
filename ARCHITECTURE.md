@@ -4,7 +4,7 @@ Der [Postgenerator](apps/post-generator/index.html) läuft als statische Webapp 
 
 ## Ablauf
 
-[main.js](apps/post-generator/main.js) steuert Moduswahl, Navigation, Arbeitsstand und Export. [studio.js](packages/shared/studio.js) lädt die [CI-Daten](public/data/ci.json), Lexend, Logo und Fotodekorationen. Die Texte werden nach dem Laden der Schriften im Browser gemessen. Eingaben und Fotos bleiben lokal im Arbeitsspeicher. Ein neuer Post oder die Rückkehr zur Startseite verwirft den Entwurf.
+[main.js](apps/post-generator/main.js) steuert Moduswahl, Navigation, Arbeitsstand und Export. [studio.js](packages/shared/studio.js) lädt die [CI-Daten](public/data/ci.json), Lexend, Logo und Fotodekorationen. Die Texte werden nach dem Laden der Schriften im Browser gemessen. Eingaben und Fotos bleiben lokal im Arbeitsspeicher. Nach Erreichen der [Fortsetzen-Kriterien](README.md#bearbeitung-fortsetzen) blendet das Haus den Editor nur aus. Formular, Canvas, Werkzeug und Terminzuordnungen bleiben bestehen. Die separate verkleinerte Vorschau übersteht ungültige Eingaben. Fortsetzen zeigt den Editor und stellt die Scrollposition wieder her. Ohne fortsetzbare Arbeit oder nach bestätigtem Neustart leert `resetEditor` den Zustand. `setupUpdates` berücksichtigt die unterbrochene Bearbeitung auch im Hauptmenü.
 
 ### Freier Post
 
