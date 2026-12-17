@@ -1,4 +1,4 @@
-import {drawPhoto} from "./decorations.js";
+import {drawPhoto,drawEdgeLines} from "./decorations.js";
 import {paint} from "./motifs.js";
 
 export function draw(canvas, {width,height,background,commands,photoEnd}, layers=[], colors) {
@@ -18,6 +18,12 @@ export function draw(canvas, {width,height,background,commands,photoEnd}, layers
       ctx.globalAlpha = item.alpha;
       ctx.fillStyle = item.fill;
       ctx.fillRect(...item.rect);
+      if(item.line){
+        const bar=new Path2D();
+        bar.rect(...item.rect);
+        ctx.clip(bar);
+        drawEdgeLines(ctx,item.line);
+      }
       ctx.restore();
     }
     else {

@@ -10,3 +10,8 @@
 
 
 - Automatische Textgrößenanpassung -> Ist aktuell noch manuell
+
+- Bild Randlos, Text oben -> Logo braucht nicht die Option Hinterlegt ... trotzdem drin lassen?
+
+
+- [ ] Slider werden teilweise versehentlich verschoben, wenn ich scrollen will.

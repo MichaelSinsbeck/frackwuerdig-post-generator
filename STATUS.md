@@ -37,6 +37,7 @@ Die folgenden Unterlagen enthalten die Entscheidungen aus dem Review, offene Fra
 ### UI/UX
 
 - [ ] [Bearbeitung fortsetzen](README.md#bearbeitung-fortsetzen) auf Android und iOS nach App-Wechsel, offline und mit wartendem Update prüfen.
+- [ ] Wie lässt sich eine neue Bearbeitung ohne erschreckenden Warnhinweis starten und der bisherige Post vor versehentlichem Verlust schützen? Eine direkte Auswahl im Hauptmenü mit „Abbrechen“ und „Neuen Post starten“ gegen den bisherigen Browserdialog testen. Prüfen, ob klar ist, welcher Post ersetzt wird und wie man ihn behält.
 - [ ] Entscheiden, ob [reine Fotoposts](incoming/ux-gestalten.md) künftig erlaubt sein sollen. Vorerst bleibt die Überschrift Pflicht.
 - [ ] Die [Werkzeugleiste](incoming/ux-gestalten.md) auf Android und iOS im Hoch- und Querformat mit Gruppenmitgliedern erproben.
 - [ ] Berührungsflächen prüfen und bei Bedarf vergrößern, besonders bei Deko-Griffen, Farbauswahl, Zuschnitt und kleinen Symbolbuttons.
