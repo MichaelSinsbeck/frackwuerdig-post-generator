@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow, noimageindex, nosnippet">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#fcfaf8">
-<title>Postgenerator · frackwürdig</title>
+<title>Post-a-licious · frackwürdig</title>
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" sizes="192x192" href="pinguin-192.png"><link rel="apple-touch-icon" sizes="180x180" href="pinguin-180.png">
 <link rel="stylesheet" href="../../packages/shared/base.css">
@@ -15,10 +15,10 @@
 <div id="home" role="main">
 <header>
 <div class="brand">
-<img src="../../public/assets/logos/logo_header.svg" width="1080" height="260" alt="frackwürdig Improvisationstheater">
-<img src="../../public/assets/logos/logo_header.svg" width="1080" height="260" alt="">
+<img src="../../public/assets/logos/bildmarke.svg" width="51" height="51" alt="frackwürdig Improvisationstheater">
 </div>
-<button id="info" aria-label="Über die App" aria-haspopup="dialog">
+<strong>Post-a-licious</strong>
+<button id="info" aria-label="Über Post-a-licious" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.2"/></svg>
 </button>
 </header>
@@ -60,7 +60,7 @@
 </div>
 </div>
 <dialog id="about" aria-labelledby="aboutTitle">
-<div class="aboutHead"><h2 id="aboutTitle">Über die App</h2>
+<div class="aboutHead"><h2 id="aboutTitle">Über Post-a-licious</h2>
 <button id="closeInfo" aria-label="Schließen" autofocus>×</button></div>
 <dl>
 <dt>Version</dt><dd id="version">0.1.0</dd>
@@ -95,7 +95,7 @@
 <p>Die Überschrift ist erforderlich. Weitere Textfelder und ein Foto sind optional.</p>
 <div id="elements">
 <label for="ueberschrift">Überschrift</label>
-<textarea required id="ueberschrift" rows="1" placeholder="frackwürdig Improvisationstheater"></textarea><span class="fieldError" id="ueberschriftError" role="alert"></span>
+<textarea required id="ueberschrift" rows="1"></textarea><span class="fieldError" id="ueberschriftError" role="alert"></span>
 <button type="button" class="addText" aria-controls="unterueberschrift"><span aria-hidden="true"></span> Unterüberschrift hinzufügen</button>
 <div class="textHeading" hidden>
 <label for="unterueberschrift">Unterüberschrift</label>
@@ -103,7 +103,7 @@
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
 </button>
 </div>
-<textarea id="unterueberschrift" hidden rows="1" placeholder="Frack an, Bühne frei!"></textarea>
+<textarea id="unterueberschrift" hidden rows="1"></textarea>
 <button type="button" class="addText" aria-controls="kommentar"><span aria-hidden="true"></span> Fließtext hinzufügen</button>
 <div class="textHeading" hidden>
 <label for="kommentar">Fließtext</label>
@@ -111,9 +111,7 @@
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
 </button>
 </div>
-<textarea id="kommentar" hidden rows="4" placeholder="Bei uns ist nichts geplant und alles möglich. Begleitet uns durch die kleinen und großen Geschichten des Lebens, lasst euch vom Unerwarteten überraschen und erlebt einen Abend, den es so nur einmal gibt.
-
-Improvisationstheater mit echten Menschen, offenen Armen und Platz für alle."></textarea>
+<textarea id="kommentar" hidden rows="4"></textarea>
 <h3 class="photoLabel">Foto</h3>
 <div id="upload">
 <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
@@ -138,7 +136,7 @@ Improvisationstheater mit echten Menschen, offenen Armen und Platz für alle."><
 <div id="guide" hidden aria-hidden="true"></div>
 </div>
 <form id="eventForm" hidden>
-<label>Titel<textarea id="eventTitle" rows="2" placeholder="[Titel eingeben]" required maxlength="160"></textarea><span class="fieldError" id="eventTitleError" role="alert"></span></label>
+<label>Titel<textarea id="eventTitle" rows="2" required maxlength="160"></textarea><span class="fieldError" id="eventTitleError" role="alert"></span></label>
 <label>Datum<input type="date" id="eventDate" required max="9999-12-31"><span class="fieldError" id="eventDateError" role="alert"></span></label>
 <label>Typ<select id="eventType"><option>Improshow</option><option>Improlangform</option></select></label>
 <label>Schriftgröße <output id="eventPercent" for="eventScale"></output>
@@ -209,7 +207,7 @@ Bearbeiten</button>
 <p id="message" role="status">Schriften und Bilder werden geladen …</p>
 <footer>
 <button type="button" id="manual" class="addText" hidden disabled><span aria-hidden="true"></span>Auftritt selbst eingeben</button>
-<button id="back" aria-label="Zurück" hidden>‹</button>
+<button id="back" aria-label="Zurück" hidden></button>
 <button class="primary forward" id="choose" disabled>Weiter zum Gestalten</button>
 <button class="primary forward" id="toExport" hidden>Weiter zum Export</button>
 <button id="png" class="primary" hidden>PNG speichern</button><button id="share" hidden>Teilen</button>

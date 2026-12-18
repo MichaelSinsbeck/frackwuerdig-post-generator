@@ -192,6 +192,13 @@ for(const button of designTabs){
     next.focus({preventScroll:true});
   };
 }
+// Auch bei Layoutwechsel und Zurücksetzen die Füllung aktualisieren.
+function setRange(id,value){
+  const field=$(id);
+  field.value=value;
+  const fraction=(field.valueAsNumber-field.min)/(field.max-field.min);
+  field.style.setProperty("--filled",fraction*100+"%");
+}
 function showAdjustments(){
   syncLayout();
 
@@ -201,7 +208,7 @@ function showAdjustments(){
   const count=state.layers.length-1;
   summary("dekoSummary",count ? count===1 ? "1 Dekoration" : count+" Dekorationen" : "");
   textMenu(post,text=>change({text}));
-  $("scale").value=state.scale;
+  setRange("scale",state.scale);
   $("percent").textContent=state.scale+" %";
 }
 // Das Modal zeichnet die Arbeitskopie unabhängig von der Vorschau in „Gestalten“.
@@ -405,7 +412,7 @@ async function editEvent(event,card){
     $("eventTitle").value=draft.titel;
     $("eventDate").value=draft.datum;
     $("eventType").value=draft.typ;
-    $("eventScale").value=draft.scale ?? 100;
+    setRange("eventScale",draft.scale ?? 100);
     const fromList=card!==$("manual");
     if(fromList) drawEvent();
     // Unvollständige Entwürfe müssen vor dem Export korrigiert werden.
@@ -420,6 +427,7 @@ function drawEvent(){
     typ:$("eventType").value,scale:$("eventScale").valueAsNumber
   };
   drafts.set(returnCard,draft);
+  setRange("eventScale",draft.scale);
   $("eventPercent").textContent=draft.scale+" %";
   const title=draft.titel.trim();
   fieldError($("eventTitle"),!title && (returnCard!==$("manual") || editedTitles.has(returnCard)) ? "Gib einen Titel ein." : "");
@@ -427,7 +435,7 @@ function drawEvent(){
   post=undefined;
   note();
   try{
-    const preview=announcement($("preview"),app.ci,{...draft,titel:title || $("eventTitle").placeholder});
+    const preview=announcement($("preview"),app.ci,{...draft,titel:title},{preview:true});
     if(title){
       post=preview;
       if(returnCard===resumeEvent) rememberPreview(title);
@@ -527,7 +535,7 @@ function syncLayout(){
     span.textContent=label;
     return span;
   }));
-  $("balance").value=state.balances[mode];
+  setRange("balance",state.balances[mode]);
   const logo=$("logoMode");
   logo.querySelector('[value="backed"]').hidden=!post.hasOverlay;
   for(const key of groups){
@@ -571,7 +579,7 @@ window.addEventListener("blur",hideGuide);
 $("resetBalance").onclick=()=>balance(defaults[post.t.photoMode]);
 $("scale").oninput=e=>{
   change({scale:e.target.valueAsNumber});
-  $("scale").value=state.scale;
+  setRange("scale",state.scale);
   $("percent").textContent=state.scale+" %";
 };
 async function exportPost(share){

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>frackwürdig · Oberfläche</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e6e8eb;color:#232a30;font:14px system-ui}
+header,nav,article>div,footer{display:flex;align-items:center;gap:8px}
+header{padding:12px 20px;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:18px;margin:0}
+button,select{font:inherit;color:inherit;background:white;padding:7px 10px;border:1px solid #bec4ca;border-radius:6px;cursor:pointer}
+button:hover,select:hover{border-color:#333}
+button[aria-pressed=true]{background:#263139;color:white;border-color:#263139}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:0 20px 50px}
+article{min-width:0}
+article>div{margin-bottom:8px}
+select{flex:1;min-width:0}
+iframe{display:block;width:100%;height:max(680px,calc(100dvh - 156px));border:0;box-shadow:0 1px 5px #14243424}
+footer{position:fixed;inset:auto 0 0;padding:10px 20px;background:#232a30;color:white;min-height:42px;font:14px monospace;gap:24px;flex-wrap:wrap}
+i{display:inline-block;width:14px;height:14px;vertical-align:-2px;border:1px solid #ffffff80;margin-right:6px}
+p{margin:20px}
+@media(max-width:1450px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){main{grid-template-columns:1fr}nav{flex-wrap:wrap}footer{position:static}}
+</style>
+<header>
+<h1>frackwürdig · Oberfläche</h1>
+<nav aria-label="Beispielgruppen"></nav>
+<button id="reload">CSS neu laden</button>
+</header>
+<main></main>
+<footer>Mit der Maus über ein Element fahren, um seine CSS-Werte zu sehen.</footer>
+<template>
+<article>
+<div><select></select><button title="Beispiel zurücksetzen" aria-label="Beispiel zurücksetzen">↺</button></div>
+<iframe></iframe>
+</article>
+</template>
+<script type="module">
+const groups={
+  "Überblick":["Start und Fortsetzen","Inhalte","Layout","Terminliste"],
+  "Formulare":["Pflichtfeld","Inhalte mit Bild","Auftritt anpassen","Eigener Termin"],
+  "Gestalten":["Randlos","Foto","Vollbild und Text","Deko"],
+  "Editoren":["Zuschnitt","Fotoeffekte","Texte bearbeiten","Großansicht"],
+  "Dekoration":["Motive","Motivtext","Farbpalette","Ebenen"],
+  "Abschluss":["App-Info","Formatwechsel","Post exportieren","Auftritt exportieren"]
+}
+const main=document.querySelector("main")
+const footer=document.querySelector("footer")
+const reload=document.querySelector("#reload")
+const columns=[]
+const names=Object.values(groups).flat()
+
+// Im Vergleich auch bei aktivem Offline-Cache die CSS-Dateien vom Server holen.
+async function refresh(doc){
+  const stamp=Date.now()
+  await Promise.all([...doc.querySelectorAll('link[rel=stylesheet]')].map(link=>new Promise((resolve,reject)=>{
+    const url=new URL(link.href)
+    url.searchParams.set("vergleich",stamp)
+    const next=link.cloneNode()
+    next.onload=()=>{link.remove();resolve()}
+    next.onerror=()=>reject(Error(url.pathname+" konnte nicht geladen werden."))
+    next.href=url
+    link.after(next)
+  })))
+  await doc.fonts.ready
+}
+
+function inspect(event){
+  const el=event.target
+  const css=el.ownerDocument.defaultView.getComputedStyle(el)
+  const color=value=>value.replace(/^rgb\((\d+), (\d+), (\d+)\)$/,(_,r,g,b)=>
+    "#"+[r,g,b].map(n=>Number(n).toString(16).padStart(2,"0")).join(""))
+  footer.replaceChildren()
+  function add(text,paint){
+    const span=document.createElement("span")
+    if(paint){
+      const chip=document.createElement("i")
+      chip.style.background=paint
+      span.append(chip)
+    }
+    span.append(text)
+    footer.append(span)
+  }
+  add(el.localName+(el.id?"#"+el.id:el.classList.length?"."+el.classList[0]:""))
+  add(css.fontFamily.split(",")[0]+" · "+css.fontSize+" / "+css.lineHeight+" · "+css.fontWeight)
+  add(color(css.color),css.color)
+  add(css.backgroundImage==="none"?"Fläche "+color(css.backgroundColor):"Verlauf",css.background)
+  for(const side of ["Top","Bottom","Left","Right"]){
+    const border=css["border"+side]
+    if(border.startsWith("0px")) continue
+    add("Linie "+color(border),css["border"+side+"Color"])
+    break
+  }
+  add("Radius "+css.borderRadius+" · Padding "+css.padding)
+}
+
+async function setup(doc,name){
+  const q=s=>doc.querySelector(s)
+  const click=s=>q(s).click()
+  async function wait(test){
+    const end=Date.now()+10000
+    while(!test()){
+      if(Date.now()>end) throw Error(q("#message")?.textContent || "Beispiel konnte nicht geladen werden.")
+      await new Promise(resolve=>setTimeout(resolve,40))
+    }
+  }
+  function fill(selector,text){
+    const field=q(selector)
+    field.value=text
+    field.dispatchEvent(new Event("input",{bubbles:true}))
+  }
+  await wait(()=>!q("#choose").disabled)
+  await refresh(doc)
+  if(name==="App-Info") return click("#info")
+  if(["Terminliste","Auftritt anpassen","Eigener Termin","Auftritt exportieren"].includes(name)){
+    click("#announcement")
+    if(name==="Terminliste") return
+    if(name==="Eigener Termin") return click("#manual")
+    await wait(()=>q("#eventList button"))
+    click("#eventList button")
+    await wait(()=>!q("#editEvent").hidden)
+    if(name==="Auftritt anpassen") click("#editEvent")
+    return
+  }
+  click("#freePost")
+  if(name==="Inhalte") return
+  if(name==="Pflichtfeld") return click("#choose")
+  fill("#ueberschrift","Frack an, Bühne frei!")
+  click(".addText")
+  fill("#unterueberschrift","Ein Blick hinter die Kulissen")
+  doc.activeElement.blur()
+  if(name!=="Start und Fortsetzen"){
+    const response=await fetch("../tests/fixtures/testbild.svg")
+    if(!response.ok) throw Error("Testbild fehlt.")
+    const files=new DataTransfer()
+    files.items.add(new File([await response.blob()],"testbild.svg",{type:"image/svg+xml"}))
+    q("#file").files=files.files
+    q("#file").dispatchEvent(new Event("change"))
+    await wait(()=>!q("#thumb").hidden)
+  }
+  if(name==="Inhalte mit Bild") return
+  click("#choose")
+  const actions={
+    "Start und Fortsetzen":["#homeBack"],
+    "Layout":[],
+    "Randlos":["#photoMode [value=edge]"],
+    "Foto":["#photoTab"],
+    "Vollbild und Text":["#photoMode [value=full]","#textTab",'[data-option=background] [value=off]'],
+    "Deko":["#dekoTab"],
+    "Zuschnitt":["#photoTab","#recrop"],
+    "Fotoeffekte":["#photoTab","#editEffects"],
+    "Texte bearbeiten":["#textTab","#editTexts"],
+    "Großansicht":["#expandPreview"],
+    "Post exportieren":["#toExport"]
+  }
+  if(actions[name]) return actions[name].forEach(click)
+  click("#dekoTab")
+  click("#toDeko")
+  click("#dekoAdd")
+  if(name==="Motive") return
+  click('[data-type="2"]')
+  fill("#dekoText","Zugabe!")
+  if(name==="Motivtext") return
+  click("#finishDekoText")
+  if(name==="Formatwechsel"){
+    click("#applyTool")
+    click("#back")
+    click("#postType [value=story]")
+  }else click(name==="Ebenen"?"#dekoLayers":"#dekoInk")
+}
+
+function column(index){
+  const article=document.querySelector("template").content.firstElementChild.cloneNode(true)
+  const select=article.querySelector("select")
+  select.setAttribute("aria-label","Beispiel "+(index+1))
+  names.forEach(name=>select.add(new Option(name,name)))
+  main.append(article)
+  function show(name){
+    select.value=name
+    const frame=document.createElement("iframe")
+    frame.title=name
+    frame.onload=async()=>{
+      const doc=frame.contentDocument
+      try{
+        await setup(doc,name)
+        doc.addEventListener("pointerover",inspect)
+        frame.dataset.ready="true"
+      }catch(error){
+        if(frame.isConnected) footer.textContent=name+" · "+error.message
+      }
+    }
+    frame.src="../apps/post-generator/"
+    article.querySelector("iframe").replaceWith(frame)
+  }
+  select.onchange=()=>{
+    document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed","false"))
+    show(select.value)
+  }
+  article.querySelector("button").onclick=()=>show(select.value)
+  return show
+}
+
+reload.onclick=async()=>{
+  try{
+    await Promise.all([...document.querySelectorAll("iframe")].map(f=>refresh(f.contentDocument)))
+    footer.textContent="base.css und style.css neu geladen."
+  }catch(error){footer.textContent=error.message}
+}
+if(location.protocol==="file:"){
+  main.outerHTML='<p>Bitte im Projektordner <code>python3 -m http.server 8765 --bind 127.0.0.1</code> starten und <a href="http://127.0.0.1:8765/docs/oberflaeche.html">die Oberfläche öffnen</a>.</p>'
+  footer.hidden=reload.hidden=true
+}else{
+  for(let i=0;i<4;i++) columns.push(column(i))
+  for(const [label,examples] of Object.entries(groups)){
+    const button=document.createElement("button")
+    button.textContent=label
+    button.onclick=()=>{
+      document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b===button))
+      examples.forEach((name,i)=>columns[i](name))
+    }
+    document.querySelector("nav").append(button)
+  }
+  document.querySelector("nav button").click()
+}
+</script>
+</html>

@@ -14,6 +14,10 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Mit Strg+C im Serverterminal beenden. Module, JSON und Assets werden über HTTP geladen. Ohne laufenden Server ist die Adresse nur bei bereits vollständig zwischengespeichertem Generator nutzbar.
 
+## Oberfläche vergleichen
+
+Bei laufendem Testserver die [Vergleichsansicht](http://127.0.0.1:8765/docs/oberflaeche.html) öffnen. Jede Spalte zeigt eine unabhängig bedienbare App. „CSS neu laden“ übernimmt Änderungen an den beiden Stylesheets und erhält die Eingaben. Nach Änderungen an HTML oder JavaScript die Seite neu laden und gegebenenfalls den lokalen Offline-Cache aktualisieren.
+
 ## Prüfen
 
 - [Generatortests](http://127.0.0.1:8765/tests/apps.html) in einem frischen Browserprofil öffnen und die Meldung über der eingebetteten App abwarten. Die Tests verwenden den Service Worker und prüfen auch die Fotoeffekte.
@@ -40,7 +44,7 @@ Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy 
 ## Generator aktualisieren
 
 1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v38` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v47` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
@@ -82,7 +86,7 @@ Bei einem neuen Textmotiv öffnet sich die Texteingabe automatisch. Mit **Text**
 
 ## Auftrittstermine pflegen
 
-Die [Terminliste](public/data/auftritte.json) enthält alle Auftritte als JSON-Array. Pro Auftritt einen Eintrag ergänzen, zum Beispiel `{"titel":"Diesmal aber wirklich","datum":"2027-01-14","typ":"Improshow"}`. Erlaubte Typen sind `Improshow` und `Improlangform`. Das Datum ist ein Kalendertag im Format JJJJ-MM-TT. Ab dem heutigen Tag erscheinen die Termine in aufsteigender Reihenfolge. Unter „Nächster Auftritt“ steht der erste Termin auf einer weißen Karte mit dünnem grauem Rand. „Weitere Auftritte“ listet die übrigen kommenden Termine. Vergangene Auftritte folgen darunter, der jüngste zuerst. Änderungen werden mit der App veröffentlicht und offline gespeichert. Beim lokalen Test ein frisches Browserprofil verwenden.
+Die [Terminliste](public/data/auftritte.json) enthält alle Auftritte als JSON-Array. Pro Auftritt einen Eintrag ergänzen, zum Beispiel `{"titel":"Diesmal aber wirklich","datum":"2027-01-14","typ":"Improshow"}`. Erlaubte Typen sind `Improshow` und `Improlangform`. Das Datum ist ein Kalendertag im Format JJJJ-MM-TT. Ab dem heutigen Tag erscheinen die Termine in aufsteigender Reihenfolge. Unter „Nächster Auftritt“ steht der erste Termin auf einer weißen Karte mit goldenem Streifen links. „Weitere Auftritte“ listet die übrigen kommenden Termine. Vergangene Auftritte folgen darunter, der jüngste zuerst. Änderungen werden mit der App veröffentlicht und offline gespeichert. Beim lokalen Test ein frisches Browserprofil verwenden.
 
 Die gesamte Terminzeile öffnet direkt den Export. „Bearbeiten“ unter der Vorschau und Schritt 2 öffnen „Anpassen“. „Auftritt selbst eingeben“ in der festen Fußleiste führt direkt zu „Anpassen“. Dort lassen sich Titel, Zeilenumbrüche, Datum und Typ ändern. Der Regler „Schriftgröße“ skaliert Titel und Datum gemeinsam von 85 bis 100 % der automatisch ermittelten Größe. Die App merkt sich Änderungen je Termin während der laufenden Bearbeitung. Die JSON-Datei bleibt unverändert. Uhrzeit, Ort, Eintritt und Logo gehören zum [Hintergrund](public/assets/backgrounds/background.png). Bei einem Wechsel dieser Angaben das Hintergrundbild austauschen. Titel und Datum bilden einen vertikal zentrierten Block über dem Pinguin. Bei längeren Titeln verkleinert die App beide Schriftgrößen gemeinsam.
 

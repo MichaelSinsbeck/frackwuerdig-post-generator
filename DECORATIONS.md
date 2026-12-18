@@ -33,7 +33,7 @@ Konturen behalten bei Größenänderungen ihre Stärke im Koordinatensystem des 
 
 ## 3. Text und Farben
 
-Alle texttragenden Motive starten mit `[Text eingeben]`. Beim ersten Bearbeiten des unveränderten Platzhalters den Text markieren. Löschen bis zum leeren Text ist erlaubt. Die Form bleibt erhalten. Bei leerer Second Voice ohne Pfeil bleibt der Eintrag über „Ebenen“ bearbeitbar.
+Alle texttragenden Motive starten mit einem leeren, fokussierten Textfeld. Löschen bis zum leeren Text ist erlaubt. Die Form bleibt erhalten. Bei leerer Second Voice ohne Pfeil bleibt der Eintrag über „Ebenen“ bearbeitbar.
 
 Schrift und Linien sollen wirken, als wären sie mit demselben Stift gezeichnet. Ein einziger interner Parameter `penWidth` legt die Strichstärke aller Dekorationen in Postkoordinaten fest. In der Galerie heißt er `--pen-width`. Es gibt dafür keinen Regler in der App.
 

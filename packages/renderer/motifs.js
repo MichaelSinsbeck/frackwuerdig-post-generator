@@ -2,7 +2,6 @@
 export const penWidth=8.25;
 const fontSize=penWidth*24/3.3;
 const font=fontSize+"px CaveatBrush";
-export const placeholder="[Text eingeben]";
 export const logoFiles={
   31:"bildmarke.svg",
   32:"wortmarke.svg",
@@ -79,7 +78,7 @@ export function createMotif(type,x,y,colors,logos){
   const item={type,x,y,angle:0,linear,proportional,
     w:type<=11 ? 0 : w,h:type<=11 ? 0 : type===20 ? 94 : 270,
     color:colors.schnabelgold,ink:colors.bauchweiss};
-  if(type<=11) item.text=placeholder;
+  if(type<=11) item.text="";
   if([8,9,11].includes(type)) item.target={x:type===11?240:-160,y:220};
   if(type===13) item.bend=85;
   return item;

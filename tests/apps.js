@@ -17,8 +17,9 @@ function checkPanels(area){
   area.scrollTop=area.scrollHeight;
   const upper=win.getComputedStyle(preview,"::before"),lower=win.getComputedStyle(footer);
   check(area.scrollTop>0 && preview.getBoundingClientRect().bottom===top && footer.getBoundingClientRect().top===bottom &&
-    upper.backgroundColor===lower.backgroundColor && (area.id==="adjustments" ? upper.boxShadow==="none" && win.getComputedStyle(g("designTabs")).boxShadow!=="none" : upper.boxShadow!=="none") && lower.boxShadow!=="none",
-    "Feste Flächen und Schatten am Ende der Optionen · "+area.id);
+    upper.backgroundColor===lower.backgroundColor && upper.boxShadow==="none" && lower.boxShadow==="none" &&
+    win.getComputedStyle(g("designTabs")).boxShadow==="none",
+    "Feste Flächen ohne Schatten am Ende der Optionen · "+area.id);
   area.scrollTop=scroll;
 }
 async function wait(condition,label){
@@ -145,7 +146,7 @@ async function testAnnouncements(){
   checkPanels(g("eventForm"));
   mobile.height=844;
   check(g("eventForm").scrollWidth<=320 && g("eventDate").value && g("eventType").value==="Improshow","Vorgaben und schmale Ansicht");
-  check(!footer.hidden && g("toExport").disabled && steps[2].disabled && !g("preview").hidden,"Platzhalter nur in Vorschau");
+  check(!footer.hidden && g("toExport").disabled && steps[2].disabled && !g("preview").hidden,"Vorschau ohne Titel, Export gesperrt");
   set(g("eventTitle"),"  ","input");
   check(g("toExport").disabled && steps[2].disabled,"Leerzeichen reichen nicht");
   set(g("eventTitle"),"","input");
@@ -274,8 +275,8 @@ async function test(){
   mobile.contentWindow.confirm=()=>true;
   g("freePost").click();
   check(g("homeBack").parentElement.offsetHeight<=52,"Kompakte Navigation ohne Modustitel");
-  check(g("kommentar").placeholder.includes("gibt.\n\nImprovisationstheater") && !g("kommentar").value,
-    "Fließtext zeigt zwei Beispielabsätze ohne Eingabe");
+  check(["ueberschrift","unterueberschrift","kommentar","eventTitle"].every(id=>!g(id).placeholder && !g(id).value),
+    "Textfelder starten leer und ohne Platzhalter");
   g("choose").click();
   check(g("ueberschriftError").textContent && mobile.contentDocument.activeElement===g("ueberschrift"),"Hinweis und Fokus bei fehlendem Text");
   set(g("ueberschrift"),"Verwerfen","input");

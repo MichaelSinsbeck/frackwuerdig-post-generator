@@ -1,5 +1,5 @@
 import {$} from "../../packages/shared/studio.js";
-import {categories,names,createMotif,dimensions,geometry,paint,placeholder} from "../../packages/renderer/motifs.js";
+import {categories,names,createMotif,dimensions,geometry,paint} from "../../packages/renderer/motifs.js";
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function rotate(x,y,a){
@@ -216,7 +216,6 @@ export function decorationEditor(getLayers,getStudio,redraw){
     $("toolActions").hidden=true;
     $("dekoTextActions").hidden=field.hidden=false;
     field.focus({preventScroll:true});
-    if(field.value===placeholder) field.select();
   }
   function finishText(commit){
     if(field.hidden) return false;

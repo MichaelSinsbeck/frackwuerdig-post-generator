@@ -117,8 +117,8 @@ function fitBlock(ctx,title,date,maximum){
   throw Error("Der Text passt nicht über den Pinguin. Kürze den Titel oder entferne einen Umbruch.");
 }
 
-export function announcement(canvas,ci,event){
-  if(!event.titel) throw Error("Gib einen Titel ein.");
+export function announcement(canvas,ci,event,{preview=false}={}){
+  if(!preview && !event.titel) throw Error("Gib einen Titel ein.");
   const date=dateLabel(event.datum);
   if(!date || event.datum.startsWith("0000")) throw Error("Gib ein gültiges Datum ein.");
   canvas.width=1080;

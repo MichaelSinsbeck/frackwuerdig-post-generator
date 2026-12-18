@@ -137,10 +137,10 @@ export async function testDeko(mobile,check){
   tracks.w=1;
   check(geometry(tracks).path && penWidth>0,"Sehr kurze Pinguinspur");
   add(2);
-  check(g("dekoText").value==="[Text eingeben]","Platzhalter");
+  check(g("dekoText").value==="","Neues Motiv ohne Text");
   const dialog=g("toolDialog"),field=g("dekoText"),done=g("finishDekoText");
   const originalHeight=initialHeight;
-  check(doc.activeElement===field && field.selectionEnd===field.value.length && field.selectionStart===0,"Platzhalter fokussiert und markiert");
+  check(doc.activeElement===field,"Leeres Textfeld fokussiert");
   check(dialog.open && done.offsetHeight && !g("applyTool").offsetHeight && !g("cancelTool").offsetHeight &&
     !g("handles").offsetHeight && !g("dekoAdd").offsetHeight,"Texteingabe ohne Editoraktionen");
   input("Bühne\nfrei");
