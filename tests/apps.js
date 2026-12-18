@@ -336,10 +336,17 @@ async function test(){
     g("textPreview").clientHeight>40,"Textdialog auf kleiner Fläche");
   mobile.width=390;mobile.height=844;
   check(g("textDialog").open && draft("ueberschrift") && !draft("kommentar") && !draft("unterueberschrift"),"Nur aktive Texte bearbeiten");
+  const livePreview=g("textPreview"),beforeClear=livePreview.toDataURL();
+  const fieldTop=draft("ueberschrift").getBoundingClientRect().top;
   set(draft("ueberschrift"),"  ","input");
   check(g("applyTexts").disabled,"Leere Überschrift gesperrt");
+  await wait(()=>livePreview.toDataURL()!==beforeClear,"Vorschau ohne Überschrift");
+  check(!livePreview.hidden && !g("textWarning").textContent && g("applyTexts").disabled &&
+    draft("ueberschrift").getBoundingClientRect().top===fieldTop,"Leere Überschrift ohne Warnung und Layoutsprung");
+  const emptyPreview=livePreview.toDataURL();
   set(draft("ueberschrift"),"Zeile\n".repeat(40),"input");
   await wait(()=>g("applyTexts").disabled && g("textWarning").textContent,"Zeilenüberlauf im Dialog");
+  check(!livePreview.hidden && livePreview.toDataURL()===emptyPreview,"Überlauf erhält letzte Vorschau");
   await closeText("cancelTexts");
   g("back").click();
   for(const key of ["unterueberschrift","kommentar"]){

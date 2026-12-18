@@ -148,7 +148,7 @@ export function layout(post,content,images,ci,metrics,scale=1){
     commands.push(picture(source(header),false,0,0,width,logoHeight));
   }
   boxes.push({id:"textblock",x:inset,y:blockY,w:blockWidth,h:blockHeight});
-  if(post.backdrop!=="off"){
+  if(fields.length && post.backdrop!=="off"){
     commands.push({fill:colors.frackschwarz,alpha:post.backdrop==="strong"?1:.85,
       rect:[inset,blockY,blockWidth,blockHeight]});
   }

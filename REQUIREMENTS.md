@@ -33,7 +33,7 @@ Unter „Gestalten“ gilt der Ausschnitt nur für das aktuelle Layout. Grundzus
 
 Unter „Text“ bietet jedes Layout die Ausrichtung Links (Vorgabe), Zentriert und Rechts an. Vollbildposts erlauben zusätzlich eine Hinterlegung in den Stufen Aus, Normal oder Stark (100 %). Ohne Hinterlegung stehen Normal, Invers, Schwarz und Weiß zur Wahl. Bei Normal und Invers bleibt die Überschrift schnabelgold, die weiteren Texte sind bauchweiß bzw. frackschwarz. Schwarz und Weiß setzen alle Texte einschließlich Überschrift in Frackschwarz bzw. Bauchweiß. Die Textausrichtung gilt für den gesamten Post.
 
-„Texte bearbeiten“ zeigt die aktiven Felder mit Live-Vorschau. Übernehmen aktualisiert Texte und manuelle Zeilenumbrüche für den gesamten Post. Bei Überlauf eine verständliche Warnung zeigen. Abbrechen verwirft die Änderungen.
+„Texte bearbeiten“ zeigt die aktiven Felder mit Live-Vorschau. Übernehmen aktualisiert Texte und manuelle Zeilenumbrüche für den gesamten Post. Bei leerer Überschrift die übrigen Inhalte ohne Pflichtfeldmeldung weiter anzeigen und „Übernehmen“ sperren. Ohne Text entfällt die Hinterlegung. Bei Überlauf die letzte gültige Vorschau mit einem Hinweis stehen lassen und „Übernehmen“ sperren. Abbrechen verwirft die Änderungen.
 
 Klassische Fotos unterstützen Kanten, Befestigung und Rotation. Für Kanten und Befestigung zeigen horizontal scrollbare Kacheln das eigene Foto. Für die Drehung stehen fünf Stufen von −5° bis +5° bereit. Pro Gruppe gilt genau eine Auswahl einschließlich „Keine“ bzw. „Gerade“. Die Kombination bleibt während der Bearbeitung je Layout erhalten.
 

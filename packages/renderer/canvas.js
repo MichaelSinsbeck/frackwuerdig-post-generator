@@ -9,8 +9,11 @@ export function draw(canvas, {width,height,background,commands,photoEnd}, layers
   ctx.fillRect(0,0,width,height);
   // Die feste Text- und Logogruppe trennt die beiden Bereiche im Ebenenmenü.
   const divider=layers.indexOf(null);
-  for (const [index,item] of commands.entries()) {
+  // Ohne Logo und Text liegt die hintere Deko-Ebene direkt nach dem letzten Befehl.
+  for(let index=0;index<=commands.length;index++){
     if(index===photoEnd) for(let i=0;i<divider;i++) paint(ctx,layers[i],colors);
+    if(index===commands.length) break;
+    const item=commands[index];
     if (item.style) drawPhoto(ctx,item);
     else if (item.image) ctx.drawImage(item.image, ...item.rect);
     else if (item.fill) {

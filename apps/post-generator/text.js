@@ -64,18 +64,16 @@ export function editTexts(active,render,commit){
     clearTimeout(timer);
     timer=undefined;
     const draft=Object.fromEntries(Object.entries(values()).map(([k,v])=>[k,v.trim()]));
-    let warning="",invalid=false;
+    let warning="";
     try{
-      if(!draft.ueberschrift) throw Error("Gib eine Überschrift ein.");
-      warning=render(draft,canvas);
+      render(draft,canvas);
     }catch(error){
-      invalid=true;
-      warning=error.message.includes("passt nicht")?"Der Text ist zu lang. Kürze ihn oder entferne einen Zeilenumbruch.":error.message;
+      // Bei Überlauf bricht das Layout vor dem Zeichnen ab. Das letzte Bild bleibt stehen.
+      warning=error.message.includes("passt nicht")?"Text zu lang. Bitte kürzen.":error.message;
     }
-    canvas.hidden=invalid;
+    valid=!!draft.ueberschrift && !warning;
     $("textWarning").textContent=warning;
-    $("applyTexts").disabled=invalid;
-    valid=!invalid;
+    $("applyTexts").disabled=!valid;
   }
   fields.oninput=()=>{
     clearTimeout(timer);

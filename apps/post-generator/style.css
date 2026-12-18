@@ -39,7 +39,6 @@ section>p{color:var(--muted);font-size:var(--label);line-height:1.32}
 .addText span::before,.addText span::after{content:"";grid-area:1/1;width:10px;height:2px;background:currentColor}
 .addText span::after{transform:rotate(90deg)}
 #elements .addText:focus-visible{color:var(--ink)}
-#elements .addText:focus-visible{outline:2px solid var(--ink)}
 /* Platz für die 44-px-Löschfläche innerhalb der Feldabstände. */
 .textHeading{display:flex;align-items:center;justify-content:space-between;margin:16px 0 var(--field-gap)}
 .textHeading button{margin-block:-12px calc(-1 * var(--field-gap));width:44px;min-height:44px;padding:0;border:0}
@@ -175,8 +174,7 @@ main{height:100%;display:flex;flex-direction:column}
 .editorDialog[open]{display:flex;flex-direction:column;gap:16px;overflow:auto;padding:16px;max-height:min(94dvh,var(--available,100dvh))}
 .editorDialog>h2{margin:0;font-size:var(--title)}
 #textPreview{width:100%;height:min(30dvh,260px);min-height:0;object-fit:contain}
-#textWarning{font-size:var(--control);max-height:70px;overflow:auto;flex-shrink:0}
-#textWarning:empty{display:none}
+#textWarning{font-size:var(--control);line-height:20px;min-height:20px;max-height:70px;overflow:auto;flex-shrink:0;margin-block:-8px}
 #textFields{overflow:auto;min-height:90px;scroll-padding:8px}
 #textFields label{margin:0}
 #textFields label+label{margin-top:var(--option)}
@@ -185,6 +183,7 @@ main{height:100%;display:flex;flex-direction:column}
 .editorDialog .bar button{flex:1;padding:8px 3px;font-size:var(--action)}
 @media(max-height:500px){
   .editorDialog[open]{padding:12px;gap:8px}
+  #textWarning{margin-block:-4px}
 }
 
 /* Moduswahl */
@@ -193,6 +192,9 @@ main{height:100%;display:flex;flex-direction:column}
 /* Die Bildmarke füllt rund 71 % der SVG-Höhe. 51 px ergeben 36 px sichtbares Motiv. */
 .brand{width:44px;height:44px;display:grid;place-content:center;overflow:hidden}
 #info,#homeBack,#closeInfo{width:44px;height:44px;padding:0;border:0}
+:is(.mode,#home header,#previewDialog) button:focus-visible{
+  outline-color:var(--paper);outline-offset:-2px
+}
 #info svg{width:27px;height:27px}
 .modes{overflow:auto;padding:var(--group) var(--edge) max(var(--group),env(safe-area-inset-bottom))}
 .modes h1{margin-bottom:20px}
@@ -227,7 +229,6 @@ main{height:100%;display:flex;flex-direction:column}
 
 #manual{flex:1;gap:9px}
 #manual.primary span{background:var(--ink);color:var(--gold)}
-#manual:focus-visible{outline:2px solid var(--ink)}
 #eventList h2{margin:var(--group) 0 8px}
 .eventRows{--inset:16px;overflow:hidden;border-radius:12px;background:white}
 .nextEvent .eventCard{box-shadow:inset 8px 0 var(--gold);padding-block:16px}
@@ -331,7 +332,7 @@ main{height:100%;display:flex;flex-direction:column}
 #photoMode [value=full]::before{--photo:linear-gradient(135deg,transparent 45%,currentColor 46%) center / 100% 100%}
 .fieldError{display:block;color:#a52c08;font-size:var(--control);font-weight:400;margin:4px 0 8px}
 .fieldError:empty{display:none}
-[aria-invalid=true]{outline:2px solid #a52c08}
+[aria-invalid=true]{outline:2px solid var(--red);outline-offset:-2px}
 
 /* Auf schmalen Geräten Platz für Schrittnamen und einzeilige Aktionen lassen. */
 @media(max-width:390px){

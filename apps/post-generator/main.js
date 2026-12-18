@@ -143,10 +143,7 @@ $("recrop").onclick=()=>{
   },classic ? undefined : width/height);
 };
 $("editTexts").onclick=()=>{
-  editTexts(active,(texts,target)=>{
-    render(target,texts);
-    return "";
-  },values=>{
+  editTexts(active,(texts,target)=>render(target,texts),values=>{
     for(const [key,value] of Object.entries(values)) $(key).value=value;
     change({});
   });
