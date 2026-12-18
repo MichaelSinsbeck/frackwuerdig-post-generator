@@ -70,11 +70,13 @@ Bei **Randlos** gestaltest du die Fotokante zum Text. Liegt das Foto zwischen Lo
 
 ## Freie Dekorationen
 
-Öffne unter **Gestalten → Deko** den Editor mit **Dekorieren**. **+** setzt ein Motiv in die Mitte. Ziehe es zum Verschieben und nutze die Punkte für Größe, Drehung oder einzelne Anker. Mit **Ebenen** kannst du auch verdeckte Motive auswählen und am Griff vor oder hinter Texte und Logo ziehen. Die Pfeiltasten am Griff ändern ebenfalls die Reihenfolge.
+Öffne unter **Gestalten → Deko** den Editor mit **Dekorieren**. Mit **Neu** wählst du ein Motiv aus. Es erscheint in der Mitte. Ziehe es zum Verschieben und nutze die Punkte für Größe, Drehung oder einzelne Anker. Mit **Ebenen** kannst du auch verdeckte Motive auswählen und am Griff vor oder hinter Texte und Logo ziehen. Die Pfeiltasten am Griff ändern ebenfalls die Reihenfolge.
 
-Unter **+ → Logos** stehen Bildmarke, Wortmarke und die Wort-Bild-Marke neben- oder übereinander zur Auswahl. Alle vier Logos lassen sich verschieben und proportional skalieren. Sie bleiben aufrecht und behalten ihre Originalfarben. Das Logo in der Kopfzeile lässt sich weiterhin unabhängig unter „Layout“ ein- und ausschalten.
+Unter **Neu → Logos** stehen Bildmarke, Wortmarke und die Wort-Bild-Marke neben- oder übereinander zur Auswahl. Alle vier Logos lassen sich verschieben und proportional skalieren. Sie bleiben aufrecht und behalten ihre Originalfarben. Das Logo in der Kopfzeile lässt sich weiterhin unabhängig unter „Layout“ ein- und ausschalten.
 
-Tippe bei Motiven mit Schrift ins Textfeld. Während du schreibst, siehst du die Änderungen direkt im Post. Die Eingabetaste setzt einen Zeilenumbruch. **Fertig** beendet die Texteingabe und lässt das Motiv ausgewählt. Erst **Übernehmen** schließt den Editor und speichert alle Dekorationen im laufenden Post. Der Papierkorb löscht die Auswahl. Änderungen am Grundlayout erhalten die Dekorationen. Beim Wechsel zwischen Feed und Story löscht die App alle Dekorationen nach Bestätigung.
+**Schrift** und **Kontur** öffnen die jeweilige Farbpalette. Bei einfarbigen Motiven gibt es nur **Farbe**. Tippe auf eine Farbe, um sie anzuwenden, oder daneben, um die Palette zu schließen. Ausgegraute Werkzeuge sind für die aktuelle Auswahl nicht verfügbar.
+
+Bei einem neuen Textmotiv öffnet sich die Texteingabe automatisch. Mit **Text** kannst du sie erneut öffnen. Während du schreibst, siehst du die Änderungen direkt im Post. Die Eingabetaste setzt einen Zeilenumbruch. **Fertig** behält den Text. **Abbrechen** stellt den vorherigen Text wieder her. In beiden Fällen bleibt das Motiv ausgewählt. Das Einklappen der Bildschirmtastatur allein beendet die Eingabe nicht. Erst **Übernehmen** schließt den Editor und speichert alle Dekorationen im laufenden Post. Der Papierkorb löscht die Auswahl. Änderungen am Grundlayout erhalten die Dekorationen. Beim Wechsel zwischen Feed und Story löscht die App alle Dekorationen nach Bestätigung.
 
 [Motivkatalog und Bedienung](DECORATIONS.md) · [Gestaltungsentwürfe](docs/dekorationen.html)
 

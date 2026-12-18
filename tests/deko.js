@@ -58,15 +58,22 @@ export async function testDeko(mobile,check){
   const rect=id=>g(id).getBoundingClientRect();
   const positions=()=>["dekoAdd","dekoLayers"].map(id=>[rect(id).left,rect(id).top]).join();
   const initialPositions=positions();
-  const aligned=()=>rect("dekoAdd").left===rect("dekoTools").left &&
-    rect("dekoDelete").right===rect("dekoTools").right &&
-    rect("dekoColors").left>=rect("dekoLayers").right && rect("dekoColors").right<=rect("dekoDelete").left;
+  const tools=[...g("dekoTools").querySelectorAll(".dekoBar button")];
+  const aligned=()=>tools.length===6 && tools.every(button=>{
+    const box=button.getBoundingClientRect();
+    return box.top===rect("dekoAdd").top && box.width>=44 && box.height>=44 &&
+      button.scrollWidth<=button.clientWidth+1 && button.scrollHeight<=button.clientHeight+1;
+  });
+  check(aligned() && tools.slice(2).every(b=>b.disabled),"Sechs feste Werkzeuge ohne Auswahl");
   for(const type of types){
     add(type);
+    check(g("dekoText").hidden===(type>11),"Automatischer Textmodus "+type);
+    if(type<=11) g("finishDekoText").click();
     check(positions()===initialPositions && aligned(),"Feste Werkzeugpositionen für Motiv "+type);
     check(previewHeight()===initialHeight && g("handles").clientHeight===g("toolPreview").clientHeight,"Stabile Vorschau für Motiv "+type);
-    check(!g("dekoDelete").hidden && g("dekoText").hidden===(type>11),"Werkzeuge "+type);
-    check(g("dekoColors").childElementCount===(logoFiles[type] || [8,9].includes(type)?0:[2,6,7].includes(type)?2:1),"Farben "+type);
+    check(!g("dekoDelete").disabled && g("dekoEdit").disabled===(type>11),"Werkzeuge "+type);
+    check(g("dekoInk").disabled===![2,6,7].includes(type) &&
+      g("dekoColor").disabled===!!(logoFiles[type] || [8,9].includes(type)),"Farben "+type);
     if(logoFiles[type]){
       const url="../public/assets/logos/"+logoFiles[type];
       const image=new Image();
@@ -132,22 +139,27 @@ export async function testDeko(mobile,check){
   add(2);
   check(g("dekoText").value==="[Text eingeben]","Platzhalter");
   const dialog=g("toolDialog"),field=g("dekoText"),done=g("finishDekoText");
-  const originalHeight=previewHeight();
-  field.focus();
+  const originalHeight=initialHeight;
+  check(doc.activeElement===field && field.selectionEnd===field.value.length && field.selectionStart===0,"Platzhalter fokussiert und markiert");
   check(dialog.open && done.offsetHeight && !g("applyTool").offsetHeight && !g("cancelTool").offsetHeight &&
     !g("handles").offsetHeight && !g("dekoAdd").offsetHeight,"Texteingabe ohne Editoraktionen");
   input("Bühne\nfrei");
   const gold=png();
   check(gold!==base && g("preview").toDataURL()===base,"Live-Text nur in der Arbeitskopie");
   done.click();
-  check(dialog.open && previewHeight()===originalHeight && !field.hidden && field.value==="Bühne\nfrei" &&
+  check(dialog.open && previewHeight()===originalHeight && field.hidden && field.value==="Bühne\nfrei" &&
     png()===gold && g("applyTool").offsetHeight,"Fertig erhält Editor, Auswahl und mehrzeiligen Text");
-  field.focus();
+  g("dekoEdit").click();
+  input("Verwerfen");
+  g("cancelDekoText").click();
+  check(dialog.open && png()===gold && field.hidden,"Nur Textänderung verwerfen");
+  g("dekoEdit").click();
+  input("Zurück");
   dialog.dispatchEvent(new Event("cancel",{cancelable:true}));
-  check(dialog.open && done.hidden && png()===gold,"Zurück beendet zuerst die Texteingabe");
+  check(dialog.open && !done.offsetHeight && png()===gold,"Zurück beendet zuerst die Texteingabe");
   const view=mobile.contentWindow.visualViewport;
   if(view){
-    field.focus();
+    g("dekoEdit").click();
     try{
       Object.defineProperty(view,"height",{configurable:true,value:420});
       view.dispatchEvent(new Event("resize"));
@@ -157,20 +169,29 @@ export async function testDeko(mobile,check){
       delete view.height;
       view.dispatchEvent(new Event("resize"));
     }
-    check(done.hidden && dialog.open && previewHeight()===originalHeight && !field.hidden,
-      "Nach dem Schließen der Tastatur bleibt die Dekoration ausgewählt");
+    check(done.offsetHeight && dialog.open && !field.hidden && !g("applyTool").offsetHeight,
+      "Nach dem Schließen der Tastatur bleibt der Textmodus aktiv");
+    done.click();
   }
-  g("dekoColors").lastChild.lastChild.click();
-  check(gold!==png(),"Separate Schriftfarbe");
+  g("dekoInk").click();
+  const palette=g("dekoColors");
+  check(palette.open && palette.children.length===4 && palette.querySelectorAll("[aria-pressed=true]").length===1 &&
+    previewHeight()===originalHeight,"Palette über der stabilen Vorschau");
+  palette.click();
+  check(!palette.open && png()===gold,"Außerhalb schließen ohne Farbänderung");
+  g("dekoInk").click();
+  palette.lastChild.click();
+  check(!palette.open && gold!==png(),"Separate Schriftfarbe");
   const red=png();
-  g("dekoColors").firstChild.lastChild.click();
+  g("dekoColor").click();
+  palette.lastChild.click();
   check(red!==png(),"Separate Konturfarbe");
   g("dekoDelete").click();
-  add(10);input("");
+  add(10);input("");done.click();
   check(png()===base,"Leere Second Voice");
   g("dekoLayers").click();
   g("dekoList").querySelector(".layerRow button:last-child").click();
-  input("Zurück");
+  g("dekoEdit").click();input("Zurück");done.click();
   check(png()!==base,"Leeres Element über Ebenen wiederhergestellt");
   g("dekoDelete").click();
 
@@ -256,7 +277,7 @@ export async function testDeko(mobile,check){
   drag(220*storyScale,0,55,14);
   check(png()!==bent,"Endpunkt des Pfeils");
   g("dekoDelete").click();
-  add(11);input("Heute!");
+  add(11);input("Heute!");done.click();
   const targetScale=Math.min(overlay.clientWidth/1080,overlay.clientHeight/1920);
   const comment=png();
   drag(240*targetScale,220*targetScale,32,14);
@@ -265,11 +286,16 @@ export async function testDeko(mobile,check){
   check(g("dekoTools").scrollWidth<=g("dekoTools").clientWidth && overlay.clientHeight>=60,"Werkzeuge bei 320 × 480");
   const compactHeight=previewHeight();
   add(7);
-  const [first,second]=g("dekoColors").children;
-  const [left,right]=first.querySelectorAll("button");
-  const rowGap=second.getBoundingClientRect().top-first.getBoundingClientRect().bottom;
-  check(rowGap>right.getBoundingClientRect().left-left.getBoundingClientRect().right,"Farbreihen deutlich getrennt");
-  check(aligned(),"Farboptionen zwischen Ebenen und Papierkorb bei 320 × 480");
+  done.click();
+  for(const width of [320,360,390]){
+    mobile.width=width;
+    check(aligned(),"Alle sechs Beschriftungen passen bei "+width+" px");
+    g("dekoColor").click();
+    check(rect("dekoColors").right<=width && rect("dekoColors").left>=0 && rect("dekoColors").bottom<=rect("dekoColor").top,
+      "Palette passt über die Leiste bei "+width+" px");
+    palette.click();
+  }
+  mobile.width=320;
   check(previewHeight()===compactHeight && g("dekoTools").scrollHeight<=g("dekoTools").clientHeight,"Banner passt ohne Sprung bei 320 × 480");
   g("dekoDelete").click();
   check(previewHeight()===compactHeight,"Stabile Story-Vorschau ohne Auswahl");

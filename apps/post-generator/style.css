@@ -237,38 +237,33 @@ main{height:100%;display:flex;flex-direction:column}
 #effects{min-height:70px;flex:1 1 0;overflow:auto;border-top:1px solid var(--line);padding-bottom:8px}
 #toolWarning:empty{display:none}
 #toolWarning{font-size:14px}
-#finishDekoText{align-self:flex-end;min-width:100px;flex:none}
-#toolDialog.typing #toolStage{max-height:var(--stage-height);margin-bottom:auto}
 #toolDialog.typing .dekoBar,#toolDialog.typing #handles{display:none}
-#toolDialog.typing #dekoTools{height:auto;max-height:none;padding:0}
-#toolDialog.typing #dekoText{margin:0}
 @media(max-width:385px),(max-height:500px){
   #toolDialog[open]{padding:8px;gap:6px}
 }
 #handles{touch-action:none;cursor:grab}
 #handles:active{cursor:grabbing}
-/* Kringel, Sternchen und Banner benötigen zwei Farbreihen und das Textfeld. */
-#dekoTools{
-  --swatch-height:32px;
-  --row-gap:8px;
-  --palette-height:calc(2 * var(--swatch-height) + var(--row-gap));
-  --text-height:calc(2lh + 10px);
-  font-size:16px;
-  height:calc(10px + var(--palette-height) + 4px + var(--text-height));
-  padding:5px 0;overflow:auto;flex:none;max-height:60%
+#dekoTools{flex:none}
+.dekoBar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));color:var(--ink)}
+.dekoBar button{
+  --swatch:var(--paper);
+  flex-direction:column;gap:4px;height:56px;padding:0;border:0;
+  font-size:clamp(11px,3.3vw,12px);line-height:1.2;letter-spacing:-.02em
 }
-.dekoBar{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;align-items:center;gap:4px;min-height:var(--palette-height)}
-.dekoBar button{padding:4px 7px;font-size:14px}
-#dekoAdd,#dekoLayers,#dekoDelete{width:44px;height:44px;padding:0;border-radius:10px;color:var(--ink)}
-#dekoAdd{background:var(--gold);border:0}
-#dekoAdd svg{width:26px;height:26px;stroke-width:2.5}
-#dekoLayers svg{width:24px;height:24px}
+.dekoBar button:enabled:is(:hover,:focus-visible){background:#292f330d}
+.dekoBar button:enabled:active{background:#f0c15140}
+.dekoBar button:disabled{opacity:.42}
+#dekoAdd svg{width:24px;height:24px}
 #closeDeko{width:42px;padding:0;font:28px Arial}
-#dekoColors{display:flex;flex-direction:column;gap:var(--row-gap);justify-self:center;max-width:100%}
-#dekoColors>div{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px}
-#dekoColors button{width:34px;height:var(--swatch-height);min-height:0;background:var(--swatch);border:1px solid #292f3344;border-radius:6px}
+#dekoColors{
+  position:fixed;inset:auto;margin:0;padding:9px;overflow:visible;
+  background:var(--surface);box-shadow:0 3px 16px #10182040;width:max-content
+}
+#dekoColors[open]{display:flex;gap:8px}
+#dekoColors::backdrop{background:transparent}
+#dekoColors button{width:44px;height:44px;padding:0;background:var(--swatch);border:1px solid #292f3344}
 #dekoColors button[aria-pressed=true]{box-shadow:inset 0 0 0 2px white,inset 0 0 0 4px #292f33;border-color:var(--ink)}
-#dekoText{height:var(--text-height);margin:4px auto 0;padding:4px 8px;font-size:16px;resize:none}
+#dekoText{height:56px;padding:4px 8px;font-size:16px;resize:none}
 #dekoSheet{margin:auto auto 0;width:min(100%,580px);max-height:78dvh;padding:0 12px max(16px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:var(--surface);overscroll-behavior:contain}
 #dekoSheet .aboutHead{position:sticky;top:0;background:var(--surface);padding:8px 0;z-index:1}
 #dekoHeading,#formatTitle{font-size:19px;margin:0}
@@ -287,11 +282,6 @@ main{height:100%;display:flex;flex-direction:column}
 #formatDialog p{margin-top:12px}
 #formatDialog button{font-size:14px;padding:6px}
 @media(max-width:385px){
-  #dekoColors>div{gap:2px}
-  #dekoTools{--swatch-height:26px;--row-gap:6px}
-  #dekoColors button{width:29px}
-  .dekoBar{gap:2px}
-  .dekoBar button{font-size:13px;padding:3px}
   .motifGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 

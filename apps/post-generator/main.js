@@ -20,7 +20,7 @@ function initialState(){
   };
 }
 let state=initialState();
-const setDeko=decorationEditor(()=>state.layers,()=>app,()=>{
+const dekoEditor=decorationEditor(()=>state.layers,()=>app,()=>{
   draw(post.canvas,post.scene,state.layers,app.ci.colors);
 });
 const active=new Set();
@@ -217,7 +217,7 @@ function openTool(deko){
   note();
   $("toolHeading").textContent=deko?"Dekorieren":"Fotoeffekte";
   post=render($("toolPreview"));
-  setDeko(deko);
+  dekoEditor.setEnabled(deko);
   if(!deko) effectMenu($("effects"),post,app,modifiers=>change({modifiers}));
   toolDialog.showModal();
   fitViewport();
@@ -228,7 +228,7 @@ function closeTool(commit){
   const {original,scroll,button}=tool;
   if(!commit) state=original;
   tool=null;
-  setDeko(false);
+  dekoEditor.setEnabled(false);
   $("effects").hidden=true;
   $("effects").replaceChildren();
   toolDialog.close();
@@ -242,34 +242,9 @@ $("toDeko").onclick=()=>openTool(true);
 $("editEffects").onclick=()=>openTool(false);
 $("cancelTool").onclick=()=>closeTool(false);
 $("applyTool").onclick=()=>closeTool(true);
-// Beim Schreiben beendet auch die System-Zurück-Taste zunächst nur die Texteingabe.
-let typing;
-function startDekoText(){
-  if(typing) return;
-  typing={height:window.visualViewport?.height ?? innerHeight,width:innerWidth,keyboard:false};
-  toolDialog.style.setProperty("--stage-height",$("toolStage").clientHeight+"px");
-  toolDialog.classList.add("typing");
-  $("toolActions").hidden=true;
-  $("finishDekoText").hidden=false;
-  fitViewport();
-}
-$("dekoText").addEventListener("focus",startDekoText);
-$("dekoText").addEventListener("click",startDekoText);
-function finishDekoText(){
-  if(!typing) return;
-  typing=null;
-  $("dekoText").blur();
-  toolDialog.classList.remove("typing");
-  toolDialog.style.removeProperty("--stage-height");
-  $("finishDekoText").hidden=true;
-  $("toolActions").hidden=false;
-  $("toolHeading").focus({preventScroll:true});
-}
-$("finishDekoText").onclick=finishDekoText;
 toolDialog.oncancel=event=>{
   event.preventDefault();
-  if(typing) finishDekoText();
-  else closeTool(false);
+  if(!dekoEditor.cancelText()) closeTool(false);
 };
 
 // Nach einem PWA-Neustart kann 100dvh über den sichtbaren Bereich hinausragen.
@@ -284,11 +259,6 @@ function fitViewport(){
     toolDialog.style.setProperty("--available",Math.floor(height*.94)+"px");
     toolDialog.style.top=view.offsetTop+"px";
     toolDialog.style.bottom=Math.max(0,innerHeight-view.offsetTop-height)+"px";
-    // Auch bei resizes-content kann innerHeight zusammen mit der Tastatur schrumpfen.
-    if(typing && innerWidth===typing.width){
-      if(typing.height-height>100) typing.keyboard=true;
-      else if(typing.keyboard && height>=typing.height-40) finishDekoText();
-    }
   }
   const dialog=$("textDialog");
   if(view && dialog.open && view.scale===1){

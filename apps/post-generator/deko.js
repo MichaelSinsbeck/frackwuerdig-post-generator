@@ -155,38 +155,86 @@ export function decorationEditor(getLayers,getStudio,redraw){
   }
   new ResizeObserver(guides).observe(overlay);
   function refresh(){redraw();guides();}
+  const dialog=$("toolDialog"),field=$("dekoText"),palette=$("dekoColors");
+  const ink=$("dekoInk"),color=$("dekoColor");
+  let previousText,anchor;
   function select(item){
     selected=item;
-    $("dekoDelete").hidden=!item;
-    $("dekoText").hidden=item?.text===undefined;
-    $("dekoText").value=item?.text??"";
-    const palettes=$("dekoColors");
-    palettes.replaceChildren();
-    if(item && !item.image && ![8,9].includes(item.type)){
-      const dual=[2,6,7].includes(item.type);
-      for(const key of dual?["color","ink"]:["color"]){
-        const row=document.createElement("div");
-        const label=key==="ink"?"Schrift":dual?"Kontur":"Farbe";
-        if(dual) row.append(label);
-        for(const [name,value] of Object.entries(getColors())){
-          const b=document.createElement("button");
-          b.style.setProperty("--swatch",value);
-          b.setAttribute("aria-label",label+" "+(name==="bauchweiss"?"Bauchweiß":name[0].toUpperCase()+name.slice(1)));
-          b.setAttribute("aria-pressed",value===item[key]);
-          b.onclick=()=>{
-            item[key]=value;
-            for(const other of row.children) other.setAttribute("aria-pressed",other===b);
-            refresh();
-          };
-          row.append(b);
-        }
-        palettes.append(row);
-      }
-    }
+    const dual=[2,6,7].includes(item?.type);
+    $("dekoDelete").disabled=!item;
+    $("dekoEdit").disabled=item?.text===undefined;
+    ink.disabled=!dual;
+    color.disabled=!item || !!item.image || [8,9].includes(item.type);
+    color.querySelector("span").textContent=dual || color.disabled ? "Kontur" : "Farbe";
+    color.setAttribute("aria-label",dual || color.disabled ? "Konturfarbe" : "Farbe");
+    ink.style.setProperty("--swatch",dual ? item.ink : "");
+    color.style.setProperty("--swatch",color.disabled ? "" : item.color);
     guides();
   }
-  $("dekoText").onfocus=e=>{if(e.target.value===placeholder) e.target.select();};
-  $("dekoText").oninput=e=>{selected.text=e.target.value;refresh();};
+  function placePalette(){
+    if(!palette.open) return;
+    const rect=anchor.getBoundingClientRect();
+    const left=rect.left+(rect.width-palette.offsetWidth)/2;
+    palette.style.left=clamp(left,8,innerWidth-palette.offsetWidth-8)+"px";
+    palette.style.top=Math.max(8,rect.top-palette.offsetHeight-4)+"px";
+  }
+  new ResizeObserver(placePalette).observe($("dekoTools"));
+  function openPalette(button,key){
+    anchor=button;
+    const label=button.getAttribute("aria-label");
+    palette.setAttribute("aria-label",label+" wählen");
+    palette.replaceChildren();
+    for(const [name,value] of Object.entries(getColors())){
+      const b=document.createElement("button");
+      b.style.setProperty("--swatch",value);
+      b.setAttribute("aria-label",name==="bauchweiss"?"Bauchweiß":name[0].toUpperCase()+name.slice(1));
+      b.setAttribute("aria-pressed",value===selected[key]);
+      b.onclick=()=>{
+        selected[key]=value;
+        button.style.setProperty("--swatch",value);
+        palette.close();
+        refresh();
+      };
+      palette.append(b);
+    }
+    palette.showModal();
+    placePalette();
+    palette.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  }
+  palette.onclick=e=>{
+    if(e.target===palette) palette.close();
+  };
+  ink.onclick=()=>openPalette(ink,"ink");
+  color.onclick=()=>openPalette(color,"color");
+
+  // Der Textmodus bearbeitet nur das ausgewählte Motiv in der Arbeitskopie.
+  function editText(){
+    previousText=selected.text;
+    field.value=previousText;
+    dialog.classList.add("typing");
+    $("toolHeading").textContent="Text bearbeiten";
+    $("toolActions").hidden=true;
+    $("dekoTextActions").hidden=field.hidden=false;
+    field.focus({preventScroll:true});
+    if(field.value===placeholder) field.select();
+  }
+  function finishText(commit){
+    if(field.hidden) return false;
+    if(!commit) selected.text=previousText;
+    field.value=selected.text;
+    field.blur();
+    field.hidden=$("dekoTextActions").hidden=true;
+    dialog.classList.remove("typing");
+    $("toolHeading").textContent="Dekorieren";
+    $("toolActions").hidden=false;
+    $("dekoEdit").focus({preventScroll:true});
+    refresh();
+    return true;
+  }
+  $("dekoEdit").onclick=editText;
+  field.oninput=()=>{selected.text=field.value;refresh();};
+  $("cancelDekoText").onclick=()=>finishText(false);
+  $("finishDekoText").onclick=()=>finishText(true);
   $("dekoDelete").onclick=()=>{
     const layers=getLayers();
     layers.splice(layers.indexOf(selected),1);
@@ -250,6 +298,7 @@ export function decorationEditor(getLayers,getStudio,redraw){
           else layers.push(item);
           sheet.close();
           select(item);refresh();
+          if(item.text!==undefined) editText();
         };
         grid.append(b);
       }
@@ -317,10 +366,11 @@ export function decorationEditor(getLayers,getStudio,redraw){
     }
     locked("Foto und Hintergrund");
   }
-  return enabled=>{
+  function setEnabled(enabled){
     active=enabled;
     drag=null;
     overlay.hidden=$("dekoTools").hidden=!enabled;
     select(null);
-  };
+  }
+  return {setEnabled,cancelText:()=>finishText(false)};
 }

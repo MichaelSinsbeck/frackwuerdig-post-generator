@@ -21,7 +21,7 @@ Posttyp „Feed“ (Vorgabe, 4:5, 1080 × 1350 px) oder „Story“ (9:16, 1080 
 
    **Foto und Text.** Bildausschnitt und bei Klassisch und Randlos Fotoeffekte bearbeiten. Texte ändern, ausrichten und skalieren. Die Vorschau nach jeder Änderung neu berechnen.
 
-   **Deko.** Optional 31 [freie Dekorationen](DECORATIONS.md) per Griff platzieren und gestalten. Das Ebenenmenü erlaubt die Auswahl und Sortierung vor und hinter Texten und Logo. Ein bestätigter Formatwechsel entfernt alle Dekorationen. Die übrigen Layoutänderungen erhalten sie.
+   **Deko.** Optional 31 [freie Dekorationen](DECORATIONS.md) per Griff platzieren und gestalten. Die einzeilige Werkzeugleiste bleibt bei jedem Motiv gleich hoch. Farbpaletten überlagern die Vorschau. Neue Textmotive starten im Textmodus, dessen Aktionen nur den Text betreffen. Das Ebenenmenü erlaubt die Auswahl und Sortierung vor und hinter Texten und Logo. Ein bestätigter Formatwechsel entfernt alle Dekorationen. Die übrigen Layoutänderungen erhalten sie.
 
 3. **Export.** Fertigen Post nochmals zeigen, in der Zielauflösung als PNG speichern und bei unterstützter Dateifreigabe nativ teilen. Hilfslinien und Bedienelemente dürfen nicht im PNG erscheinen.
 

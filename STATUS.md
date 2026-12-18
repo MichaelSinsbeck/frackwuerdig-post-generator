@@ -1,6 +1,6 @@
-# Projektstand · 17. Dezember 2026
+# Projektstand · 18. Dezember 2026
 
-Der letzte Release ist `v0.13.0` (Commit `7e14c8d`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.14.2` (Commit `87d0b15`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -41,10 +41,10 @@ Die folgenden Unterlagen enthalten die Entscheidungen aus dem Review, offene Fra
 - [ ] Entscheiden, ob [reine Fotoposts](incoming/ux-gestalten.md) künftig erlaubt sein sollen. Vorerst bleibt die Überschrift Pflicht.
 - [ ] Die [Werkzeugleiste](incoming/ux-gestalten.md) auf Android und iOS im Hoch- und Querformat mit Gruppenmitgliedern erproben.
 - [ ] Berührungsflächen prüfen und bei Bedarf vergrößern, besonders bei Deko-Griffen, Farbauswahl, Zuschnitt und kleinen Symbolbuttons.
-- [ ] [Werkzeuge im Deko-Editor](incoming/ux-deko-touch.md) übersichtlicher gruppieren, besonders Farbauswahl, Texteingabe und Löschen.
+- [ ] Einzeilige Deko-Leiste im Story-Format auf echten Geräten prüfen. Auf Lesbarkeit, Farbauswahl und automatischen Tastaturstart bei Textmotiven achten.
 - [ ] Änderungen an Dekorationen rückgängig machen und wiederholen können.
 - [ ] Prüfen, ob nach dem Export die Aktion „Neuen Post erstellen“ angeboten werden soll.
-- [ ] [Unbeabsichtigtes Verstellen der Regler beim Scrollen](incoming/ux-deko-touch.md) nachvollziehen und beheben.
+- [x] Reglerprüfung zurückgestellt. Im kompakteren Layout ist kaum noch Scrollen nötig. Die Regler selbst sind unverändert.
 
 ### PWA und Updates
 
@@ -68,12 +68,18 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 
 #### Zurückgestellte UI/UX-Ideen
 
+- [ ] Auf kleinen Displays und im Querformat beobachten, ob sich [Regler beim Scrollen](incoming/ux-deko-touch.md) weiterhin versehentlich verstellen. Bei erneutem Auftreten die Gestensteuerung prüfen.
+
 - [ ] Eigene Sicherheitsabfragen in CI-Farben für das Verwerfen eines Entwurfs und das Löschen ausgefüllter Textfelder gestalten.
 
 - [ ] Auf dem Desktop Vorschau und Werkzeuge nebeneinander anzeigen.
 - [ ] Foto, Text und Dekorationen durch Antippen in der Vorschau bearbeiten.
 - [ ] Wochentage in der Terminliste anzeigen.
 - [ ] Begriffe und Beschriftungen in der gesamten App vereinheitlichen.
+
+### Umgesetzt · UI/UX am 18. Dezember 2026
+
+- [x] Sechs feste Deko-Werkzeuge mit Beschriftung, schwebende Farbpaletten und eigener Textmodus mit automatischem Einstieg bei neuen Textmotiven.
 
 ### Umgesetzt · UI/UX am 17. Dezember 2026
 
@@ -101,6 +107,8 @@ Für „Freier Post“ ist die Überschrift erforderlich. Unterüberschrift, Fli
 | Freier Post | Drei frei anwählbare Schritte (Inhalte, Gestalten, Export) mit 31 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
 
 ## Letzter Teststand
+
+Am 18. Dezember 2026 bestanden 1.095 Prüfungen in Firefox Headless und der Pages-Build-Test. Geprüft wurden alle 31 Motive, die Werkzeugzeile bei 320, 360 und 390 px, Farbauswahl und Textmodus mit simulierter Bildschirmtastatur.
 
 Am 17. Dezember 2026 bestanden 1.055 Prüfungen in Firefox Headless und der Pages-Build-Test. Geprüft wurden unter anderem Direktexport, Terminauswahl, spätere ungültige Eingaben, Miniaturen und Abbruch beim Ersetzen.
 
