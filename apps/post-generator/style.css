@@ -179,8 +179,8 @@ main{height:100%;display:flex;flex-direction:column}
 #textFields label{margin:0}
 #textFields label+label{margin-top:var(--option)}
 #textFields textarea{margin-top:var(--field-gap);min-height:44px;resize:none}
-.editorDialog .bar{margin:0;flex-wrap:nowrap;flex:none}
-.editorDialog .bar button{flex:1;padding:8px 3px;font-size:var(--action)}
+.editorDialog .bar{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:none}
+.editorDialog .bar button{padding:8px 3px;font-size:var(--action)}
 @media(max-height:500px){
   .editorDialog[open]{padding:12px;gap:8px}
   #textWarning{margin-block:-4px}
@@ -288,7 +288,7 @@ main{height:100%;display:flex;flex-direction:column}
 #dekoText{height:56px;padding:4px 8px;font-size:1rem;resize:none}
 #dekoSheet{margin:auto auto 0;width:min(100%,580px);max-height:78dvh;padding:0 12px max(16px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:var(--paper);overscroll-behavior:contain}
 #dekoSheet .aboutHead{position:sticky;top:0;background:var(--paper);padding:8px 0;z-index:1}
-#dekoHeading,#formatTitle{font-size:var(--title);margin:0}
+#dekoHeading,.confirmation h2{font-size:var(--title);margin:0}
 #closeDeko{border:0}
 #dekoList h3{margin:12px 0 6px}
 .motifGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -301,8 +301,8 @@ main{height:100%;display:flex;flex-direction:column}
 .layerRow canvas{width:62px;background:#888;border-radius:6px}
 .layerRow [aria-pressed=true],.layerRow.dragging{background:#f0c15155}
 .locked{text-align:center;background:#292f3310;padding:9px;border-radius:6px}
-#formatDialog p{margin-top:16px}
-#formatDialog button{font-size:var(--action);padding:6px}
+.confirmation p{margin-top:16px;overflow-wrap:anywhere}
+.confirmation button{font-size:var(--action);padding:6px}
 @media(max-width:385px){
   .motifGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -343,7 +343,7 @@ main{height:100%;display:flex;flex-direction:column}
   :root{--page-title:21px;--title:17px;--action:15px;--caption:11px}
   .steps button{font-size:12px}
   #pick{font-size:13px}
-  #formatDialog button{font-size:var(--control)}
+  .confirmation button{font-size:var(--control)}
 }
 
 /* Die Auswahl bleibt beim Drücken sichtbar. Farben der Farbfelder nie übermalen. */

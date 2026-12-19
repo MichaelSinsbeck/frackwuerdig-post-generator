@@ -44,7 +44,7 @@ Für Installation, Offline-Test und unterstützte native Freigabe auf dem Handy 
 ## Generator aktualisieren
 
 1. Für Pages die Änderungen auf `main` veröffentlichen. Die Build-Kennung wird automatisch berechnet. Neue Ressourcen im Packskript und für den lokalen Server in der Pfadliste von [sw.js](apps/post-generator/sw.js) berücksichtigen.
-2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v49` im Worker erhöhen oder ein frisches Browserprofil verwenden.
+2. Die Änderung und den Offline-Start prüfen. Beim direkten Start aus dem Projektstamm steht unter ⓘ bei „Build“ der Wert „lokal“. Für Änderungen an lokal zwischengespeicherten Dateien die lokale Kennung `local-v50` im Worker erhöhen oder ein frisches Browserprofil verwenden.
 
 ## GitHub Pages
 
@@ -102,7 +102,7 @@ Die Texte in [index.html](apps/post-generator/index.html) stehen unter dem Komme
 - Bei einer eigenen oder individuell geänderten Ankündigung musst du einmal „Export“ erreichen. Die bloße Auswahl eines hinterlegten Termins genügt nicht.
 - Bei späteren ungültigen Eingaben zeigt die Karte die letzte gültige Vorschau. Im Editor findest du deine aktuellen Eingaben.
 
-Eine neue Bearbeitung ersetzt die bisherige erst nach Bestätigung. Browser und installierte App halten die Bearbeitung nur im Arbeitsspeicher. Neuladen, Schließen oder das Beenden durch das Betriebssystem kann sie löschen.
+Beim Start eines neuen Posts zeigt „Neuen Post starten?“ den Titel der bisherigen Bearbeitung. „Abbrechen“ oder Escape erhält sie. Erst „Neu starten“ verwirft sie und öffnet den gewählten Modus. Browser und installierte App halten die Bearbeitung nur im Arbeitsspeicher. Neuladen, Schließen oder das Beenden durch das Betriebssystem kann sie löschen.
 
 Unter ⓘ erscheint **App installieren**, sobald der Browser die Installation anbietet. Nach einem Abbruch kann der Button erst bei einem neuen Angebot wieder erscheinen. Auf iPhone und iPad erklärt ein Hinweis den Weg über Safari. Beim Start vom Home-Bildschirm bleibt der Hinweis verborgen. In einem normalen Safari-Tab kann er auch nach der Installation erscheinen.
 

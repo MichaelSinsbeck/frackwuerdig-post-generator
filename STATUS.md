@@ -1,6 +1,6 @@
-# Projektstand · 18. Dezember 2026
+# Projektstand · 19. Dezember 2026
 
-Der letzte Release ist `v0.14.2` (Commit `87d0b15`). Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
+Der letzte Release ist `v0.16.1` (Commit `2924df6`). Der Neustartdialog für `v1.0.0` ist vorbereitet. Im Arbeitsstand bleibt der Postgenerator mit den Modi „Freier Post“ und „Auftrittsankündigung“. Die bisherigen Adressen des Generators bleiben erhalten.
 
 ## Einstieg für die nächste Sitzung
 
@@ -37,7 +37,7 @@ Die folgenden Unterlagen enthalten die Entscheidungen aus dem Review, offene Fra
 ### UI/UX
 
 - [ ] [Bearbeitung fortsetzen](README.md#bearbeitung-fortsetzen) auf Android und iOS nach App-Wechsel, offline und mit wartendem Update prüfen.
-- [ ] Wie lässt sich eine neue Bearbeitung ohne erschreckenden Warnhinweis starten und der bisherige Post vor versehentlichem Verlust schützen? Eine direkte Auswahl im Hauptmenü mit „Abbrechen“ und „Neuen Post starten“ gegen den bisherigen Browserdialog testen. Prüfen, ob klar ist, welcher Post ersetzt wird und wie man ihn behält.
+- [ ] Beim Praxistest prüfen, ob „Neuen Post starten?“ verständlich zeigt, welche Bearbeitung verloren geht und wie man sie behält.
 - [ ] Entscheiden, ob [reine Fotoposts](incoming/ux-gestalten.md) künftig erlaubt sein sollen. Vorerst bleibt die Überschrift Pflicht.
 - [ ] Die [Werkzeugleiste](incoming/ux-gestalten.md) auf Android und iOS im Hoch- und Querformat mit Gruppenmitgliedern erproben.
 - [ ] Berührungsflächen prüfen und bei Bedarf vergrößern, besonders bei Deko-Griffen, Farbauswahl, Zuschnitt und kleinen Symbolbuttons.
@@ -107,6 +107,8 @@ Für „Freier Post“ ist die Überschrift erforderlich. Unterüberschrift, Fli
 | Freier Post | Drei frei anwählbare Schritte (Inhalte, Gestalten, Export) mit 31 optionalen Dekorationen, Direktexport, dynamischem Layout, Live-Vorschau, individuellem Bildausschnitt je Variante und PNG als Feedpost (1080 × 1350 px) oder Story (1080 × 1920 px). PWA mit Offline-Cache und bedingter Dateifreigabe. |
 
 ## Letzter Teststand
+
+Am 19. Dezember 2026 bestanden 1.101 Prüfungen in Firefox Headless und der Pages-Build-Test. Der Neustartdialog nutzt das Muster des Formatwechsels und fokussiert „Abbrechen“.
 
 Am 18. Dezember 2026 bestanden 1.095 Prüfungen in Firefox Headless und der Pages-Build-Test. Geprüft wurden alle 31 Motive, die Werkzeugzeile bei 320, 360 und 390 px, Farbauswahl und Textmodus mit simulierter Bildschirmtastatur.
 

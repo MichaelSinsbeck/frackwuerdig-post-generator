@@ -258,7 +258,12 @@ Bearbeiten</button>
 <div class="aboutHead"><h2 id="dekoHeading"></h2><button id="closeDeko" aria-label="Schließen">×</button></div>
 <div id="dekoList"></div>
 </dialog>
-<dialog id="formatDialog" aria-labelledby="formatTitle">
+<dialog id="restartDialog" class="confirmation" aria-labelledby="restartTitle" aria-describedby="restartMessage">
+<h2 id="restartTitle">Neuen Post starten?</h2>
+<p id="restartMessage">Wenn du neu startest, geht deine Bearbeitung von „<span id="restartPost"></span>“ verloren. Das kannst du nicht rückgängig machen.</p>
+<form method="dialog" class="bar"><button autofocus>Abbrechen</button><button type="button" class="primary" id="restartApply">Neu starten</button></form>
+</dialog>
+<dialog class="confirmation" id="formatDialog" aria-labelledby="formatTitle">
 <h2 id="formatTitle">Postformat ändern?</h2>
 <p>Beim Wechsel des Postformats werden alle Dekorationen gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.</p>
 <form method="dialog" class="bar"><button autofocus>Abbrechen</button><button class="primary" id="formatApply">Format ändern</button></form>

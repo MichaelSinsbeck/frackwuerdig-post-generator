@@ -271,9 +271,13 @@ async function test(){
   await testAnnouncements();
   check(prompts===0,"Haus ohne Rückfrage");
   g("freePost").click();
-  check(prompts===1 && !g("home").hidden && !g("resumeArea").hidden,"Moduswechsel abgebrochen");
-  mobile.contentWindow.confirm=()=>true;
+  const restart=g("restartDialog"),cancelRestart=restart.querySelector("[autofocus]");
+  check(prompts===0 && restart.open && mobile.contentDocument.activeElement===cancelRestart &&
+    g("restartPost").textContent===g("resumeTitle").textContent,"Neustart mit Titel und Fokus auf Abbrechen");
+  cancelRestart.click();
+  check(!restart.open && !g("home").hidden && !g("resumeArea").hidden,"Moduswechsel abgebrochen");
   g("freePost").click();
+  g("restartApply").click();
   check(g("homeBack").parentElement.offsetHeight<=52,"Kompakte Navigation ohne Modustitel");
   check(["ueberschrift","unterueberschrift","kommentar","eventTitle"].every(id=>!g(id).placeholder && !g(id).value),
     "Textfelder starten leer und ohne Platzhalter");
@@ -782,14 +786,18 @@ async function test(){
   check(!g("home").hidden && g("editor").hidden,"Haus im Export führt zur Moduswahl");
   check(g("resumePreview").width/g("resumePreview").height<.57,"Story-Miniatur");
   const storyPost=png();
-  mobile.contentWindow.confirm=()=>false;
   g("freePost").click();
+  check(restart.open,"Neustart desselben Modus wartet auf Bestätigung");
+  cancelRestart.click();
   check(!g("home").hidden && !g("resumeArea").hidden,"Neustart desselben Modus abbrechen");
   g("resume").click();
   check(!g("png").hidden && png()===storyPost,"Story mit Deko fortgesetzt");
-  mobile.contentWindow.confirm=()=>true;
   g("homeBack").click();
+  g("announcement").click();
+  check(restart.open,"Neue Ankündigung wartet auf Bestätigung");
+  cancelRestart.click();
   g("freePost").click();
+  g("restartApply").click();
   check(!g("entry").hidden && !g("ueberschrift").value && g("thumb").hidden,"Neuer Post");
   check(defaults(),"Vorauswahl für neuen Post");
   upload(g("file"),new File([await (await fetch("fixtures/testbild.svg")).blob()],"foto.svg",{type:"image/svg+xml"}));
@@ -818,6 +826,10 @@ async function test(){
   check(g("resumeTitle").textContent==="Korrigiert","Überlauf behält letzte gültige Miniatur");
   g("resume").click();
   check(g("ueberschrift").value.length===90,"Überlanger Text bleibt bearbeitbar");
+  g("homeBack").click();
+  g("announcement").click();
+  g("restartApply").click();
+  check(!g("events").hidden && g("resumeArea").hidden,"Bestätigter Wechsel zur Terminliste");
   g("homeBack").click();
   g("freePost").click();
   upload(g("file"),new File([await (await fetch("fixtures/testbild.svg")).blob()],"foto.svg",{type:"image/svg+xml"}));

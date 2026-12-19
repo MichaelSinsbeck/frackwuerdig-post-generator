@@ -619,13 +619,21 @@ function showEditor(){
   $("homeBack").focus({preventScroll:true});
 }
 function openEditor(isEvent){
-  if(resumable){
-    if(!confirm("Neue Bearbeitung starten? Deine bisherige Bearbeitung geht verloren.")) return;
-    resetEditor();
+  function start(){
+    if(resumable) resetEditor();
+    eventMode=isEvent;
+    page(0);
+    showEditor();
   }
-  eventMode=isEvent;
-  page(0);
-  showEditor();
+  if(!resumable) return start();
+  const dialog=$("restartDialog");
+  const title=Array.from($("resumeTitle").textContent);
+  $("restartPost").textContent=title.length>80 ? title.slice(0,77).join("")+"…" : title.join("");
+  $("restartApply").onclick=()=>{
+    dialog.close();
+    start();
+  };
+  dialog.showModal();
 }
 $("resume").onclick=()=>{
   showEditor();
