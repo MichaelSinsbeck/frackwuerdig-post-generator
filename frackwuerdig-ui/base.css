@@ -1,0 +1,47 @@
+@font-face{font-family:Lexend;src:url('fonts/Lexend-Regular.ttf')}
+@font-face{font-family:Lexend;font-weight:700;src:url('fonts/Lexend-Bold.ttf')}
+@font-face{font-family:CaveatBrush;src:url('fonts/CaveatBrush-Regular.ttf')}
+:root{--ink:#292f33;--paper:#f4f1ea;--gold:#f0c151;--red:#e55c2a;--line:rgb(41 47 51 / 12%);--button-border:rgb(41 47 51 / 25%);--field-border:rgb(41 47 51 / 35%);color:var(--ink);background:var(--paper);font:16px/1.45 Lexend,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+button,select,input,textarea,.button{font:inherit;color:inherit;min-width:0;accent-color:var(--ink)}
+button,.button{background:transparent;cursor:pointer;border:1px solid var(--button-border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:.6em .9em;font-weight:700;text-decoration:none}
+@media(hover:hover){.button:hover{border-color:currentColor}}
+button:disabled{opacity:.42;cursor:default}
+.primary{background:var(--gold);color:var(--ink);border:0}
+input:not([type=checkbox],[type=range],[type=file]),textarea,select{width:100%;background:white;border:1px solid var(--field-border);border-radius:8px;padding:.6em}
+textarea{resize:vertical;display:block}
+input[type=checkbox]{width:1.2em;height:1.2em;vertical-align:middle;margin:0 6px 0 0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:where(textarea,input:not([type=checkbox],[type=range],[type=file]),select):focus{
+  --field-border:var(--ink);
+  outline:none
+}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.error{color:#982d0a}
+small{font-size:.84em}
+dialog{background:var(--paper);color:var(--ink);width:min(94vw,580px);border:0;border-radius:16px;padding:16px;max-height:94dvh}
+dialog::backdrop{background:#101820aa}
+dialog label{display:block;margin:6px 0;font-size:14px}
+dialog .bar{margin-top:16px}
+dialog input[type=range]{width:100%}
+:root{
+  --muted:#62676a;
+  --page-title:24px;
+  --title:19px;
+  --action:16px;
+  --label:15px;
+  --control:14px;
+  --caption:12px;
+  --panel:#ebe8e1;
+  --edge:20px;
+  --group:24px;
+  --option:16px;
+  --field-gap:8px;
+  background:var(--panel);color:var(--ink)
+}
+@media(max-width:360px){:root{--edge:16px}}
+@media(min-width:481px){:root{--edge:24px}}
+@media(max-height:740px){:root{--option:12px;--field-gap:4px}}
+@media(max-height:650px){:root{--option:8px;--group:16px}}

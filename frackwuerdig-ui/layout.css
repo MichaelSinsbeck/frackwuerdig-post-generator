@@ -1,0 +1,12 @@
+.app{max-width:580px;min-height:100vh;min-height:100dvh;margin:auto;background:var(--paper);display:flex;flex-direction:column;overflow-wrap:anywhere}
+.topbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;background:var(--ink);color:var(--paper);padding:2px}
+.brand{width:51px;height:51px;justify-self:center;margin-block:-4px}
+.content{flex:1;padding:var(--group) var(--edge)}
+.stack{display:grid;gap:var(--option);grid-template-columns:minmax(0,1fr)}
+.stack+.stack{margin-top:var(--group)}
+.app h1{font-size:var(--page-title);letter-spacing:-.04em;line-height:1.24}
+.app h2{font-size:var(--title);letter-spacing:-.03em;line-height:1.2}
+.hint{color:var(--muted);font-size:var(--label);line-height:1.32}
+.actions{background:var(--panel);display:flex;flex-wrap:wrap;gap:8px;padding:12px var(--edge) max(12px,env(safe-area-inset-bottom))}
+.actions button{min-height:48px;font-size:var(--action);padding:8px 12px}
+.actions .primary{flex:auto}

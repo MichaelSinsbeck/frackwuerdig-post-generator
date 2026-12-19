@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI-Kit · frackwürdig</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="layout.css">
+<style>
+.palette{display:flex;flex-wrap:wrap;gap:8px}
+.palette span{flex:auto;padding:12px;text-align:center;border:1px solid var(--line);border-radius:8px;font-size:var(--control)}
+.icons{display:flex;flex-wrap:wrap;gap:16px}
+.icons img{width:24px;height:24px}
+</style>
+</head>
+<body class="app">
+<header class="topbar">
+  <img class="brand" src="icons/bildmarke.svg" alt="frackwürdig">
+  <strong>UI-Kit</strong>
+  <button class="icon" aria-label="Über das UI-Kit" aria-haspopup="dialog" onclick="document.querySelector('#info').showModal()"><img src="icons/info.svg" alt=""></button>
+</header>
+<main class="content">
+  <section class="stack">
+    <h1>Was möchtest du ausprobieren?</h1>
+    <button class="modeCard" aria-haspopup="dialog">
+      <img src="icons/text.svg" alt="">
+      <span class="cardText"><strong>Textvorschau</strong>Sieh dir deinen Titel in Caveat Brush an.</span>
+    </button>
+  </section>
+  <form class="stack" id="sample">
+    <h2>Eingaben</h2>
+    <label class="field">Titel<input id="name" value="Bühne frei!" required maxlength="80"></label>
+    <label class="field">Hintergrund
+      <select id="color"><option value="gold">Gold</option><option value="paper">Papier</option></select>
+    </label>
+    <label><input id="decor" type="checkbox" checked>Deko anzeigen</label>
+    <div class="bar"><button type="button" disabled>Speichern</button><small class="hint">Nur Vorschau</small></div>
+  </form>
+  <section class="stack">
+    <h2>Farben und Icons</h2>
+    <div class="palette">
+      <span style="background:var(--ink);color:var(--paper)">Tinte</span>
+      <span>Papier</span>
+      <span style="background:var(--gold)">Gold</span>
+      <span style="background:var(--red)">Akzent</span>
+    </div>
+    <div class="icons">
+      <img src="icons/home.svg" alt="Start"><img src="icons/info.svg" alt="Info">
+      <img src="icons/photo.svg" alt="Foto"><img src="icons/crop.svg" alt="Zuschnitt">
+      <img src="icons/layout.svg" alt="Layout"><img src="icons/text.svg" alt="Text">
+      <img src="icons/deco.svg" alt="Deko"><img src="icons/delete.svg" alt="Löschen">
+    </div>
+  </section>
+</main>
+<footer class="actions">
+  <button form="sample" type="reset">Zurücksetzen</button>
+  <button form="sample" class="primary" aria-haspopup="dialog">Vorschau</button>
+</footer>
+<dialog id="info" aria-labelledby="about">
+  <h2 id="about">frackwürdig UI-Kit</h2>
+  <p>Ändere die Eingaben und öffne die Vorschau. Alle Angaben bleiben auf dieser Seite.</p>
+  <form method="dialog" class="bar"><button>Schließen</button></form>
+</dialog>
+<dialog id="preview" aria-label="Textvorschau">
+  <div style="text-align:center;padding:24px;font:36px/1.1 CaveatBrush,cursive">
+    <img src="icons/deco.svg" width="36" alt="">
+    <p></p>
+  </div>
+  <form method="dialog" class="bar"><button>Schließen</button></form>
+</dialog>
+<script>
+const sample = document.querySelector('#sample')
+const preview = document.querySelector('#preview')
+function showPreview() {
+  if (!sample.reportValidity()) return
+  preview.querySelector('p').textContent = document.querySelector('#name').value
+  preview.querySelector('img').hidden = !document.querySelector('#decor').checked
+  preview.querySelector('div').style.background = 'var(--' + document.querySelector('#color').value + ')'
+  preview.showModal()
+}
+sample.onsubmit = event => {
+  event.preventDefault()
+  showPreview()
+}
+document.querySelector('.modeCard').onclick = showPreview
+</script>
+</body>
+</html>
