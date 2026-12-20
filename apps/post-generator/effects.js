@@ -49,7 +49,7 @@ export function effectMenu(root,slide,app,update){
     const {label,items}=slide.groups[key];
     const title=document.createElement("h4"),row=document.createElement("div");
     title.textContent=label;
-    row.className=key==="position"?"angles":"samples";
+    row.className=key==="position"?"segments":"samples";
     row.setAttribute("role","group");
     row.setAttribute("aria-label",label);
     if(key!=="position") row.onwheel=e=>{

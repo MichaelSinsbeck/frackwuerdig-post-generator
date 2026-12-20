@@ -15,7 +15,7 @@ class PagesBuild(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as work:
             source = Path(work) / "source"
-            for folder in ("apps/post-generator", "packages", "public"):
+            for folder in ("apps/post-generator", "packages", "public", "frackwuerdig-ui"):
                 shutil.copytree(root / folder, source / folder)
 
             def build(name):
@@ -34,7 +34,7 @@ class PagesBuild(unittest.TestCase):
                                  "public/assets/logos/wortbildmarke nebeneinander.svg",
                                  "public/assets/logos/wortbildmarke uebereinander.svg",
                                  "deko.js", "packages/renderer/motifs.js", "public/assets/fonts/CaveatBrush-Regular.ttf",
-                                 "announcement.js", "public/data/auftritte.json",
+                                 "announcement.js", "public/data/auftritte.json", "frackwuerdig-ui/segments.css",
                                  "public/assets/backgrounds/background.png"):
                     self.assertIn(resource, hashes)
                 for path in target.rglob("*"):

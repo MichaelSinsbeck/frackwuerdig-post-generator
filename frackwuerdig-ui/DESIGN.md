@@ -10,6 +10,7 @@ Kopiere den kompletten Ordner einschließlich beider Schriftlizenzen neben die n
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="frackwuerdig-ui/base.css">
 <link rel="stylesheet" href="frackwuerdig-ui/components.css">
+<link rel="stylesheet" href="frackwuerdig-ui/segments.css">
 <link rel="stylesheet" href="frackwuerdig-ui/layout.css">
 <link rel="stylesheet" href="app.css">
 ```
@@ -47,6 +48,19 @@ Ergänze die Formularverarbeitung im neuen Projekt. Die Demo speichert keine Dat
 - Halte Schaltflächen mindestens 44 px hoch, in .actions und Dialogen 48 px. Verwende pro Ansicht eine .primary. Benenne Aktionen konkret, etwa „Probe anlegen“. Verwende die Du-Form.
 - Icons haben ein 24er-Raster, Strichstärke 2 und runde Linienenden. Verwende bei rein dekorativen Bildern leeres alt. Gib reinen Icon-Buttons einen zugänglichen Namen. Für helle Icons in .topbar nutze button.icon mit img.
 - Öffne dialog über showModal(), benenne ihn über aria-labelledby oder aria-label und biete einen sichtbaren Schließen-Button an. Erhalte sichtbaren Tastaturfokus.
+
+## Segmented Buttons
+
+Verwende [segments.css](segments.css) für eine Auswahl aus mehreren gleichrangigen Optionen. Gib der Gruppe mit `role="group"` einen zugänglichen Namen. Setze bei genau einem nativen Button `aria-pressed="true"` und bei allen anderen `false`. Aktualisiere diese Werte beim Auswählen. Tab bewegt den Fokus, Leertaste oder Eingabe aktiviert den Button.
+
+| Variante | Breite und Einsatz |
+|---|---|
+| Compact · `.segments` | Zentriert und höchstens so breit wie der Container. Der breiteste Inhalt inklusive Icon und Innenabstand bestimmt die gemeinsame Segmentbreite. Für Logo, Textposition, Ausrichtung, Hinterlegung, Textfarbe und Rotation. |
+| Full Width · `.segments.segments--full` | Verteilt die ganze Containerbreite gleichmäßig. Für grundlegende Entscheidungen wie Feed oder Story und den Fotomodus. |
+
+Beide Varianten verwenden `--panel` mit 12 px Radius und 4 px Innenabstand. Die Gruppe ist einschließlich Innenabstand mindestens 48 px hoch. Die Touchflächen reichen über die gesamte Gruppenhöhe. Alle sichtbaren Segmente sind gleich groß, mindestens 40 px hoch und haben 8 px Radius sowie 3 px vertikalen und 12 px horizontalen Innenabstand. Beschriftungen dürfen umbrechen. Lexend Regular in `--control` (14 px) und `--ink` bleibt in allen Zuständen gleich. Icons folgen der Textfarbe über `currentColor`. Rahmen, Trennlinien und Schatten entfallen.
+
+Die Auswahl ist weiß, alle übrigen Flächen sind transparent. Auf Geräten mit Hover erhalten aktive, nicht ausgewählte Optionen 45 % Weiß beim Überfahren. Beim Drücken erscheinen 75 % Weiß. Der Tastaturfokus erhält eine innenliegende 2-px-Kontur. Deaktivierte Buttons bleiben bei halber Deckkraft ohne Hover- oder Druckeffekt. Bei erzwungenen Farben kennzeichnen Systemfarben die Auswahl und deaktivierte Optionen. Bei reduzierter Bewegung entfällt der 100-ms-Farbwechsel.
 
 ## Prüfung und Pflege
 

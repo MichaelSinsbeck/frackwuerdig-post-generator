@@ -83,7 +83,6 @@ footer .primary{flex:1}
 #resetBalance{border:0;text-decoration:underline;padding:0 8px;min-height:44px}
 #balance{display:block;width:100%;margin:0}
 #textPosition{margin-top:var(--option)}
-#photoMode button{flex:1}
 #options label{display:block;margin-top:var(--option)}
 #options select{display:block;width:100%;margin-top:var(--field-gap)}
 #guide{position:fixed;pointer-events:none;height:2px;background:var(--gold);box-shadow:0 0 0 1px #0009;transform:translateY(-50%)}
@@ -96,21 +95,12 @@ footer .primary{flex:1}
 #adjustments h3{margin:6px 0 9px}
 
 
-#logoMode button:last-of-type{flex:1.42}
-#logoMode button:has(+ [hidden]){border-radius:0 8px 8px 0}
 #effects h4{margin:12px 0 4px}
 #textOptions h4{margin:var(--option) 0 var(--field-gap)}
-.samples,.angles{display:flex}
-.samples{position:relative;overflow-x:auto;gap:8px;padding:4px 3px 8px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.samples{display:flex;position:relative;overflow-x:auto;gap:8px;padding:4px 3px 8px;scrollbar-width:thin;overscroll-behavior-x:contain}
 .samples button{overflow-wrap:anywhere;flex:0 0 114px;flex-direction:column;justify-content:flex-start;padding:4px 4px 7px;font-size:var(--caption);line-height:1.26;border-color:transparent}
 .samples canvas{width:104px;height:auto;display:block;border-radius:6px}
 .samples button[aria-pressed=true]{background:#f0c15124;box-shadow:0 0 0 2px var(--gold)}
-.angles button{border-color:var(--field-border);flex:1;padding:0 2px;font-size:var(--control);border-radius:0}
-.angles button:nth-child(3){flex:1.4}
-.angles button+button{border-left:0}
-.angles button:first-child{border-radius:8px 0 0 8px}
-.angles button:last-child{border-radius:0 8px 8px 0}
-.angles button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 
 main{height:100%;display:flex;flex-direction:column}
 .mode,#home header{padding-top:calc(2px + env(safe-area-inset-top))}
@@ -169,7 +159,6 @@ main{height:100%;display:flex;flex-direction:column}
 @media(max-height:350px){
   .mode,#home header{padding-top:env(safe-area-inset-top)}
 }
-#textOptions button{flex:1}
 
 .editorDialog[open]{display:flex;flex-direction:column;gap:16px;overflow:auto;padding:16px;max-height:min(94dvh,var(--available,100dvh))}
 .editorDialog>h2{margin:0;font-size:var(--title)}
@@ -318,10 +307,10 @@ main{height:100%;display:flex;flex-direction:column}
 .steps button{counter-increment:step}
 .steps button::before{content:counter(step) ". "}
 .steps button.done::before{content:"✓ ";color:var(--gold)}
-#postType button,#photoMode button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+#postType button,#photoMode button{gap:8px}
 #postType button::before,#photoMode button::before{content:"";box-sizing:border-box;border:1.5px solid currentColor;border-radius:2px;width:20px;height:25px}
 #postType [value=story]::before{width:15px;height:27px}
-#photoMode button{flex:1;flex-direction:column;gap:4px;padding:7px 0}
+#photoMode button{flex-direction:column;gap:4px}
 #photoMode button::before{
   --photo:linear-gradient(currentColor 0 0) 50% 85% / 74% 46%;
   background:linear-gradient(currentColor 0 0) 25% 16% / 65% 2px,
@@ -329,7 +318,10 @@ main{height:100%;display:flex;flex-direction:column}
   background-repeat:no-repeat
 }
 #photoMode [value=edge]::before{--photo:linear-gradient(currentColor 0 0) bottom / 100% 52%}
-#photoMode [value=full]::before{--photo:linear-gradient(135deg,transparent 45%,currentColor 46%) center / 100% 100%}
+#photoMode [value=full]::before{
+  background:currentColor;
+  clip-path:path(evenodd,"M0 0H20V25H0Z M3 5H15V7H3Z M3 9H11V10H3Z")
+}
 .fieldError{display:block;color:#a52c08;font-size:var(--control);font-weight:400;margin:4px 0 8px}
 .fieldError:empty{display:none}
 [aria-invalid=true]{outline:2px solid var(--red);outline-offset:-2px}
@@ -357,18 +349,9 @@ dialog .bar button,#installApp,#checkUpdate{min-height:48px}
   --hover-bg:var(--paper);
   --press-bg:var(--panel);
 }
-.angles button{
-  background-color:white;
-  --hover-bg:var(--panel);
-  --press-bg:color-mix(in srgb,var(--panel),var(--ink) 8%);
-}
 .steps button,#homeBack,#info,#closePreview{
   --hover-bg:#f4f1ea21;
   --press-bg:#f4f1ea38;
-}
-.angles button[aria-pressed=true]{
-  --hover-bg:color-mix(in srgb,var(--ink),white 8%);
-  --press-bg:color-mix(in srgb,var(--ink),black 16%);
 }
 .primary,#apply{
   --hover-bg:color-mix(in srgb,var(--gold),var(--ink) 7%);
@@ -381,12 +364,12 @@ dialog .bar button,#installApp,#checkUpdate{min-height:48px}
 .textHeading button,#dekoDelete{--press-bg:#e55c2a24}
 #removePhoto{--hover-bg:#a52c08;--press-bg:#802306}
 @media(hover:hover){
-  button:enabled:hover:not(#dekoColors *){background-color:var(--hover-bg)}
+  button:enabled:hover:not(#dekoColors *,.segments button){background-color:var(--hover-bg)}
   #elements .addText:hover,#designTabs button:hover{color:var(--ink)}
   .textHeading button:hover,#dekoDelete:enabled:hover{color:var(--red)}
   #editEvent:hover{text-decoration:underline;text-underline-offset:3px}
 }
-button:enabled:active:not(#dekoColors *){background-color:var(--press-bg)}
+button:enabled:active:not(#dekoColors *,.segments button){background-color:var(--press-bg)}
 .textHeading button:active,#dekoDelete:enabled:active{color:#a52c08}
 :is(footer,.bar,#about) button:disabled,.primary:disabled,#apply:disabled{
   opacity:1;background:#292f3314;color:var(--muted);border-color:transparent

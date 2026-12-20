@@ -21,7 +21,7 @@ for name in ("index.html", "style.css", "main.js", "pwa.js", "effects.js", "deko
         shutil.copyfile(source, target / name)
     else:
         text = source.read_text(encoding="utf-8")
-        for folder in ("packages", "public"):
+        for folder in ("packages", "public", "frackwuerdig-ui"):
             text = text.replace(f"../../{folder}/", f"./{folder}/")
         (target / name).write_text(text, encoding="utf-8")
 
@@ -39,6 +39,7 @@ for pattern in ("packages/shared/*.js", "packages/shared/base.css",
     for path in Path().glob(pattern):
         publish(path)
 
+publish(Path("frackwuerdig-ui/segments.css"))
 publish(Path("public/data/ci.json"))
 publish(Path("public/data/auftritte.json"))
 publish(Path("public/assets/backgrounds/background.png"))

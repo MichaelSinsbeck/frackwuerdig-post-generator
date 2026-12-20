@@ -23,7 +23,7 @@ export function textMenu(slide,update){
     const row=document.createElement("div"),title=document.createElement("h4"),buttons=document.createElement("div");
     row.dataset.option=key;
     title.textContent=label;
-    buttons.className="angles";
+    buttons.className="segments";
     buttons.setAttribute("role","group");
     buttons.setAttribute("aria-label",label);
     for(const [value,name] of Object.entries(items)){

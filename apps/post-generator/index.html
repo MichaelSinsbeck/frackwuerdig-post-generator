@@ -10,6 +10,7 @@
 <link rel="icon" sizes="192x192" href="pinguin-192.png"><link rel="apple-touch-icon" sizes="180x180" href="pinguin-180.png">
 <link rel="stylesheet" href="../../packages/shared/base.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../../frackwuerdig-ui/segments.css">
 </head>
 <body>
 <div id="home" role="main">
@@ -121,7 +122,7 @@
 <button id="pick"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1"/><circle cx="8" cy="8" r="1.5"/><path d="m3 19 5-6 3 3 4-6 7 9"/></svg> Foto auswählen</button>
 </div></div>
 <h3 id="postTypeTitle">Format</h3>
-<div id="postType" class="angles" role="group" aria-labelledby="postTypeTitle">
+<div id="postType" class="segments segments--full" role="group" aria-labelledby="postTypeTitle">
 <button value="feed"><span><strong>Feed</strong> · 4:5</span></button><button value="story"><span><strong>Story</strong> · 9:16</span></button>
 </div>
 </section>
@@ -159,17 +160,17 @@
 <div id="adjustments">
 <div id="choice" role="tabpanel" aria-labelledby="layoutTab">
 <div id="photoLayout">
-<div id="photoMode" class="angles" role="group" aria-label="Fotomodus">
+<div id="photoMode" class="segments segments--full" role="group" aria-label="Fotomodus">
 <button value="classic">Klassisch</button><button value="edge">Randlos</button><button value="full">Vollbild</button>
 </div>
 </div>
-<div id="logoMode" class="angles" role="group" aria-label="Logo">
+<div id="logoMode" class="segments" role="group" aria-label="Logo">
 <button value="off">Ohne Logo</button><button value="on">Mit Logo</button><button value="backed" aria-label="Logo mit Balken">Logo + Balken</button>
 </div>
 <div class="balanceRow"><label id="balanceLabel" for="balance"></label><button id="resetBalance">Zurücksetzen</button></div>
 <input type="range" min="0" max="1" step="0.01" id="balance" aria-describedby="balanceEnds">
 <div id="balanceEnds"></div>
-<div id="textPosition" class="angles" role="group" aria-label="Textposition">
+<div id="textPosition" class="segments" role="group" aria-label="Textposition">
 <button value="top">Text oben</button><button value="bottom">Text unten</button>
 </div>
 </div>

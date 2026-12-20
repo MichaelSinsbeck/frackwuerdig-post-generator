@@ -50,6 +50,8 @@ def main():
         parser.error("Bitte die WLAN-Adresse mit ip -brief address ermitteln und mit --ip angeben.")
 
     with TemporaryDirectory(prefix="frack-wlan-") as directory:
+        (Path(directory) / "frackwuerdig-ui").mkdir()
+        (Path(directory) / "frackwuerdig-ui/segments.css").symlink_to(ROOT / "frackwuerdig-ui/segments.css")
         for folder in FOLDERS:
             link = Path(directory) / folder
             link.parent.mkdir(exist_ok=True)
