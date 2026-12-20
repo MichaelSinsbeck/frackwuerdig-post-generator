@@ -1,7 +1,7 @@
 export const groups={
   edge:{label:"Kanten",items:{none:"Keine",photo:"Foto",polaroid:"Polaroid",torn:"Gerissen",stamp:"Briefmarke",cut:"Handgeschnitten",notebook:"Notizblock",sketch:"Gekritzelter Rahmen",double:"Doppelter Kritzelrahmen"}},
   mount:{label:"Befestigung",items:{none:"Keine",tape:"Tape oben",corners:"Tape an den Ecken",diagonal:"Tape diagonal",clip:"Büroklammer",album:"Fotoecken"}},
-  position:{label:"Rotation",items:{left5:"−5°",left2:"−2°",none:"Gerade",right2:"+2°",right5:"+5°"}}
+  position:{label:"Rotation",items:{left5:"−5°",left2:"−2°",none:"0°",right2:"+2°",right5:"+5°"}}
 };
 const borderless={edge:{label:"Kanten",items:{
   none:"Ohne",rise:"Schräg steigend",fall:"Schräg fallend",torn:"Gerissen",cut:"Freihand",

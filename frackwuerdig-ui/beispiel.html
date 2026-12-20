@@ -6,6 +6,7 @@
 <title>UI-Kit · frackwürdig</title>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="segments.css">
 <link rel="stylesheet" href="layout.css">
 <style>
 .palette{display:flex;flex-wrap:wrap;gap:8px}
@@ -36,6 +37,24 @@
     </label>
     <label><input id="decor" type="checkbox" checked>Deko anzeigen</label>
     <div class="bar"><button type="button" disabled>Speichern</button><small class="hint">Nur Vorschau</small></div>
+    <section class="stack">
+      <h2>Segmented Buttons</h2>
+      <div class="field">
+        <span id="sizeLabel">Schriftgröße · Compact</span>
+        <div class="segments" role="group" aria-labelledby="sizeLabel" id="size">
+          <button type="button" value="24px" aria-pressed="false">Klein</button>
+          <button type="button" value="36px" aria-pressed="true">Groß</button>
+        </div>
+      </div>
+      <div class="field">
+        <span id="layoutLabel">Layout · Full Width</span>
+        <div class="segments segments--full" role="group" aria-labelledby="layoutLabel" id="layout">
+          <button type="button" value="left" aria-pressed="false">Links</button>
+          <button type="button" value="center" aria-pressed="true">Mittig</button>
+          <button type="button" value="right" aria-pressed="false">Rechts</button>
+        </div>
+      </div>
+    </section>
   </form>
   <section class="stack">
     <h2>Farben und Icons</h2>
@@ -72,11 +91,26 @@
 <script>
 const sample = document.querySelector('#sample')
 const preview = document.querySelector('#preview')
+for (const group of sample.querySelectorAll('.segments')) {
+  const initial = group.querySelector('[aria-pressed="true"]')
+  function select(selected) {
+    for (const button of group.children) {
+      button.setAttribute('aria-pressed', button === selected)
+    }
+  }
+  for (const button of group.children) {
+    button.onclick = () => select(button)
+  }
+  sample.addEventListener('reset', () => select(initial))
+}
 function showPreview() {
   if (!sample.reportValidity()) return
   preview.querySelector('p').textContent = document.querySelector('#name').value
   preview.querySelector('img').hidden = !document.querySelector('#decor').checked
-  preview.querySelector('div').style.background = 'var(--' + document.querySelector('#color').value + ')'
+  const panel = preview.querySelector('div')
+  panel.style.background = 'var(--' + document.querySelector('#color').value + ')'
+  panel.style.fontSize = sample.querySelector('#size [aria-pressed="true"]').value
+  panel.style.textAlign = sample.querySelector('#layout [aria-pressed="true"]').value
   preview.showModal()
 }
 sample.onsubmit = event => {
