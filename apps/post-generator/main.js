@@ -711,12 +711,12 @@ studio().then(value=>{
 
 // Freiräume liegen als Bedienebene über dem unveränderten Export-Canvas.
 const spaceNames={
-  top:"Über dem Inhalt",bottom:"Unter dem Inhalt",between:"Bild und Text",
+  top:"Über dem Inhalt",bottom:"Unter dem Inhalt",between:"Zwischen Bild und Text",
   photoLeft:"Links vom Bild",photoRight:"Rechts vom Bild",
   textLeft:"Links vom Text",textRight:"Rechts vom Text",
-  "ueberschrift-unterueberschrift":"Überschrift und Unterüberschrift",
-  "ueberschrift-kommentar":"Überschrift und Fließtext",
-  "unterueberschrift-kommentar":"Unterüberschrift und Fließtext"
+  "ueberschrift-unterueberschrift":"Zwischen Überschrift und Unterüberschrift",
+  "ueberschrift-kommentar":"Zwischen Überschrift und Fließtext",
+  "unterueberschrift-kommentar":"Zwischen Unterüberschrift und Fließtext"
 };
 const spaceMap=$("spaceMap"), positionMenu=$("spacePosition"), sizeSlider=$("spaceSize");
 const spaceObserver=new ResizeObserver(()=>{
@@ -793,7 +793,6 @@ function refreshSpaces(){
   });
   const value=state.spaces[key]*100;
   setRange("spaceSize",value);
-  $("spaceValue").textContent=value.toLocaleString("de-DE",{maximumFractionDigits:1})+" %";
   $("resetSpaces").disabled=!Object.values(state.spaces).some(Boolean);
 }
 positionMenu.onchange=selectSpace;

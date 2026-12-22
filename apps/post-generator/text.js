@@ -1,7 +1,7 @@
 import { $,roles } from "../../packages/shared/studio.js";
 
 const controls={
-  align:["Ausrichtung",{left:"Links",center:"Zentriert",right:"Rechts"}],
+  align:["Ausrichtung",{left:"Links",center:"Zentriert"}],
   background:["Hinterlegung",{off:"Aus",normal:"Normal",strong:"Stark"}],
   color:["Textfarbe",{normal:"Normal",inverse:"Invers",black:"Schwarz",white:"Weiß"}]
 };

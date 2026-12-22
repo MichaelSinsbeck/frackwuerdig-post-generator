@@ -592,6 +592,7 @@ async function test(){
   check(g("toSpace").textContent.trim()==="Freiräume bearbeiten","Einzeiliger Freiraum-Einstieg");
   g("toSpace").click();
   check(g("toolDialog").open && !g("spaceControls").hidden && g("spacePosition").value==="between","Extras öffnet Freiraum");
+  check(g("spacePosition").selectedOptions[0].text==="Zwischen Bild und Text" && !g("spaceControls").querySelector("output"),"Freiraumposition ohne Prozentanzeige");
   await wait(()=>g("spaceMap").clientWidth>0,"Freiraumvorschau");
   const arrow=g("spaceMap").querySelector('[data-key="textLeft"] span').getBoundingClientRect();
   check(mobile.contentDocument.elementFromPoint(arrow.x+arrow.width/2,arrow.y+arrow.height/2)?.closest("button")?.dataset.key==="textLeft","Freiraum per Pfeil erreichbar");

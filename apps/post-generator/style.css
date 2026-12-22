@@ -400,10 +400,9 @@ input[type=range]::-moz-range-thumb{
   border:2px solid var(--ink);border-radius:50%;background:var(--knob);transition:background-color .1s
 }
 
-#spaceControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+#spaceControls{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:center}
 #spaceControls select{width:100%;font:inherit;font-size:var(--control);padding:8px 4px;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px}
-#spaceControls input,#resetSpaces{grid-column:1/-1;margin:0}
-#spaceValue{font-size:var(--control);font-variant-numeric:tabular-nums}
+#spaceControls input,#resetSpaces{margin:0}
 #resetSpaces{justify-self:center}
 #spaceMap{position:absolute;inset:0;margin:auto}
 #spaceMap button{

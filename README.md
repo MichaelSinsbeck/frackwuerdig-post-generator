@@ -74,7 +74,7 @@ Bei **Randlos** gestaltest du die Fotokante zum Text. Liegt das Foto zwischen Lo
 
 ## Freiräume
 
-Unter **Gestalten → Extras → Freiräume bearbeiten** wählst du einen Doppelpfeil in der Vorschau oder eine Position in der Liste. Ziehe den Regler, um Platz zu schaffen. Die Prozentangabe bezieht sich bei Höhe und Breite auf die Postbreite. Bereits platzierte Dekorationen bleiben dabei an Ort und Stelle. Die Hilfslinien sind nur im Editor sichtbar.
+Unter **Gestalten → Extras → Freiräume bearbeiten** wählst du einen Doppelpfeil in der Vorschau oder eine Position in der Liste. Ziehe den Regler, um Platz zu schaffen. Bereits platzierte Dekorationen bleiben dabei an Ort und Stelle. Die Hilfslinien sind nur im Editor sichtbar.
 
 Je nach Layout kannst du Platz neben Bild und Text, zwischen beiden oder über und unter dem Inhalt reservieren. Auch zwischen benachbarten Texten lässt sich der Abstand vergrößern. Ohne Unterüberschrift geht das direkt zwischen Überschrift und Fließtext.
 
