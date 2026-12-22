@@ -589,6 +589,51 @@ async function test(){
   const tabsTop=g("designTabs").getBoundingClientRect().top;
   g("dekoTab").click();
   check(!g("dekoSettings").hidden && g("toDeko").offsetWidth && !g("toolDialog").open && !g("adjustments").scrollTop,"Deko zeigt Zugang ohne direkten Dialog");
+  check(g("toSpace").textContent.trim()==="Freiräume bearbeiten","Einzeiliger Freiraum-Einstieg");
+  g("toSpace").click();
+  check(g("toolDialog").open && !g("spaceControls").hidden && g("spacePosition").value==="between","Extras öffnet Freiraum");
+  await wait(()=>g("spaceMap").clientWidth>0,"Freiraumvorschau");
+  const arrow=g("spaceMap").querySelector('[data-key="textLeft"] span').getBoundingClientRect();
+  check(mobile.contentDocument.elementFromPoint(arrow.x+arrow.width/2,arrow.y+arrow.height/2)?.closest("button")?.dataset.key==="textLeft","Freiraum per Pfeil erreichbar");
+  const map=g("spaceMap");
+  function tapSpace(x,y){
+    mobile.contentDocument.elementFromPoint(x,y).dispatchEvent(new MouseEvent("click",{
+      bubbles:true,detail:1,clientX:x,clientY:y
+    }));
+  }
+  for(const marker of map.children){
+    const box=marker.getBoundingClientRect(),icon=marker.firstElementChild.getBoundingClientRect();
+    const glyph=marker.querySelector("path").getBoundingClientRect();
+    check(Math.abs(glyph.top+glyph.height/2-icon.top-icon.height/2)<.5 &&
+      Math.abs(glyph.left+glyph.width/2-icon.left-icon.width/2)<.5,"Doppelpfeil im Kreis zentriert für "+marker.dataset.key);
+    check(Math.abs(icon.left+icon.width/2-box.left-box.width/2)<1,"Pfeil mittig für "+marker.dataset.key);
+  }
+  // Eine später gezeichnete Fläche über dem seitlichen Pfeil simulieren.
+  const overlap=map.lastElementChild;
+  const previousStyle=overlap.style.cssText;
+  Object.assign(overlap.style,{left:"0",top:"0",width:"100%",height:"100%"});
+  tapSpace(arrow.left+arrow.width/2+17,arrow.top+arrow.height/2);
+  check(g("spacePosition").value==="textLeft","Pfeil hat Vorrang vor überlappender Fläche");
+  overlap.style.cssText=previousStyle;
+  const line=map.querySelector('[data-key="between"]').getBoundingClientRect();
+  tapSpace(line.left+line.width*.3,line.top+10);
+  check(g("spacePosition").value==="between","Linie abseits des Pfeils auswählbar");
+  g("spaceMap").querySelector('[data-key="textLeft"]').click();
+  check(g("spacePosition").value==="textLeft" && g("toolPreview").toDataURL()===firstCrop,"Auswahl verändert den Post nicht");
+  g("spaceSize").value=5;
+  g("spaceSize").dispatchEvent(new Event("input"));
+  const spaced=g("toolPreview").toDataURL();
+  check(spaced!==firstCrop,"Freiraum in der Live-Vorschau");
+  g("applyTool").click();
+  check(png()===spaced && !g("dekoSettings").hidden,"Freiraum übernommen");
+  g("toSpace").click();
+  g("resetSpaces").click();
+  check(g("toolPreview").toDataURL()===firstCrop,"Alle Freiräume zurückgesetzt");
+  g("cancelTool").click();
+  check(png()===spaced,"Abbrechen verwirft Zurücksetzen");
+  g("toSpace").click();
+  g("resetSpaces").click();
+  g("applyTool").click();
   g("layoutTab").click();
   check(g("adjustments").scrollTop===scroll && g("designTabs").getBoundingClientRect().top===tabsTop && png()===firstCrop,"Werkzeugwechsel erhält Position und Post");
   g("toExport").click();
@@ -671,8 +716,9 @@ async function test(){
   g("textTab").click();
   check(textSelected("background","normal") && !textButton("position","end"),"Vollbild mit Hinterlegung");
   const plain=png();
-  textButton("align","right").click();
-  check(textSelected("align","right") && png()!==plain,"Rechtsbündiger Text");
+  check(!textButton("align","right"),"Keine rechtsbündige Textausrichtung");
+  textButton("align","center").click();
+  check(textSelected("align","center") && png()!==plain,"Zentrierter Text");
   textButton("background","off").click();
   const colors=new Set();
   for(const color of ["normal","inverse","black","white"]){

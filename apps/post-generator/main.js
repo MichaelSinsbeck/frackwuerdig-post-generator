@@ -15,7 +15,7 @@ let app,photo,crop,post,request=0,step=0;
 function initialState(){
   return {
     postType:"feed",photoMode:"classic",textPosition:"top",logoMode:"on",balances:{...defaults},
-    layers:[null],crops:{},scale:100,modifiers:{edge:"none",mount:"none",position:"none"},
+    spaces:{},layers:[null],crops:{},scale:100,modifiers:{edge:"none",mount:"none",position:"none"},
     text:{align:"left",background:"normal",color:"normal"}
   };
 }
@@ -193,7 +193,7 @@ for(const button of designTabs){
 function setRange(id,value){
   const field=$(id);
   field.value=value;
-  const fraction=(field.valueAsNumber-field.min)/(field.max-field.min);
+  const fraction=(field.valueAsNumber-field.min)/(field.max-field.min || 1);
   field.style.setProperty("--filled",fraction*100+"%");
 }
 function showAdjustments(){
@@ -211,26 +211,31 @@ function showAdjustments(){
 // Das Modal zeichnet die Arbeitskopie unabhängig von der Vorschau in „Gestalten“.
 const toolDialog=$("toolDialog");
 let tool;
-function openTool(deko){
-  const button=$(deko?"toDeko":"editEffects");
+function openTool(kind){
+  const deko=kind==="deko", spacing=kind==="space";
+  const button=$(spacing?"toSpace":deko?"toDeko":"editEffects");
   // Logo-Bilder sind nicht klonbar. Nur die Eigenschaften der Ebene bearbeiten.
   const layers=deko ? state.layers.map(item=>item?.image ? {...item} : structuredClone(item)) : state.layers;
   tool={button,original:state,scroll:$("adjustments").scrollTop};
   state={...state,layers};
   hideGuide();
   note();
-  $("toolHeading").textContent=deko?"Dekorieren":"Fotoeffekte";
+  $("toolHeading").textContent=spacing?"Freiraum":deko?"Dekorieren":"Fotoeffekte";
   post=render($("toolPreview"));
   dekoEditor.setEnabled(deko);
-  if(!deko) effectMenu($("effects"),post,app,modifiers=>change({modifiers}));
+  if(spacing) openSpaces();
+  else if(!deko) effectMenu($("effects"),post,app,modifiers=>change({modifiers}));
   toolDialog.showModal();
   fitViewport();
   $("effects").scrollTop=0;
-  $(deko?"dekoAdd":"cancelTool").focus({preventScroll:true});
+  $(spacing?"spacePosition":deko?"dekoAdd":"cancelTool").focus({preventScroll:true});
 }
 function closeTool(commit){
   const {original,scroll,button}=tool;
   if(!commit) state=original;
+  spaceObserver.disconnect();
+  $("spaceMap").hidden=$("spaceControls").hidden=true;
+  $("spaceMap").replaceChildren();
   tool=null;
   dekoEditor.setEnabled(false);
   $("effects").hidden=true;
@@ -242,8 +247,9 @@ function closeTool(commit){
   $("adjustments").scrollTop=scroll;
   button.focus({preventScroll:true});
 }
-$("toDeko").onclick=()=>openTool(true);
-$("editEffects").onclick=()=>openTool(false);
+$("toDeko").onclick=()=>openTool("deko");
+$("toSpace").onclick=()=>openTool("space");
+$("editEffects").onclick=()=>openTool("effects");
 $("cancelTool").onclick=()=>closeTool(false);
 $("applyTool").onclick=()=>closeTool(true);
 toolDialog.oncancel=event=>{
@@ -446,18 +452,19 @@ function drawEvent(){
   updateEventNavigation();
 }
 
-function render(canvas,texts={}){
+function render(canvas,texts){
   const data={...input(),...texts};
   const mode=data.foto ? state.photoMode : "none";
   const key=state.postType+"-"+(mode==="full" ? mode : mode+"-"+state.textPosition);
   const t=freePost({postType:state.postType,photoMode:mode,textPosition:state.textPosition,
-    balance:state.balances[mode],text:state.text,modifiers:state.modifiers});
+    spaces:state.spaces,balance:state.balances[mode],text:state.text,modifiers:state.modifiers});
   const groups=effectGroups(mode),options=Object.keys(groups);
   data.logo=state.logoMode!=="off";
   const hasOverlay=mode==="edge" || mode==="full";
   data.logoBackground=hasOverlay && state.logoMode==="backed";
   if(data.foto && state.crops[key]) data.foto.crop=state.crops[key];
   const scene=app.render(t,data,photo,canvas,state.scale/100,state.layers);
+  if(!texts) state.spaces=scene.spaces;
   const block=scene.boxes.find(box=>box.id==="textblock");
   const frame=scene.boxes.find(box=>box.id==="foto");
   // Mitte des Abstands zwischen den Bereichen, bei reinen Textposts Oberkante des Textblocks.
@@ -701,3 +708,100 @@ studio().then(value=>{
   loadAnnouncements(editEvent);
   note();
 }).catch(report);
+
+// Freiräume liegen als Bedienebene über dem unveränderten Export-Canvas.
+const spaceNames={
+  top:"Über dem Inhalt",bottom:"Unter dem Inhalt",between:"Bild und Text",
+  photoLeft:"Links vom Bild",photoRight:"Rechts vom Bild",
+  textLeft:"Links vom Text",textRight:"Rechts vom Text",
+  "ueberschrift-unterueberschrift":"Überschrift und Unterüberschrift",
+  "ueberschrift-kommentar":"Überschrift und Fließtext",
+  "unterueberschrift-kommentar":"Unterüberschrift und Fließtext"
+};
+const spaceMap=$("spaceMap"), positionMenu=$("spacePosition"), sizeSlider=$("spaceSize");
+const spaceObserver=new ResizeObserver(()=>{
+  if(spaceMap.hidden) return;
+  const stage=$("toolStage"),{width,height}=post.scene;
+  const ratio=Math.min(stage.clientWidth/width,stage.clientHeight/height);
+  spaceMap.style.width=width*ratio+"px";
+  spaceMap.style.height=height*ratio+"px";
+});
+// Erst den nächsten Pfeil suchen, danach den Abstand zum Rechteck
+// (auch bei Breite oder Höhe null). Die DOM-Reihenfolge ist dabei unerheblich.
+function spaceAt(x,y){
+  let icon,area,iconDistance=Infinity,areaDistance=Infinity;
+  for(const button of spaceMap.children){
+    const rect=button.getBoundingClientRect();
+    const dx=Math.abs(x-rect.left-rect.width/2);
+    const dy=Math.abs(y-rect.top-rect.height/2);
+    const distance=Math.hypot(dx,dy);
+    if(distance<iconDistance){
+      iconDistance=distance;
+      icon=button;
+    }
+    const gap=Math.hypot(Math.max(0,dx-rect.width/2),Math.max(0,dy-rect.height/2));
+    if(gap<areaDistance){
+      areaDistance=gap;
+      area=button;
+    }
+  }
+  if(iconDistance<=22) return icon;
+  if(areaDistance<=22) return area;
+}
+spaceMap.onclick=event=>{
+  // Tastatur und assistive Technik aktivieren direkt den gewählten Button.
+  const button=event.detail ? spaceAt(event.clientX,event.clientY) : event.target.closest("button");
+  if(!button) return;
+  positionMenu.value=button.dataset.key;
+  button.focus({preventScroll:true});
+  selectSpace();
+};
+function openSpaces(){
+  spaceMap.hidden=$("spaceControls").hidden=false;
+  positionMenu.replaceChildren();
+  for(const {key,side} of post.scene.markers){
+    positionMenu.add(new Option(spaceNames[key],key));
+    const button=document.createElement("button");
+    button.className=side?"vertical":"horizontal";
+    button.setAttribute("aria-label",spaceNames[key]);
+    button.dataset.key=key;
+    button.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18 M8 7l-5 5 5 5 M16 7l5 5-5 5"/></svg></span>';
+    spaceMap.append(button);
+  }
+  spaceObserver.observe($("toolStage"));
+  positionMenu.value=post.scene.markers.find(m=>state.spaces[m.key])?.key ??
+    ("between" in state.spaces?"between":positionMenu.value);
+  selectSpace();
+}
+function selectSpace(){
+  const key=positionMenu.value;
+  const limit=post.scene.spaceLimit(key);
+  sizeSlider.max=Math.floor(Math.max(limit,state.spaces[key])*1000+1e-8)/10;
+  sizeSlider.disabled=+sizeSlider.max===0;
+  refreshSpaces();
+}
+function refreshSpaces(){
+  const {markers,width,height}=post.scene;
+  const key=positionMenu.value;
+  markers.forEach(({key:id,x,y,w,h},i)=>{
+    const button=spaceMap.children[i];
+    button.setAttribute("aria-pressed",String(key===id));
+    Object.assign(button.style,{
+      left:x/width*100+"%",top:y/height*100+"%",
+      width:w/width*100+"%",height:h/height*100+"%"
+    });
+  });
+  const value=state.spaces[key]*100;
+  setRange("spaceSize",value);
+  $("spaceValue").textContent=value.toLocaleString("de-DE",{maximumFractionDigits:1})+" %";
+  $("resetSpaces").disabled=!Object.values(state.spaces).some(Boolean);
+}
+positionMenu.onchange=selectSpace;
+sizeSlider.oninput=()=>{
+  change({spaces:{...state.spaces,[positionMenu.value]:sizeSlider.valueAsNumber/100}});
+  refreshSpaces();
+};
+$("resetSpaces").onclick=()=>{
+  change({spaces:{}});
+  selectSpace();
+};

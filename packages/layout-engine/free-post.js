@@ -8,12 +8,12 @@ export const textRules=[
   {key:"kommentar",size:38,min:25,weight:400,lineHeight:1.3,color:"bauchweiss"}
 ];
 
-export function freePost({postType="feed",photoMode,textPosition,balance,text={},modifiers}){
+export function freePost({postType="feed",photoMode,textPosition,balance,text={},modifiers,spaces={}}){
   return {
     id:"freier-post",name:labels[photoMode],
     width:1080,height:postType==="story"?1920:1350,
-    photoMode,textPosition,balance:balance??defaults[photoMode],
-    align:text.align??"left",
+    spaces,photoMode,textPosition,balance:balance??defaults[photoMode],
+    align:text.align==="center"?"center":"left",
     backdrop:photoMode==="full" ? text.background??"normal" : "off",
     color:photoMode==="full" && text.background==="off" ? text.color : "normal",
     modifiers:photoMode==="classic" ? modifiers : photoMode==="edge" ? {edge:modifiers?.edge??"none"} : undefined

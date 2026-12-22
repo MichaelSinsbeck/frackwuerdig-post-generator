@@ -64,17 +64,25 @@ Der Generator ist öffentlich. Das Robots-Meta-Tag bittet Suchmaschinen, die Sei
 
 ## Freier Post
 
-Unter **Inhalte** gibst du die Überschrift ein und wählst Feed oder Story. Unterüberschrift, Fließtext und Foto kannst du hinzufügen. Über den Papierkorb entfernst du ein optionales Textfeld samt Inhalt. Unter **Gestalten** wechselst du direkt unter der Vorschau zwischen **Layout**, **Foto**, **Text** und **Deko**. Ohne Bild entfällt Foto. Unter Deko öffnest du den Editor mit „Dekorieren“. Die App merkt sich beim Wechsel die Scrollposition je Bereich und bei der Rückkehr aus dem Export das zuletzt gewählte Werkzeug. Über das Symbol rechts neben der Vorschau kannst du den ganzen Post vergrößern. Mit einem Tipp an eine beliebige Stelle oder der Escape-Taste kehrst du an dieselbe Stelle in den Einstellungen zurück. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“ und „Randlos“, die Texthinterlegung bei „Vollbild“.
+Unter **Inhalte** gibst du die Überschrift ein und wählst Feed oder Story. Unterüberschrift, Fließtext und Foto kannst du hinzufügen. Über den Papierkorb entfernst du ein optionales Textfeld samt Inhalt. Unter **Gestalten** wechselst du direkt unter der Vorschau zwischen **Layout**, **Bild**, **Text** und **Extras**. Ohne Foto entfällt „Bild“. Die App merkt sich beim Wechsel die Scrollposition je Bereich und bei der Rückkehr aus dem Export das zuletzt gewählte Werkzeug. Über das Symbol rechts neben der Vorschau kannst du den ganzen Post vergrößern. Mit einem Tipp an eine beliebige Stelle oder der Escape-Taste kehrst du an dieselbe Stelle in den Einstellungen zurück. Die App zeigt nur passende Optionen an. Fotoeffekte gibt es bei „Klassisch“ und „Randlos“, die Texthinterlegung bei „Vollbild“.
 
 Unter **Inhalte** und bei **Klassisch** kannst du den Bildausschnitt frei ziehen. Bei **Randlos** und **Vollbild** gibt das Layout das Seitenverhältnis vor.
 
 Bei **Randlos** gestaltest du die Fotokante zum Text. Liegt das Foto zwischen Logobalken und Text, gilt deine Auswahl für beide Kanten. Der Bildausschnitt bleibt im Editor rechteckig. Schnitte blenden nur Teile des Fotos am Rand aus. Mit „Ohne“ siehst du wieder den ganzen Ausschnitt.
 
-„Bildausschnitt ändern“, „Fotoeffekte“, „Texte bearbeiten“ und „Dekorieren“ öffnen jeweils einen Dialog über der abgedunkelten Arbeitsfläche. Mit **Übernehmen** behältst du die Änderungen, mit **Abbrechen** verwirfst du sie. Über die Schrittleiste kannst du auch direkt von „Inhalte“ zum **Export** springen. „Zurück“ im Export bringt dich zum Ausgangsschritt.
+„Bildausschnitt ändern“, „Fotoeffekte“, „Texte bearbeiten“, „Freiräume bearbeiten“ und „Dekorationen“ öffnen jeweils einen Dialog über der abgedunkelten Arbeitsfläche. Mit **Übernehmen** behältst du die Änderungen, mit **Abbrechen** verwirfst du sie. Über die Schrittleiste kannst du auch direkt von „Inhalte“ zum **Export** springen. „Zurück“ im Export bringt dich zum Ausgangsschritt.
+
+## Freiräume
+
+Unter **Gestalten → Extras → Freiräume bearbeiten** wählst du einen Doppelpfeil in der Vorschau oder eine Position in der Liste. Ziehe den Regler, um Platz zu schaffen. Die Prozentangabe bezieht sich bei Höhe und Breite auf die Postbreite. Bereits platzierte Dekorationen bleiben dabei an Ort und Stelle. Die Hilfslinien sind nur im Editor sichtbar.
+
+Je nach Layout kannst du Platz neben Bild und Text, zwischen beiden oder über und unter dem Inhalt reservieren. Auch zwischen benachbarten Texten lässt sich der Abstand vergrößern. Ohne Unterüberschrift geht das direkt zwischen Überschrift und Fließtext.
+
+Der Regler endet dort, wo der verbleibende Platz für Bild und Text zu knapp wird. Änderst du später den Inhalt oder das Layout, entfallen unpassende Positionen und die übrigen Freiräume werden bei Bedarf proportional verkleinert. Stelle den Regler auf null oder nutze **Alle Freiräume zurücksetzen**, um wieder die automatischen Abstände zu verwenden.
 
 ## Freie Dekorationen
 
-Öffne unter **Gestalten → Deko** den Editor mit **Dekorieren**. Mit **Neu** wählst du ein Motiv aus. Es erscheint in der Mitte. Ziehe es zum Verschieben und nutze die Punkte für Größe, Drehung oder einzelne Anker. Mit **Ebenen** kannst du auch verdeckte Motive auswählen und am Griff vor oder hinter Texte und Logo ziehen. Die Pfeiltasten am Griff ändern ebenfalls die Reihenfolge.
+Öffne unter **Gestalten → Extras** den Editor mit **Dekorationen**. Mit **Neu** wählst du ein Motiv aus. Es erscheint in der Mitte. Ziehe es zum Verschieben und nutze die Punkte für Größe, Drehung oder einzelne Anker. Mit **Ebenen** kannst du auch verdeckte Motive auswählen und am Griff vor oder hinter Texte und Logo ziehen. Die Pfeiltasten am Griff ändern ebenfalls die Reihenfolge.
 
 Unter **Neu → Logos** stehen Bildmarke, Wortmarke und die Wort-Bild-Marke neben- oder übereinander zur Auswahl. Alle vier Logos lassen sich verschieben und proportional skalieren. Sie bleiben aufrecht und behalten ihre Originalfarben. Das Logo in der Kopfzeile lässt sich weiterhin unabhängig unter „Layout“ ein- und ausschalten.
 

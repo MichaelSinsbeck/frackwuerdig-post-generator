@@ -79,8 +79,8 @@ footer .primary{flex:1}
   color:var(--ink);font-size:1rem
 }
 #postType strong{font-weight:400}
-#balanceEnds,#resetBalance{font-size:var(--control);color:var(--muted)}
-#resetBalance{border:0;text-decoration:underline;padding:0 8px;min-height:44px}
+#balanceEnds,#resetBalance,#resetSpaces{font-size:var(--control);color:var(--muted)}
+#resetBalance,#resetSpaces{border:0;text-decoration:underline;padding:0 8px;min-height:44px}
 #balance{display:block;width:100%;margin:0}
 #textPosition{margin-top:var(--option)}
 #options label{display:block;margin-top:var(--option)}
@@ -399,3 +399,40 @@ input[type=range]::-moz-range-thumb{
   box-sizing:border-box;width:20px;height:20px;
   border:2px solid var(--ink);border-radius:50%;background:var(--knob);transition:background-color .1s
 }
+
+#spaceControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+#spaceControls select{width:100%;font:inherit;font-size:var(--control);padding:8px 4px;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+#spaceControls input,#resetSpaces{grid-column:1/-1;margin:0}
+#spaceValue{font-size:var(--control);font-variant-numeric:tabular-nums}
+#resetSpaces{justify-self:center}
+#spaceMap{position:absolute;inset:0;margin:auto}
+#spaceMap button{
+  position:absolute;display:grid;place-items:center;
+  padding:0;min-height:0;min-width:0;background:transparent;border:0;
+  border-radius:0;color:white;overflow:visible
+}
+#spaceMap .vertical{--space-inset:8px 0}
+#spaceMap .horizontal{--space-inset:0 8px}
+#spaceMap button::before,#spaceMap button::after{
+  content:"";position:absolute;pointer-events:none;inset:var(--space-inset)
+}
+#spaceMap button::after{background:#ffffff20}
+#spaceMap button::before{
+  opacity:.5;
+  background:linear-gradient(currentColor,currentColor) top left no-repeat,
+             linear-gradient(currentColor,currentColor) bottom right no-repeat
+}
+#spaceMap .vertical::before{min-width:1px;background-size:1px 100%}
+#spaceMap .horizontal::before{min-height:1px;background-size:100% 1px}
+#spaceMap button[aria-pressed=true]{color:var(--gold)}
+#spaceMap button[aria-pressed=true]::after{background:#f0c15140}
+#spaceMap button[aria-pressed=true]::before{opacity:.8}
+#spaceMap span{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;width:28px;height:28px;
+  border:2px solid currentColor;border-radius:50%;background:var(--ink);
+  z-index:1
+}
+#spaceMap svg{display:block;width:18px;height:18px;stroke-width:2.5}
+#spaceMap .horizontal svg{transform:rotate(90deg)}
+#spaceMap [aria-pressed=true] span{background:var(--gold);color:var(--ink)}

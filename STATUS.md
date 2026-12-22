@@ -57,7 +57,8 @@ Der aktuelle Funktionsumfang von „Freier Post“ bildet das MVP. Neue Ideen sa
 #### Layout und freier Post
 
 - [ ] Neue Layoutideen mit den Erfahrungen aus den Praxistests abgleichen und priorisieren.
-- [ ] Im automatischen Layout [Freiraum für Dekorationen](incoming/layout_spacers.md) zwischen oder neben Elementen reservieren können.
+- [x] Unter Extras [Freiräume](README.md#freiräume) neben und zwischen Elementen reservieren.
+- [ ] Freiraum-Markierungen auf Android und iOS bei dicht stehenden Texten prüfen.
 - [ ] Seitliche Ränder im Vollbild-Layout prüfen und ggf. anpassen. Mit Hinterlegung addieren sich Außenrand und Innenabstand des Textrechtecks und verringern die nutzbare Textbreite. Ohne Hinterlegung prüfen, wie die Textkanten optisch bündig mit dem Logo oben abschließen können.
 - [ ] Konfiguration der Schriftgrößen - manuell lassen oder smarte Logik implementieren?
 

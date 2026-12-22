@@ -1,7 +1,7 @@
 import {margins} from "../shared/modifiers.js";
 import {textRules} from "./free-post.js";
 
-const inset=64, logoHeight=260, photoGap=36, textGap=20;
+const inset=64, logoHeight=260, photoGap=36, textGap=20, minPhotoSide=270;
 function wrap(text, width, measure) {
   const lines = [];
   for (const paragraph of text.split(/\r?\n/)) {
@@ -61,7 +61,7 @@ function fitText(fields,width,height,metrics){
       const lines=wrap(field.value,width,text=>metrics(font,text).width);
       if(!lines) return;
       const step=size*field.lineHeight;
-      if(rows.length) used+=textGap;
+      if(rows.length) used+=textGap+field.extra;
       rows.push({font,lines,step,y:used,color:field.color});
       used+=step*lines.length;
     }
@@ -86,7 +86,52 @@ function photoHeight(available,min,max,balance){
   return balance<=.5 ? min+(auto-min)*2*balance : auto+(max-auto)*(2*balance-1);
 }
 
+// Alle Werte beziehen sich auf die Postbreite. Bei Konflikten nach einem
+// Inhaltswechsel bleiben die Proportionen der noch gültigen Freiräume erhalten.
 export function layout(post,content,images,ci,metrics,scale=1){
+  const fields=textRules.filter(rule=>content[rule.key]?.trim());
+  const pairs=fields.slice(1).map((field,i)=>fields[i].key+"-"+field.key);
+  const mode=post.photoMode, above=post.textPosition==="top";
+  const keys=["textLeft","textRight",...pairs];
+  if(mode==="classic") keys.push("photoLeft","photoRight");
+  if(mode==="classic" || mode==="edge") keys.push("between");
+  if(mode!=="full"){
+    if(mode!=="edge" || above) keys.push("top");
+    if(mode!=="edge" || !above) keys.push("bottom");
+  }
+  const spaces=Object.fromEntries(keys.map(key=>{
+    const value=post.spaces?.[key];
+    return [key,finite(value) && value>0 ? value : 0];
+  }));
+  function calculate(values){
+    const px=key=>(values[key]||0)*post.width;
+    return compose(post,content,images,ci,metrics,scale,fields,pairs,px,keys);
+  }
+  function limit(values,upper){
+    let low=0;
+    for(let i=0;i<16;i++){
+      const mid=(low+upper)/2;
+      try{ calculate(values(mid)); low=mid; }
+      catch{ upper=mid; }
+    }
+    return low;
+  }
+  let scene;
+  try{ scene=calculate(spaces); }
+  catch(error){
+    if(!Object.values(spaces).some(Boolean)) throw error;
+    calculate({}); // Auch ohne Freiräume ungültige Inhalte wie bisher melden.
+    const scaled=factor=>Object.fromEntries(keys.map(k=>[k,spaces[k]*factor]));
+    Object.assign(spaces,scaled(limit(scaled,1)));
+    scene=calculate(spaces);
+  }
+  scene.spaces=spaces;
+  // Nur bei Positionswechsel auswerten. Alle anderen Werte bleiben fest.
+  scene.spaceLimit=key=>limit(value=>({...spaces,[key]:value}),post.height/post.width);
+  return scene;
+}
+
+function compose(post,content,images,ci,metrics,scale,rules,pairs,px,keys){
   const {width,height,photoMode,balance,align,modifiers}=post;
   const {colors}=ci;
   const commands=[],boxes=[];
@@ -96,19 +141,22 @@ export function layout(post,content,images,ci,metrics,scale=1){
   const header=content.logo && images.logo;
   const backed=header && content.logoBackground && (edge || full);
   const overlay=header && !backed && edge && photoFirst;
-  const top=header && !overlay ? logoHeight : edge && photoFirst ? 0 : inset;
+  const top=px("top")+(header && !overlay ? logoHeight : edge && photoFirst ? 0 : inset);
   const bottom=edge && !photoFirst ? 0 : inset;
-  const available=height-top-bottom;
+  const available=height-top-bottom-px("bottom");
+  const gap=photoGap+px("between");
   const photo=photoMode!=="none" && source(images.foto,content.foto?.crop);
   const frame=!edge && modifiers ? margins(modifiers) : {top:0,bottom:0,left:0,right:0};
-  const minPhoto=split ? Math.max(270,overlay?logoHeight+135:0)+frame.top+frame.bottom : 0;
+  const minPhoto=split ? Math.max(minPhotoSide,overlay?logoHeight+135:0)+frame.top+frame.bottom : 0;
   const padding=full?32:0;
-  const blockWidth=width-2*inset;
+  const blockX=inset+px("textLeft");
+  const blockWidth=width-blockX-inset-px("textRight");
   const textWidth=blockWidth-2*padding;
-  const fields=textRules.filter(rule=>content[rule.key]?.trim()).map(rule=>({
+  const fields=rules.map((rule,i)=>({
+    extra:px(pairs[i-1]),
     ...rule,value:content[rule.key],size:rule.size*scale,color:colors[textColor(rule,post.color)]
   }));
-  const maxText=available-2*padding-(split?photoGap+minPhoto:0);
+  const maxText=available-2*padding-(split?gap+minPhoto:0);
   const text=fitText(fields,textWidth,maxText,metrics);
   let blockHeight=text.used+2*padding;
   let blockY=top+(available-blockHeight)*balance;
@@ -118,12 +166,14 @@ export function layout(post,content,images,ci,metrics,scale=1){
     commands.push(picture(photo,true,0,y,width,height-y));
   }
   if(split){
-    const maxPhoto=available-photoGap-blockHeight;
-    const h=photoHeight(available,minPhoto,maxPhoto,balance);
+    const maxPhoto=available-gap-blockHeight;
+    const reserved=pairs.reduce((sum,key)=>sum+px(key),px("between"));
+    const h=photoHeight(available-reserved,minPhoto,maxPhoto,balance);
     blockHeight+=maxPhoto-h;
-    blockY=photoFirst?top+h+photoGap:top;
-    const x=edge?0:inset, y=photoFirst?top:top+blockHeight+photoGap;
-    const w=width-2*x;
+    blockY=photoFirst?top+h+gap:top;
+    const x=edge?0:inset+px("photoLeft"), y=photoFirst?top:top+blockHeight+gap;
+    const w=edge?width:width-x-inset-px("photoRight");
+    check(w-frame.left-frame.right>=minPhotoSide,"Zu wenig Platz für das Foto.");
     boxes.push({id:"foto",x,y,w,h});
     const image=picture(photo,edge,x+frame.left,y+frame.top,
       w-frame.left-frame.right,h-frame.top-frame.bottom);
@@ -147,12 +197,12 @@ export function layout(post,content,images,ci,metrics,scale=1){
     }
     commands.push(picture(source(header),false,0,0,width,logoHeight));
   }
-  boxes.push({id:"textblock",x:inset,y:blockY,w:blockWidth,h:blockHeight});
+  boxes.push({id:"textblock",x:blockX,y:blockY,w:blockWidth,h:blockHeight});
   if(fields.length && post.backdrop!=="off"){
     commands.push({fill:colors.frackschwarz,alpha:post.backdrop==="strong"?1:.85,
-      rect:[inset,blockY,blockWidth,blockHeight]});
+      rect:[blockX,blockY,blockWidth,blockHeight]});
   }
-  const x=inset+padding+(align==="right"?textWidth:align==="center"?textWidth/2:0);
+  const x=blockX+padding+(align==="center"?textWidth/2:0);
   const start=blockY+(blockHeight-text.used)/2;
   for(const row of text.rows){
     const {font,step,color}=row;
@@ -163,5 +213,22 @@ export function layout(post,content,images,ci,metrics,scale=1){
       y+=step;
     }
   }
-  return {width,height,commands,photoEnd,boxes,background:colors.frackschwarz};
+  const markers=[];
+  function mark(key,x,y,w,h,side=false){
+    if(keys.includes(key)) markers.push({key,x,y,w,h,side});
+  }
+  mark("top",inset,top-px("top"),width-2*inset,px("top"));
+  mark("bottom",inset,top+available,width-2*inset,px("bottom"));
+  for(const box of boxes){
+    const prefix=box.id==="foto"?"photo":"text";
+    mark(prefix+"Left",inset,box.y,px(prefix+"Left"),box.h,true);
+    mark(prefix+"Right",box.x+box.w,box.y,px(prefix+"Right"),box.h,true);
+  }
+  const boundary=photoFirst?blockY-gap:blockY+blockHeight;
+  mark("between",inset,boundary+photoGap/2,width-2*inset,px("between"));
+  pairs.forEach((key,i)=>{
+    const y=start+text.rows[i+1].y-textGap/2-px(key);
+    mark(key,blockX+padding,y,textWidth,px(key));
+  });
+  return {markers,width,height,commands,photoEnd,boxes,background:colors.frackschwarz};
 }

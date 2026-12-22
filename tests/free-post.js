@@ -7,6 +7,30 @@ export async function testFreePost(check){
     actualBoundingBoxAscent:32,actualBoundingBoxDescent:8});
   const logo={naturalWidth:1080,naturalHeight:260};
   const foto={naturalWidth:1080,naturalHeight:1350};
+  check(freePost({text:{align:"right"}}).align==="left","Ehemalige Rechtsausrichtung fällt auf Links zurück");
+  const direct="ueberschrift-kommentar",first="ueberschrift-unterueberschrift",last="unterueberschrift-kommentar";
+  const title={ueberschrift:"Impro"},body={...title,kommentar:"Heute"};
+  const all={...body,unterueberschrift:"Live"};
+  for(const postType of ["feed","story"]) for(const textPosition of ["top","bottom"]){
+    for(const photoMode of ["classic","edge","full","none"]){
+      const scene=(content,spaces)=>layout(freePost({postType,textPosition,photoMode,spaces}),content,{foto,logo},ci,metrics);
+      const base=scene(all), spaced=scene(all,{[first]:.1,[last]:.05,textLeft:.1,photoLeft:.1,between:.05});
+      const rows=s=>s.commands.filter(c=>c.text).map(c=>c.y);
+      const delta=(i,s=spaced,b=base)=>rows(s)[i]-rows(s)[i-1]-rows(b)[i]+rows(b)[i-1];
+      check(Math.abs(delta(1)-108)<.001 && Math.abs(delta(2)-54)<.001,"Zwei unabhängige Textabstände");
+      check(!(direct in spaced.spaces) && !(first in scene(body).spaces) && !(direct in scene(title).spaces),"Nur benachbarte Texte");
+      check(Math.abs(delta(1,scene(body,{[direct]:.1}),scene(body))-108)<.001,"Direkter Abstand ohne Unterüberschrift");
+      check(spaced.boxes.at(-1).x===172,"Seitlicher Textfreiraum");
+      if(photoMode==="classic") check(spaced.boxes[0].x===172,"Seitlicher Bildfreiraum");
+      if(photoMode==="edge") check(spaced.boxes[0].w===1080 && !(textPosition==="top"?"bottom" in spaced.spaces:"top" in spaced.spaces),"Randlos bleibt randlos");
+      if(photoMode==="full") check(spaced.commands[0].rect[6]===1080 && !("between" in spaced.spaces),"Vollbild bleibt vollflächig");
+      const max=spaced.spaceLimit(first);
+      const limited=scene(all,{...spaced.spaces,[first]:max});
+      check(max>=.1 && limited.spaces[last]===.05 && limited.spaces[first]===max,"Regler respektiert andere Freiräume");
+      const reduced=scene(all,{[first]:1,[last]:2});
+      check(reduced.spaces[first]<1 && reduced.spaces[last]===2*reduced.spaces[first],"Proportionale Begrenzung");
+    }
+  }
   for(const postType of ["feed","story"]) for(const textPosition of ["top","bottom"]){
     for(const logoBackground of [false,true]) for(const balance of [0,.5,1]){
       const options={postType,textPosition,balance,photoMode:"edge"};
@@ -25,11 +49,11 @@ export async function testFreePost(check){
     ["normal","schnabelgold","bauchweiss"],["inverse","schnabelgold","frackschwarz"],
     ["black","frackschwarz","frackschwarz"],["white","bauchweiss","bauchweiss"]
   ]){
-    const t=freePost({photoMode:"full",balance:.5,text:{align:"right",background:"off",color}});
+    const t=freePost({photoMode:"full",balance:.5,text:{align:"center",background:"off",color}});
     for(const extra of [{},{unterueberschrift:"Heute",kommentar:"Abend"}]){
       const scene=layout(t,{ueberschrift:"Impro",foto:{},...extra},{foto,logo},ci,metrics);
       const lines=scene.commands.filter(c=>c.text);
-      check(lines.length===1+Object.keys(extra).length && lines.every(c=>c.align==="right" && c.x===984),"Rechter Rand "+color);
+      check(lines.length===1+Object.keys(extra).length && lines.every(c=>c.align==="center" && c.x===540),"Zentrierter Text "+color);
       check(lines.every((c,i)=>c.color===ci.colors[i?body:title]),"Textfarben "+color);
     }
   }

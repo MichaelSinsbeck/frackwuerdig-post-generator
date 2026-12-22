@@ -148,13 +148,13 @@
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z M3 10h18 M11 10v11"/></svg>Layout
 </button>
 <button id="photoTab" role="tab" aria-controls="photoSettings">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8h.1"/></svg>Foto
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8h.1"/></svg>Bild
 </button>
 <button id="textTab" role="tab" aria-controls="textSettings">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3 M12 4v16 M8 20h8"/></svg>Text
 </button>
 <button id="dekoTab" role="tab" aria-controls="dekoSettings">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 11 2 12Q10 13 10 21Q11 13 18 12Q11 11 10 3Z M19 2v6 M16 5h6"/></svg>Deko
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 11 2 12Q10 13 10 21Q11 13 18 12Q11 11 10 3Z M19 2v6 M16 5h6"/></svg>Extras
 </button>
 </div>
 <div id="adjustments">
@@ -195,9 +195,13 @@
 </div>
 </div>
 <div id="dekoSettings" role="tabpanel" aria-labelledby="dekoTab" hidden>
+<button class="tool" id="toSpace" aria-haspopup="dialog">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2h18M3 22h18M12 5v14M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>
+<span>Freiräume bearbeiten</span>
+</button>
 <button class="tool" id="toDeko" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 11 2 12Q10 13 10 21Q11 13 18 12Q11 11 10 3Z M19 2v6 M16 5h6"/></svg>
-<span>Dekorieren<small id="dekoSummary" hidden></small></span>
+<span>Dekorationen<small id="dekoSummary" hidden></small></span>
 </button>
 </div>
 </div>
@@ -218,6 +222,7 @@ Bearbeiten</button>
 <h2 id="toolHeading" tabindex="-1" autofocus></h2>
 <div id="toolStage">
 <canvas id="toolPreview" aria-label="Live-Vorschau"></canvas>
+<div id="spaceMap" hidden></div>
 <canvas id="handles" hidden aria-label="Dekorationen bearbeiten"></canvas>
 </div>
 <div id="dekoTools" hidden>
@@ -242,6 +247,12 @@ Bearbeiten</button>
 </button>
 </div>
 <textarea id="dekoText" aria-label="Dekorationstext" rows="2" wrap="off" hidden></textarea>
+</div>
+<div id="spaceControls" hidden>
+<select id="spacePosition" aria-label="Freiraum auswählen"></select>
+<output for="spaceSize" id="spaceValue"></output>
+<input id="spaceSize" type="range" min="0" step="0.1" aria-label="Freiraum in Prozent der Postbreite">
+<button id="resetSpaces">Alle Freiräume zurücksetzen</button>
 </div>
 <div id="effects" hidden></div>
 <p id="toolWarning" class="error" role="status"></p>
